@@ -1,5 +1,11 @@
 -- 0001_init.sql — Esquema inicial Finanzas PWA
 -- Montos en unidad mínima (céntimos). RLS forzado en todas las tablas, exige MFA (aal2).
+--
+-- Aislamiento entre usuarios:
+--   * RLS por operación con public.is_owner_aal2(user_id).
+--   * Las FK NO pasan por RLS, así que toda referencia entre tablas es compuesta
+--     (user_id, x_id) → (user_id, id): una fila solo puede apuntar a filas del mismo usuario.
+--   * TRUNCATE ignora RLS: se revoca a anon y authenticated.
 
 create extension if not exists pgcrypto;
 
@@ -44,6 +50,9 @@ begin
   return new;
 end $$;
 
+revoke execute on function public.set_updated_at(), public.prevent_user_id_change()
+  from public, anon, authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Tablas
 -- ---------------------------------------------------------------------------
@@ -68,13 +77,14 @@ create table public.accounts (
   color        text check (color ~ '^#[0-9A-Fa-f]{6}$'),
   archived     boolean not null default false,
   created_at   timestamptz not null default now(),
-  updated_at   timestamptz not null default now()
+  updated_at   timestamptz not null default now(),
+  unique (user_id, id)
 );
 
 create table public.categories (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  parent_id   uuid references public.categories(id) on delete set null,
+  parent_id   uuid,
   name        text not null check (char_length(name) between 1 and 40),
   kind        category_kind not null default 'expense',
   icon        text check (char_length(icon) <= 40),
@@ -82,16 +92,19 @@ create table public.categories (
   archived    boolean not null default false,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now(),
-  unique (user_id, name, kind)
+  unique (user_id, name, kind),
+  unique (user_id, id),
+  check (parent_id is distinct from id),
+  foreign key (user_id, parent_id) references public.categories (user_id, id) on delete set null (parent_id)
 );
 
 create table public.transactions (
   id               uuid primary key default gen_random_uuid(),
   user_id          uuid not null default auth.uid() references auth.users(id) on delete cascade,
   kind             tx_kind not null,
-  account_id       uuid references public.accounts(id) on delete restrict,
-  to_account_id    uuid references public.accounts(id) on delete restrict, -- solo transferencias
-  category_id      uuid references public.categories(id) on delete set null,
+  account_id       uuid,
+  to_account_id    uuid, -- solo transferencias
+  category_id      uuid,
   amount_minor     bigint not null check (amount_minor > 0),
   currency         currency_code not null,
   occurred_at      timestamptz not null default now(),
@@ -105,10 +118,16 @@ create table public.transactions (
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now(),
   constraint transfer_needs_target check (
-    (kind = 'transfer' and to_account_id is not null and to_account_id <> account_id)
+    (kind = 'transfer' and account_id is not null and to_account_id is not null and to_account_id <> account_id)
     or (kind <> 'transfer' and to_account_id is null)
   ),
-  unique (user_id, message_id_hash)
+  unique (user_id, message_id_hash),
+  unique (user_id, id),
+  -- no action (no restrict): impide borrar una cuenta con movimientos, pero permite
+  -- el borrado en cascada del usuario completo.
+  foreign key (user_id, account_id)    references public.accounts (user_id, id),
+  foreign key (user_id, to_account_id) references public.accounts (user_id, id),
+  foreign key (user_id, category_id)   references public.categories (user_id, id) on delete set null (category_id)
 );
 create index transactions_user_date_idx on public.transactions (user_id, occurred_at desc);
 create index transactions_user_status_idx on public.transactions (user_id, status);
@@ -116,14 +135,15 @@ create index transactions_user_status_idx on public.transactions (user_id, statu
 create table public.budgets (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  category_id   uuid not null references public.categories(id) on delete cascade,
+  category_id   uuid not null,
   month         date not null check (extract(day from month) = 1), -- primer día del mes
   amount_minor  bigint not null check (amount_minor >= 0),
   currency      currency_code not null default 'CRC',
   rollover      boolean not null default false,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now(),
-  unique (user_id, category_id, month)
+  unique (user_id, category_id, month),
+  foreign key (user_id, category_id) references public.categories (user_id, id) on delete cascade
 );
 
 create table public.savings_goals (
@@ -133,22 +153,26 @@ create table public.savings_goals (
   target_minor       bigint not null check (target_minor > 0),
   currency           currency_code not null default 'CRC',
   target_date        date,
-  account_id         uuid references public.accounts(id) on delete set null,
-  icon               text,
+  account_id         uuid,
+  icon               text check (char_length(icon) <= 40),
   color              text check (color ~ '^#[0-9A-Fa-f]{6}$'),
   archived           boolean not null default false,
   created_at         timestamptz not null default now(),
-  updated_at         timestamptz not null default now()
+  updated_at         timestamptz not null default now(),
+  unique (user_id, id),
+  foreign key (user_id, account_id) references public.accounts (user_id, id) on delete set null (account_id)
 );
 
 create table public.savings_movements (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  goal_id       uuid not null references public.savings_goals(id) on delete cascade,
+  goal_id       uuid not null,
   amount_minor  bigint not null check (amount_minor <> 0), -- negativo = retiro
   occurred_at   timestamptz not null default now(),
   note          text check (char_length(note) <= 200),
-  created_at    timestamptz not null default now()
+  created_at    timestamptz not null default now(),
+  unique (user_id, id),
+  foreign key (user_id, goal_id) references public.savings_goals (user_id, id) on delete cascade
 );
 
 create table public.loans (
@@ -166,48 +190,59 @@ create table public.loans (
   status             loan_status not null default 'active',
   note               text check (char_length(note) <= 500),
   created_at         timestamptz not null default now(),
-  updated_at         timestamptz not null default now()
+  updated_at         timestamptz not null default now(),
+  unique (user_id, id)
 );
 
 create table public.loan_payments (
   id               uuid primary key default gen_random_uuid(),
   user_id          uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  loan_id          uuid not null references public.loans(id) on delete cascade,
+  loan_id          uuid not null,
   paid_at          date not null default current_date,
   principal_minor  bigint not null default 0 check (principal_minor >= 0),
   interest_minor   bigint not null default 0 check (interest_minor >= 0),
   fees_minor       bigint not null default 0 check (fees_minor >= 0),
   note             text check (char_length(note) <= 200),
   created_at       timestamptz not null default now(),
-  check (principal_minor + interest_minor + fees_minor > 0)
+  check (principal_minor + interest_minor + fees_minor > 0),
+  unique (user_id, id),
+  foreign key (user_id, loan_id) references public.loans (user_id, id) on delete cascade
 );
 
 alter table public.transactions
-  add constraint transactions_loan_payment_fk foreign key (loan_payment_id) references public.loan_payments(id) on delete set null,
-  add constraint transactions_savings_mov_fk foreign key (savings_movement_id) references public.savings_movements(id) on delete set null;
+  add constraint transactions_loan_payment_fk
+    foreign key (user_id, loan_payment_id) references public.loan_payments (user_id, id)
+    on delete set null (loan_payment_id),
+  add constraint transactions_savings_mov_fk
+    foreign key (user_id, savings_movement_id) references public.savings_movements (user_id, id)
+    on delete set null (savings_movement_id);
 
 create table public.merchant_rules (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null default auth.uid() references auth.users(id) on delete cascade,
   pattern       text not null check (char_length(pattern) between 2 and 80), -- coincidencia ILIKE '%pattern%'
-  category_id   uuid references public.categories(id) on delete cascade,
-  account_id    uuid references public.accounts(id) on delete set null,
+  category_id   uuid,
+  account_id    uuid,
   auto_confirm  boolean not null default false,
   priority      smallint not null default 100,
   created_at    timestamptz not null default now(),
-  updated_at    timestamptz not null default now()
+  updated_at    timestamptz not null default now(),
+  foreign key (user_id, category_id) references public.categories (user_id, id) on delete cascade,
+  foreign key (user_id, account_id)  references public.accounts (user_id, id) on delete set null (account_id)
 );
 
 create table public.email_ingest_log (
   id               bigint generated always as identity primary key,
-  user_id          uuid not null references auth.users(id) on delete cascade,
+  user_id          uuid not null default auth.uid() references auth.users(id) on delete cascade,
   received_at      timestamptz not null default now(),
-  message_id_hash  text not null,
+  message_id_hash  text not null check (message_id_hash ~ '^[0-9a-f]{64}$'),
   sender_domain    text check (char_length(sender_domain) <= 120),
   parser_id        text check (char_length(parser_id) <= 60),
   result           ingest_result not null,
-  transaction_id   uuid references public.transactions(id) on delete set null,
-  error            text check (char_length(error) <= 300)
+  transaction_id   uuid,
+  error            text check (char_length(error) <= 300),
+  foreign key (user_id, transaction_id) references public.transactions (user_id, id)
+    on delete set null (transaction_id)
 );
 create index email_ingest_log_user_idx on public.email_ingest_log (user_id, received_at desc);
 
@@ -218,7 +253,7 @@ create table public.exchange_rates (
   primary key (user_id, day)
 );
 
--- Rate limit para la Edge Function (solo service_role)
+-- Rate limit para la Edge Function (solo service_role; sin user_id a propósito)
 create table public.ingest_rate_limit (
   window_start timestamptz primary key,
   hits         integer not null default 0
@@ -247,7 +282,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------
--- RLS
+-- RLS y privilegios
 -- ---------------------------------------------------------------------------
 do $$
 declare t text;
@@ -259,6 +294,8 @@ begin
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
     execute format('revoke all on public.%I from anon', t);
+    -- TRUNCATE no respeta RLS; REFERENCES/TRIGGER no hacen falta al cliente.
+    execute format('revoke truncate, references, trigger on public.%I from authenticated', t);
     execute format('create policy %I_select on public.%I for select to authenticated using (public.is_owner_aal2(user_id))', t, t);
     execute format('create policy %I_insert on public.%I for insert to authenticated with check (public.is_owner_aal2(user_id))', t, t);
     execute format('create policy %I_update on public.%I for update to authenticated using (public.is_owner_aal2(user_id)) with check (public.is_owner_aal2(user_id))', t, t);
@@ -270,13 +307,19 @@ end $$;
 alter table public.email_ingest_log enable row level security;
 alter table public.email_ingest_log force row level security;
 revoke all on public.email_ingest_log from anon;
-revoke insert, update, delete on public.email_ingest_log from authenticated;
+revoke insert, update, delete, truncate, references, trigger on public.email_ingest_log from authenticated;
 create policy email_ingest_log_select on public.email_ingest_log
   for select to authenticated using (public.is_owner_aal2(user_id));
 
 alter table public.ingest_rate_limit enable row level security;
 alter table public.ingest_rate_limit force row level security;
 revoke all on public.ingest_rate_limit from anon, authenticated;
+
+revoke all on all sequences in schema public from anon;
+
+-- Tablas y secuencias futuras: anon no recibe nada por defecto.
+alter default privileges for role postgres in schema public revoke all on tables from anon;
+alter default privileges for role postgres in schema public revoke all on sequences from anon;
 
 -- ---------------------------------------------------------------------------
 -- Vistas (security_invoker para respetar RLS)
@@ -316,13 +359,16 @@ select
   l.principal_minor - coalesce(sum(p.principal_minor), 0) as outstanding_minor,
   max(p.paid_at) as last_payment_at
 from public.loans l
-left join public.loan_payments p on p.loan_id = l.id
+left join public.loan_payments p on p.loan_id = l.id and p.user_id = l.user_id
 group by l.id;
 
 revoke all on public.v_monthly_summary, public.v_budget_progress, public.v_loan_balance from anon;
+revoke all on public.v_monthly_summary, public.v_budget_progress, public.v_loan_balance from authenticated;
+grant select on public.v_monthly_summary, public.v_budget_progress, public.v_loan_balance to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Perfil automático al crear usuario
+-- (security definer justificado: corre en el contexto de GoTrue, sin auth.uid())
 -- ---------------------------------------------------------------------------
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$

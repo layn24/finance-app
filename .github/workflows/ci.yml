@@ -46,6 +46,27 @@ jobs:
 
       - run: pnpm audit --audit-level=high
 
+  db:
+    name: Database (pgTAP RLS tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 3.0.0
+
+      - run: supabase db start
+      - run: supabase test db
+
+      - name: Ensure generated types are up to date
+        run: |
+          supabase gen types typescript --local > src/types/database.ts
+          git diff --exit-code src/types/database.ts
+
   secrets:
     name: Gitleaks
     runs-on: ubuntu-latest
