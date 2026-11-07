@@ -5,13 +5,12 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 7 — Préstamos
-**Estado:** 🟢 Desplegada; ajustes de prueba del usuario listos en local (commit sin push) — falta aplicar `0007`
+**Estado:** 🟢 Desplegada (`0005`–`0007` en la nube); falta la confirmación del usuario en el teléfono
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push --remote` (aplica `0007_edit_loan_payment.sql`). **Antes** del push del código.
-2. Push → CI verde → en el teléfono: editar una devolución y un aporte; escribir un monto con el teclado abierto.
-3. Después: "Ejecuta la Fase 8" (Inicio, Resumen/dashboard y diseño de escritorio).
+1. Usuario, en el teléfono: editar una devolución y un aporte; confirmar que el monto queda visible con el teclado abierto.
+2. Después: "Ejecuta la Fase 8" (Inicio, Resumen/dashboard y diseño de escritorio).
 
 ## Fase 7 — criterios de aceptación
 
