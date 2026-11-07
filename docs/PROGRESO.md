@@ -4,12 +4,12 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-06
-**Fase actual:** Fase 1 — Esqueleto del proyecto
-**Estado:** 🟢 Código terminado y verificado en local · 🟡 falta verificar en el deploy de Vercel (depende de Fase 0)
+**Fase actual:** Fase 2 — Base de datos y RLS
+**Estado:** 🟡 Por iniciar (Fase 1 ✅ cerrada y desplegada)
 
 ## Siguiente paso
 
-1. Confirmar CI verde en GitHub y headers CSP/HSTS en https://finance-app-tau-lac.vercel.app (`curl -I`).
+1. Confirmar CI verde en GitHub → pestaña Actions (no verificable sin acceso al repo privado).
 2. Instalar Supabase CLI y Docker Desktop.
 3. Luego: "Ejecuta la Fase 2".
 
@@ -26,7 +26,7 @@
 
 - [x] `pnpm build` sin errores (también lint, format:check, typecheck y 21 tests)
 - [x] Instalable: `Page.getInstallabilityErrors` vacío en Edge (Lighthouse ya no tiene categoría PWA); SW registrado; la app abre sin conexión
-- [ ] Headers CSP/HSTS visibles en el deploy → pendiente de Vercel. En local, `pnpm preview` sirve los mismos headers (sin HSTS) y no hubo violaciones de CSP
+- [x] Headers CSP/HSTS visibles en https://finance-app-tau-lac.vercel.app (commit 7b644db); en producción: SW registrado, instalable, sin errores de consola/CSP, rutas directas (`/movimientos`) responden 200
 
 ## Hecho en Fase 1
 
@@ -55,9 +55,9 @@
 
 ## Problemas abiertos
 
-- Tras el push inicial (commit 8acabb9), `finance-app-tau-lac.vercel.app` responde 404 `DEPLOYMENT_NOT_FOUND`: no hay deploy en ese dominio. Causa encontrada: Vercel rechazó `vercel.json` (patrón `source` con grupos anidados, no permitido por path-to-regexp). Corregido separando las reglas; pendiente confirmar el deploy.
+- (ninguno)
 
 ## Historial
 
 - 2026-11-06 — Plan, seguridad, esquema SQL, esqueleto de Apps Script, mockups y configuración de Playwright MCP creados.
-- 2026-11-06 — Fase 1: esqueleto completo, verificado en local.
+- 2026-11-06 — Fase 1 ✅: esqueleto, PWA, headers y CI; desplegado en Vercel (fix: patrón `source` inválido en vercel.json).
