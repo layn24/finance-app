@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 
@@ -40,6 +40,7 @@ function renderNew(path = '/nuevo') {
   const router = createMemoryRouter(
     [
       { path: '/nuevo', element: <TransactionFormPage /> },
+      { path: '/movimientos/:id', element: <TransactionFormPage /> },
       { path: '/movimientos', element: <h1>Lista</h1> },
     ],
     { initialEntries: [path] },
@@ -56,6 +57,7 @@ function renderNew(path = '/nuevo') {
 beforeEach(() => {
   localStorage.clear()
   writes.length = 0
+  fakeTables.transactions = []
   fakeTables.accounts = [account('a-crc', 'BAC', 'CRC'), account('a-usd', 'Ahorro', 'USD')]
   fakeTables.categories = [
     category('c-super', 'Supermercado', 'expense'),
@@ -153,15 +155,45 @@ describe('TransactionFormPage', () => {
     })
   })
 
-  it('explains when there is no account in the chosen currency', async () => {
+  it('blocks saving an edit while the chosen currency has no account', async () => {
     fakeTables.accounts = [account('a-usd', 'Tarjeta', 'USD')]
-    renderNew()
-    await userEvent.click(await screen.findByRole('radio', { name: '₡ Colones' }))
-    expect(screen.getByRole('status')).toHaveTextContent('No tienes cuentas en colones.')
-    expect(screen.getByRole('link', { name: 'Agregar cuenta' })).toHaveAttribute(
+    fakeTables.transactions = [
+      {
+        id: '00000000-0000-4000-8000-000000000001',
+        kind: 'expense',
+        account_id: 'a-usd',
+        to_account_id: null,
+        category_id: 'c-super',
+        amount_minor: 1599,
+        to_amount_minor: null,
+        currency: 'USD',
+        occurred_at: '2026-11-05T15:00:00.000Z',
+        merchant: 'Netflix',
+        note: null,
+        source: 'manual',
+        status: 'confirmed',
+      },
+    ]
+    renderNew('/movimientos/00000000-0000-4000-8000-000000000001')
+    const amount = await screen.findByLabelText('Monto en USD')
+    await userEvent.click(screen.getByRole('radio', { name: '₡ Colones' }))
+
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('No tienes cuentas en colones')
+    expect(alert).toHaveTextContent('No se puede guardar este movimiento en colones')
+    expect(within(alert).getByRole('link', { name: 'Agregar cuenta en colones' })).toHaveAttribute(
       'href',
       '/ajustes/cuentas/nueva',
     )
+    expect(screen.getByLabelText('Monto en CRC')).toBe(amount)
+    for (const b of screen.getAllByRole('button', { name: 'Guardar' })) expect(b).toBeDisabled()
+
+    await userEvent.type(amount, '{enter}') // Enter must not save either
+    expect(writes).toHaveLength(0)
+
+    await userEvent.click(within(alert).getByRole('button', { name: 'Seguir en dólares' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    for (const b of screen.getAllByRole('button', { name: 'Guardar' })) expect(b).toBeEnabled()
   })
 
   it('asks to create an account first when there are none', async () => {

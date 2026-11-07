@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { LoaderCircle, Sparkles, Trash2, Wallet } from 'lucide-react'
+import { LoaderCircle, Sparkles, Trash2, TriangleAlert, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -188,6 +188,9 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
   const crossCurrency = kind === 'transfer' && from && to && from.currency !== to.currency
   const currency: Currency = from?.currency ?? 'CRC'
   const [missingCurrency, setMissingCurrency] = useState<Currency | null>(null)
+  /** Currency shown to the user: the chosen one, even when it has no account yet. */
+  const shownCurrency = missingCurrency ?? currency
+  const currencyName = (c: Currency) => (c === 'CRC' ? 'colones' : 'dólares')
 
   /** The currency comes from the account: switching currency switches account. */
   const chooseCurrency = (c: Currency) => {
@@ -205,6 +208,8 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
   )
 
   const onSubmit = handleSubmit(async (values) => {
+    // Never save the old account/currency while the user has picked another currency.
+    if (missingCurrency) return
     setServerError(null)
     try {
       await save.mutateAsync({ id: tx?.id, input: toTxInput(values, refs, { original: tx }) })
@@ -221,7 +226,11 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
         title={title}
         back={back}
         actions={
-          <Button type="submit" form="tx-form" disabled={save.isPending}>
+          <Button
+            type="submit"
+            form="tx-form"
+            disabled={save.isPending || missingCurrency !== null}
+          >
             {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
             Guardar
           </Button>
@@ -270,7 +279,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
           <CardContent className="flex flex-col gap-2 pt-5">
             <div className="flex items-baseline justify-center gap-1">
               <span className="text-3xl font-semibold text-muted-foreground" aria-hidden>
-                {CURRENCY_SYMBOL[from?.currency ?? 'CRC']}
+                {CURRENCY_SYMBOL[shownCurrency]}
               </span>
               <Input
                 id="tx-amount"
@@ -278,7 +287,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
                 autoComplete="off"
                 placeholder="0"
                 autoFocus={!tx}
-                aria-label={`Monto en ${from?.currency ?? 'CRC'}`}
+                aria-label={`Monto en ${shownCurrency}`}
                 aria-invalid={Boolean(errors.amount)}
                 aria-describedby={errors.amount ? 'tx-amount-err' : undefined}
                 className={cn(
@@ -300,7 +309,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
                 className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1"
               >
                 {CURRENCIES.map((c) => {
-                  const selected = (missingCurrency ?? currency) === c
+                  const selected = shownCurrency === c
                   return (
                     <button
                       key={c}
@@ -322,12 +331,38 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
               </div>
 
               {missingCurrency ? (
-                <p role="status" className="text-sm text-muted-foreground">
-                  No tienes cuentas en {missingCurrency === 'CRC' ? 'colones' : 'dólares'}.{' '}
-                  <Link to="/ajustes/cuentas/nueva" className="font-medium text-primary underline">
-                    Agregar cuenta
-                  </Link>
-                </p>
+                <div
+                  role="alert"
+                  className="flex flex-col gap-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
+                >
+                  <div className="flex gap-2">
+                    <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
+                    <div className="flex flex-col gap-1">
+                      <p className="font-semibold">
+                        No tienes cuentas en {currencyName(missingCurrency)}
+                      </p>
+                      <p className="text-sm">
+                        No se puede guardar este movimiento en {currencyName(missingCurrency)} hasta
+                        que agregues una cuenta en esa moneda.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm">
+                      <Link to="/ajustes/cuentas/nueva">
+                        Agregar cuenta en {currencyName(missingCurrency)}
+                      </Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setMissingCurrency(null)}
+                    >
+                      Seguir en {currencyName(currency)}
+                    </Button>
+                  </div>
+                </div>
               ) : (
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="tx-account">{kind === 'transfer' ? 'Desde' : 'Cuenta'}</Label>
@@ -502,7 +537,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
           </p>
         )}
 
-        <Button type="submit" size="lg" disabled={save.isPending}>
+        <Button type="submit" size="lg" disabled={save.isPending || missingCurrency !== null}>
           {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
           Guardar
         </Button>
