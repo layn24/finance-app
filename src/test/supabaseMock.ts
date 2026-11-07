@@ -17,8 +17,13 @@ export const writes: { table: string; op: string; payload?: unknown }[] = []
 function builder(table: string) {
   let op = 'select'
   let single = false
+  let counting = false
   const b: Record<string, unknown> = {}
-  for (const m of ['select', 'eq', 'neq', 'or', 'in', 'order', 'range', 'limit']) {
+  b.select = (_cols?: string, opts?: { count?: string }) => {
+    counting = Boolean(opts?.count)
+    return b
+  }
+  for (const m of ['eq', 'neq', 'or', 'in', 'order', 'range', 'limit']) {
     b[m] = () => b
   }
   b.maybeSingle = () => {
@@ -37,7 +42,9 @@ function builder(table: string) {
     return Promise.resolve(
       resolve(
         op === 'select'
-          ? { data: single ? (rows[0] ?? null) : rows, error: null }
+          ? counting
+            ? { data: null, count: rows.length, error: null }
+            : { data: single ? (rows[0] ?? null) : rows, error: null }
           : { data: null, error: null },
       ),
     )

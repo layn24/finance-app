@@ -1,4 +1,13 @@
-import { dayKeyToOccurredAt, formatDate, formatDayHeading, monthKey, toLocalDateKey } from './dates'
+import {
+  addMonths,
+  dayKeyToOccurredAt,
+  formatDate,
+  formatDayHeading,
+  formatMonth,
+  monthKey,
+  parseMonthParam,
+  toLocalDateKey,
+} from './dates'
 
 describe('formatDate', () => {
   it('shows UTC timestamps in Costa Rica time (UTC-6)', () => {
@@ -33,5 +42,22 @@ describe('local day helpers', () => {
   it('gives the first day of the local month', () => {
     expect(monthKey(new Date('2026-12-01T05:00:00Z'))).toBe('2026-11-01')
     expect(monthKey(new Date('2026-12-01T06:00:00Z'))).toBe('2026-12-01')
+  })
+})
+
+describe('month helpers', () => {
+  it('adds months across year boundaries', () => {
+    expect(addMonths('2026-11-01', 1)).toBe('2026-12-01')
+    expect(addMonths('2026-12-01', 1)).toBe('2027-01-01')
+    expect(addMonths('2026-01-01', -1)).toBe('2025-12-01')
+    expect(addMonths('2026-03-01', -14)).toBe('2025-01-01')
+  })
+
+  it('formats and parses months', () => {
+    expect(formatMonth('2026-11-01')).toMatch(/^Noviembre( de)? 2026$/)
+    expect(parseMonthParam('2026-11')).toBe('2026-11-01')
+    expect(parseMonthParam('2026-13')).toBeNull()
+    expect(parseMonthParam('nov')).toBeNull()
+    expect(parseMonthParam(null)).toBeNull()
   })
 })

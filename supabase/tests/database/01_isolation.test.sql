@@ -15,7 +15,9 @@ insert into auth.users (id, aud, role, email) values
   ('22222222-2222-2222-2222-222222222222', 'authenticated', 'authenticated', 'b@example.test');
 
 select results_eq(
-  $$ select count(*)::int from public.profiles $$, array[2],
+  $$ select count(*)::int from public.profiles
+     where user_id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222') $$,
+  array[2],
   'handle_new_user crea un perfil por usuario'
 );
 

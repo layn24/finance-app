@@ -52,6 +52,8 @@ export function useDeleteCategory() {
         qc.invalidateQueries({ queryKey: categoryKeys.all }),
         // Movements keep existing but lose their category (on delete set null).
         qc.invalidateQueries({ queryKey: ['transactions'] }),
+        // Its budgets are deleted (on delete cascade).
+        qc.invalidateQueries({ queryKey: ['budgets'] }),
       ]),
   })
 }

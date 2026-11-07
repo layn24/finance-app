@@ -3,6 +3,8 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AccountFormPage } from '@/features/accounts/AccountFormPage'
 import { AccountsPage } from '@/features/accounts/AccountsPage'
 import { AuthStep, RequireAal2 } from '@/features/auth/guards'
+import { BudgetFormPage } from '@/features/budgets/BudgetFormPage'
+import { BudgetPage } from '@/features/budgets/BudgetPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { CategoryFormPage } from '@/features/categories/CategoryFormPage'
 import { TransactionFormPage } from '@/features/transactions/TransactionFormPage'
@@ -65,7 +67,9 @@ export const routes: RouteObject[] = [
               { path: 'ajustes/categorias', element: <CategoriesPage /> },
               { path: 'ajustes/categorias/nueva', element: <CategoryFormPage /> },
               { path: 'ajustes/categorias/:id', element: <CategoryFormPage /> },
-              { path: 'presupuesto', element: <PlaceholderPage title="Presupuesto" phase={5} /> },
+              { path: 'presupuesto', element: <BudgetPage /> },
+              { path: 'presupuesto/nuevo', element: <BudgetFormPage /> },
+              { path: 'presupuesto/:id', element: <BudgetFormPage /> },
               { path: 'ahorros', element: <PlaceholderPage title="Ahorros" phase={6} /> },
               { path: 'prestamos', element: <PlaceholderPage title="Préstamos" phase={7} /> },
               { path: 'mas', element: <MorePage /> },

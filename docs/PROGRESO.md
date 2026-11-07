@@ -5,11 +5,23 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 5 — Presupuestos
-**Estado:** ⚪ Sin empezar
+**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0003 en la nube
 
 ## Siguiente paso
 
-1. "Ejecuta la Fase 5" (presupuesto mensual por categoría, progreso, alertas 80 % / 100 %, rollover opcional).
+1. Usuario: `supabase db push --remote` (aplica `0003_budgets.sql`). **Antes** del push del código.
+2. Push → CI verde → en el teléfono: crear presupuestos y revisar estados.
+3. Después: "Ejecuta la Fase 6" (ahorros).
+
+## Fase 5 — criterios de aceptación
+
+- [x] Presupuesto por categoría/mes/moneda (unique incluye moneda), crear/editar/eliminar, selector de mes
+- [x] Copiar del mes anterior (solo los que faltan; upsert con `ignoreDuplicates`)
+- [x] `v_budget_progress` (bigint) con gasto confirmado del mes en hora CR y arrastre de un mes (`carry_minor`, nunca negativo)
+- [x] Estados con icono + texto: En rango < 80 %, Alerta 80–100 %, Excedido > 100 % (matemática entera)
+- [x] **Test de aceptación** `03_budgets`: totales = suma de gastos confirmados del mes (excluye pendientes, descartados, otros meses —con bordes en hora CR—, otras monedas, ingresos y transferencias)
+- [x] Inicio: tarjeta "Presupuesto del mes"; 71 tests unitarios/componentes + 144 pgTAP; probado en local (412 px, oscuro, 1280 px)
+- [ ] Migración en la nube y prueba en el teléfono
 
 ## Fase 0 — checklist
 
@@ -35,6 +47,7 @@
 - **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas.
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
 - **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
+- **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
 - **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
 - **Fuente:** Inter autoalojada (`@fontsource-variable/inter`), solo subconjuntos latin + latin-ext (₡ está en latin-ext) para no precachear 600 KB.

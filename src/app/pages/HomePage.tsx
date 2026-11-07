@@ -6,6 +6,9 @@ import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { accountKindMeta, useAccountBalances, useAccounts } from '@/features/accounts/api'
+import { useBudgetProgress } from '@/features/budgets/api'
+import { BudgetBar, BudgetStateBadge } from '@/features/budgets/BudgetBar'
+import { budgetStatus, summarizeBudgets } from '@/features/budgets/status'
 import { useCategories, useSeedCategories } from '@/features/categories/api'
 import { monthKey } from '@/lib/dates'
 import { CURRENCIES, formatMoney, type Currency } from '@/lib/money'
@@ -90,6 +93,8 @@ export function HomePage() {
           )
         })}
 
+        <BudgetSummaryCard month={month} />
+
         {active.length > 0 && (
           <Card>
             <CardHeader className="flex-row items-center justify-between pb-2">
@@ -173,6 +178,44 @@ function SetupCard({
             )}
           </Step>
         </ol>
+      </CardContent>
+    </Card>
+  )
+}
+
+function BudgetSummaryCard({ month }: { month: string }) {
+  const progress = useBudgetProgress(month)
+  if (!progress.data) return null
+  const totals = summarizeBudgets(progress.data)
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between pb-2">
+        <CardTitle>Presupuesto del mes</CardTitle>
+        <Button asChild variant="link" className="px-0">
+          <Link to="/presupuesto">{totals.length ? 'Ver detalle' : 'Crear'}</Link>
+        </Button>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {totals.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Aún no tienes presupuesto este mes. Define cuánto quieres gastar por categoría.
+          </p>
+        ) : (
+          totals.map((t) => {
+            const status = budgetStatus(t.spent, t.limit)
+            return (
+              <div key={t.currency} className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="tabular text-sm text-muted-foreground">
+                    {formatMoney(t.spent, t.currency)} de {formatMoney(t.limit, t.currency)}
+                  </span>
+                  <BudgetStateBadge status={status} />
+                </div>
+                <BudgetBar status={status} label={`Gasto vs. presupuesto ${t.currency}`} />
+              </div>
+            )
+          })
+        )}
       </CardContent>
     </Card>
   )

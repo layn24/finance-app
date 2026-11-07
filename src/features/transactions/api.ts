@@ -135,6 +135,7 @@ function useInvalidateTransactions() {
       qc.invalidateQueries({ queryKey: txKeys.all }),
       qc.invalidateQueries({ queryKey: accountKeys.balances }),
       qc.invalidateQueries({ queryKey: ['monthly-summary'] }),
+      qc.invalidateQueries({ queryKey: ['budgets'] }),
     ])
 }
 

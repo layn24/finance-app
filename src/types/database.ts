@@ -326,7 +326,7 @@ isOneToOne: false
                   ]
                 },"v_budget_progress": {
                   Row: {
-                    "budget_id": string,"budget_minor": number,"category_id": string,"currency": Database["public"]['Enums']["currency_code"],"month": string,"spent_minor": number | null,"user_id": string
+                    "budget_id": string,"budget_minor": number,"carry_minor": number | null,"category_id": string,"currency": Database["public"]['Enums']["currency_code"],"month": string,"rollover": boolean,"spent_minor": number | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [

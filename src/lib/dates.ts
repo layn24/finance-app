@@ -59,3 +59,30 @@ export function formatDayHeading(dayKey: string, now: Date = new Date()): string
 export function monthKey(now: Date = new Date()): string {
   return `${toLocalDateKey(now).slice(0, 7)}-01`
 }
+
+/** "2026-11-01" + n months → "YYYY-MM-01" (pure calendar math, no time zones involved). */
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split('-').map(Number) as [number, number]
+  const total = y * 12 + (m - 1) + n
+  const year = Math.floor(total / 12)
+  const mon = (total % 12) + 1
+  return `${year}-${String(mon).padStart(2, '0')}-01`
+}
+
+const monthFmt = new Intl.DateTimeFormat('es-CR', {
+  timeZone: 'UTC',
+  month: 'long',
+  year: 'numeric',
+})
+
+/** "2026-11-01" → "Noviembre de 2026". */
+export function formatMonth(month: string): string {
+  const text = monthFmt.format(new Date(`${month}T00:00:00Z`))
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Parses a "YYYY-MM" URL param into a month key, or null. */
+export function parseMonthParam(value: string | null): string | null {
+  if (!value || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return null
+  return `${value}-01`
+}
