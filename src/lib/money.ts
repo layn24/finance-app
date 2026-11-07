@@ -1,0 +1,45 @@
+export const CURRENCIES = ['CRC', 'USD'] as const
+export type Currency = (typeof CURRENCIES)[number]
+
+/** Minor units per major unit (céntimos / cents). Both CRC and USD use 2 decimals. */
+const MINOR_FACTOR: Record<Currency, number> = { CRC: 100, USD: 100 }
+
+const formatters = new Map<Currency, Intl.NumberFormat>()
+
+function formatter(currency: Currency): Intl.NumberFormat {
+  let f = formatters.get(currency)
+  if (!f) {
+    f = new Intl.NumberFormat('es-CR', { style: 'currency', currency })
+    formatters.set(currency, f)
+  }
+  return f
+}
+
+/**
+ * Formats an integer amount in minor units. Money is never stored as floats;
+ * the only division happens here, for display.
+ */
+export function formatMoney(amountMinor: number, currency: Currency): string {
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
+  }
+  return formatter(currency).format(amountMinor / MINOR_FACTOR[currency])
+}
+
+/**
+ * Parses user input like "1 234,56", "1.234,56" or "1234.5" into integer minor units
+ * using string arithmetic (no float multiplication). Returns null if invalid.
+ * Rule: 1–2 digits after the last "," or "." are decimals; groups of exactly 3 are thousands.
+ */
+export function parseMoneyInput(input: string, currency: Currency): number | null {
+  const digits = MINOR_FACTOR[currency].toString().length - 1
+  const cleaned = input.replace(/[\s\u00a0₡$]/g, '')
+  const match = /^(-)?(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,](\d+))?$/.exec(cleaned)
+  if (!match) return null
+  const [, sign, intRaw = '', fracRaw = ''] = match
+  if (fracRaw.length > digits) return null
+  const intPart = intRaw.replace(/[.,]/g, '')
+  const value = Number(intPart + fracRaw.padEnd(digits, '0'))
+  if (!Number.isSafeInteger(value)) return null
+  return sign ? -value : value
+}

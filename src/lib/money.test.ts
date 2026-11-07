@@ -1,0 +1,40 @@
+import { formatMoney, parseMoneyInput } from './money'
+
+const norm = (s: string) => s.replace(/\s/g, ' ')
+
+describe('formatMoney', () => {
+  it('formats CRC minor units', () => {
+    expect(norm(formatMoney(123456, 'CRC'))).toBe('₡1 234,56')
+  })
+  it('formats USD minor units', () => {
+    expect(norm(formatMoney(1999, 'USD'))).toMatch(/1,99|19,99/)
+    expect(norm(formatMoney(1999, 'USD'))).toContain('19,99')
+  })
+  it('rejects non-integers', () => {
+    expect(() => formatMoney(1.5, 'CRC')).toThrow(RangeError)
+  })
+})
+
+describe('parseMoneyInput', () => {
+  it.each([
+    ['1000', 100000],
+    ['1 000', 100000],
+    ['1.234,56', 123456],
+    ['1234,5', 123450],
+    ['0,1', 10],
+    ['₡ 2.500', 250000],
+    ['-15', -1500],
+    ['1,234', 123400], // 3 digits after the last separator → thousands
+  ])('%s → %i', (input, expected) => {
+    expect(parseMoneyInput(input, 'CRC')).toBe(expected)
+  })
+
+  it('avoids float rounding errors', () => {
+    expect(parseMoneyInput('0,29', 'USD')).toBe(29)
+    expect(parseMoneyInput('1.005,10', 'USD')).toBe(100510)
+  })
+
+  it.each(['', 'abc', '1..2', '1,2,3', '12,3456', '1,5.000'])('rejects %s', (input) => {
+    expect(parseMoneyInput(input, 'CRC')).toBeNull()
+  })
+})

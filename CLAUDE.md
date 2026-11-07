@@ -1,0 +1,47 @@
+# CLAUDE.md — Finanzas Personales PWA
+
+Instrucciones para Claude Code en este repositorio.
+
+## Contexto
+
+App personal (un solo usuario) de finanzas: gastos, ingresos, presupuestos, ahorros, préstamos e importación de comprobantes desde Gmail. PWA para Android. Ver `docs/PLAN.md` (fases) y `docs/SEGURIDAD.md` (reglas obligatorias).
+
+## Continuidad entre sesiones (OBLIGATORIO)
+
+- **Al iniciar cada sesión**, antes de cualquier otra cosa: leer `docs/PROGRESO.md` y resumir en 3–5 líneas dónde quedamos y cuál es el siguiente paso. Si algo de PROGRESO.md contradice el código actual, confiar en el código y corregir PROGRESO.md.
+- **Actualizar `docs/PROGRESO.md`**: al terminar cada tarea relevante, al cerrar una fase, antes de un commit y cuando el usuario diga que va a cerrar la sesión. Si el usuario dice "guarda el progreso", actualizarlo de inmediato.
+- Qué registrar: fase actual y su estado, tareas hechas / en curso / pendientes, decisiones tomadas (con el porqué), problemas abiertos y el **siguiente paso concreto**.
+- Mantenerlo corto (< 150 líneas): mover lo antiguo a la sección "Historial" en una línea por fase terminada.
+- **Nunca** escribir en PROGRESO.md secretos, keys, tokens, contraseñas, correos ni datos financieros reales.
+- La memoria automática (`/memory`) es complementaria: preferencias y aprendizajes van ahí; el estado del proyecto va en PROGRESO.md.
+
+## Stack
+
+React 19 + Vite + TypeScript (strict) · Tailwind v4 + shadcn/ui + lucide-react · TanStack Query · react-hook-form + zod · Recharts · React Router · vite-plugin-pwa · Supabase (Postgres + RLS, Auth con MFA, Edge Functions en Deno) · Vercel · Vitest, Playwright, pgTAP · pnpm.
+
+## Reglas
+
+- Trabajar **una fase de `docs/PLAN.md` a la vez**; al terminar, listar qué criterios de aceptación se cumplen.
+- Idioma de la UI: **español (Costa Rica)**. Código, nombres de variables y commits en inglés.
+- Monedas: CRC y USD. Montos siempre en **enteros de unidad mínima** (`amount_minor: number`). Formatear con `Intl.NumberFormat('es-CR', { style: 'currency', currency })`. Nunca usar floats para dinero.
+- Fechas: guardar en UTC (`timestamptz`), mostrar en `America/Costa_Rica`.
+- Toda tabla nueva: `user_id uuid not null default auth.uid()`, RLS habilitado + forzado, políticas por operación con `aal2`, y test pgTAP.
+- **Prohibido**: `service_role` en el frontend, `dangerouslySetInnerHTML`, analítica/tracking, CDNs de terceros, cachear respuestas de Supabase en el service worker, enviar cuerpos de correo al backend.
+- No añadir dependencias fuera del stack sin justificarlo en el PR.
+- Accesibilidad: objetivos táctiles ≥ 44 px, contraste AA, `aria-label` en botones de icono.
+- Mobile-first: diseñar para 360–412 px de ancho; navegación inferior.
+
+## Comandos
+
+- `pnpm dev` · `pnpm build` · `pnpm test` · `pnpm lint` · `pnpm typecheck`
+- `supabase start` · `supabase db reset` · `supabase test db` · `supabase gen types typescript --local > src/types/database.ts`
+- `supabase functions serve ingest-receipt`
+
+## Herramientas
+
+- MCP `playwright` (en `.mcp.json`): úsalo para probar la UI en viewport Android.
+- Skill `probar-pwa` (`.claude/skills/probar-pwa`): ejecútala al terminar cada fase con cambios de UI.
+
+## Diseño
+
+Moderno y sencillo (ver mockups): fondo claro neutro, tarjetas con radio 16–20 px, color primario verde azulado (`#0F766E`), rojo suave para gastos/alertas, verde para ingresos, tipografía Inter (autoalojada), números tabulares, modo oscuro.

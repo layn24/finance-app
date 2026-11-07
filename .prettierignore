@@ -1,0 +1,11 @@
+dist
+dev-dist
+coverage
+pnpm-lock.yaml
+src/types/database.ts
+supabase/migrations
+integraciones
+*.md
+.claude
+setup
+.mcp.json
