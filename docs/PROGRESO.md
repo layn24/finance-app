@@ -5,11 +5,30 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 3 — Autenticación
-**Estado:** 🟡 En curso
+**Estado:** 🟢 Completa en local (commit pendiente de push); faltan pasos manuales en Supabase nube
 
 ## Siguiente paso
 
-1. Implementar Fase 3: cliente Supabase, login, enrolamiento/verificación TOTP, rutas que exigen aal2, cierre de sesión con limpieza y bloqueo por inactividad.
+1. Usuario, en el dashboard de Supabase (nube): crear su usuario (Authentication → Add user, con signups ya desactivados), activar _Leaked password protection_, contraseña ≥ 12, MFA TOTP habilitado, _Site URL_ y _Redirect URLs_ = dominio Vercel.
+2. Push → CI verde → probar en producción: login, enrolar TOTP con el teléfono, bloqueo y cerrar sesión.
+3. Después: "Ejecuta la Fase 4" (cuentas, categorías y movimientos).
+
+## Fase 3 — criterios de aceptación
+
+- [x] Login email+contraseña; errores genéricos en español (no revela si el correo existe)
+- [x] TOTP obligatorio: enrolamiento la primera vez (QR + clave manual), verificación en cada login; rutas protegidas exigen aal2 y recuerdan la ruta pedida
+- [x] Sin TOTP no hay datos: probado en local con sesión aal1 → `select` devuelve 0 filas e `insert` da 42501; con aal2 funciona
+- [x] Cerrar sesión: `signOut` global (fallback local), `queryClient.clear()`, borra IndexedDB, caches (excepto precache del shell) y estado de bloqueo
+- [x] Bloqueo por inactividad (1/5/15/30 min, 5 por defecto) que sobrevive a recargas; desbloqueo con código TOTP; 5 fallos → cierra sesión
+- [x] probar-pwa (412×915, oscuro, 1280): sin objetivos < 44 px, sin scroll horizontal, sin errores de consola salvo 422 esperados
+- [ ] Probado en producción con el usuario real
+
+## Hecho en Fase 3
+
+- `src/lib/supabase.ts`, `src/lib/queryClient.ts`; `AppProviders` (Query + Auth) como ruta raíz
+- `features/auth`: `AuthProvider` (estado `signedOut/needsEnroll/needsVerify/ready`), guards `RequireAal2` / `AuthStep`, Login, MfaEnroll, MfaVerify, `signOutAndClear`
+- `features/lock`: `LockGate` + `LockScreen` + `lockStorage`; Ajustes → Seguridad (tiempo, bloquear ahora, cerrar sesión); "Cerrar sesión" en Más
+- 40 tests (guards, login, sign-out, lock storage, authStatus)
 
 ## Fase 0 — checklist
 
@@ -27,6 +46,9 @@
 - **Gmail:** Google Apps Script en la cuenta propia en vez de OAuth/Gmail API (scopes restringidos: verificación + CASA, o tokens que vencen cada 7 días en modo prueba). Solo se envían campos extraídos, firmados con HMAC.
 - **Seguridad:** RLS forzado en todas las tablas + MFA obligatorio (aal2); signups desactivados.
 - **Montos:** enteros en unidad mínima (céntimos), CRC y USD. Parseo: 1–2 dígitos tras el último separador = decimales; grupos de 3 = miles.
+- **Desbloqueo con TOTP** en vez de PIN local: no hay que guardar/hashear un PIN en el dispositivo y el factor ya existe. WebAuthn (biometría) queda para la Fase 10. Al bloquear se desmonta la app y se limpia la caché de consultas.
+- **`@hookform/resolvers`** (fuera del stack listado): puente oficial react-hook-form ↔ zod.
+- **Sin librería de QR:** Supabase devuelve el QR como SVG `data:` (permitido por `img-src data:`).
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
 - **Fuente:** Inter autoalojada (`@fontsource-variable/inter`), solo subconjuntos latin + latin-ext (₡ está en latin-ext) para no precachear 600 KB.
 - **Tema oscuro:** clase `.dark` aplicada desde el bundle (sin script inline, por CSP `script-src 'self'`).

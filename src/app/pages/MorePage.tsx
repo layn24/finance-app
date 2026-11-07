@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Card } from '@/components/ui/card'
+import { LogoutButton } from '@/features/auth/LogoutButton'
 import { secondaryNav } from '../nav'
 import { PageHeader } from './PageHeader'
 
@@ -21,6 +22,9 @@ export function MorePage() {
             <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
           </Link>
         ))}
+      </Card>
+      <Card className="mt-4 overflow-hidden">
+        <LogoutButton className="min-h-14 w-full justify-start gap-3 rounded-none px-4 text-base text-destructive" />
       </Card>
     </>
   )

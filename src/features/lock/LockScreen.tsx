@@ -1,0 +1,58 @@
+import { useQuery } from '@tanstack/react-query'
+import { Lock } from 'lucide-react'
+
+import { AuthLayout } from '@/features/auth/AuthLayout'
+import { LogoutButton } from '@/features/auth/LogoutButton'
+import { getTotpFactorId, verifyTotp } from '@/features/auth/mfa'
+import { signOutAndClear } from '@/features/auth/signOut'
+import { TotpCodeForm } from '@/features/auth/TotpCodeForm'
+import { getFailedAttempts, MAX_UNLOCK_ATTEMPTS, setFailedAttempts } from './lockStorage'
+
+/**
+ * Unlock with a fresh TOTP code (no extra PIN to remember or store). After
+ * MAX_UNLOCK_ATTEMPTS wrong codes the session is revoked.
+ */
+export function LockScreen({ onUnlock }: { onUnlock: () => void }) {
+  const factor = useQuery({ queryKey: ['auth', 'totp-factor'], queryFn: getTotpFactorId })
+
+  return (
+    <AuthLayout
+      title="App bloqueada"
+      description={
+        <span className="inline-flex items-center gap-1">
+          <Lock className="size-4" aria-hidden />
+          Ingresa el código de tu app de autenticación para continuar.
+        </span>
+      }
+      footer={<LogoutButton />}
+    >
+      {factor.isError && (
+        <p role="alert" className="mb-4 text-sm text-destructive">
+          No se pudo cargar tu factor de verificación. Revisa tu conexión.
+        </p>
+      )}
+      <TotpCodeForm
+        submitLabel="Desbloquear"
+        disabled={!factor.data}
+        onSubmit={async (code) => {
+          if (!factor.data) return 'Intenta de nuevo en un momento.'
+          const result = await verifyTotp(factor.data, code)
+          if (result.ok) {
+            setFailedAttempts(0)
+            onUnlock()
+            return null
+          }
+          if (result.reason !== 'invalid') return result.message
+          const failed = getFailedAttempts() + 1
+          if (failed >= MAX_UNLOCK_ATTEMPTS) {
+            await signOutAndClear()
+            return 'Demasiados intentos fallidos. Se cerró la sesión.'
+          }
+          setFailedAttempts(failed)
+          const left = MAX_UNLOCK_ATTEMPTS - failed
+          return `${result.message} Te quedan ${left} ${left === 1 ? 'intento' : 'intentos'}.`
+        }}
+      />
+    </AuthLayout>
+  )
+}
