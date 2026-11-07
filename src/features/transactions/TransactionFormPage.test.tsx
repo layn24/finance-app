@@ -121,6 +121,49 @@ describe('TransactionFormPage', () => {
     })
   })
 
+  it('switches to colones right under the amount when the last account was in dollars', async () => {
+    localStorage.setItem('tx.lastAccountId', 'a-usd')
+    renderNew()
+    const amount = await screen.findByLabelText('Monto en USD')
+    await userEvent.click(screen.getByRole('radio', { name: '₡ Colones' }))
+    expect(screen.getByLabelText('Monto en CRC')).toBe(amount)
+    expect(screen.getByLabelText('Cuenta')).toHaveValue('a-crc')
+
+    await userEvent.type(amount, '8000')
+    await userEvent.click(screen.getByRole('radio', { name: 'Restaurantes' }))
+    await userEvent.click(saveButton())
+    await vi.waitFor(() => expect(writes).toHaveLength(1))
+    expect(writes[0]?.payload).toMatchObject({
+      account_id: 'a-crc',
+      currency: 'CRC',
+      amount_minor: 800000,
+    })
+  })
+
+  it('records a dollar expense by choosing Dólares', async () => {
+    renderNew()
+    await userEvent.click(await screen.findByRole('radio', { name: '$ Dólares' }))
+    await userEvent.type(screen.getByLabelText('Monto en USD'), '15,99')
+    await userEvent.click(saveButton())
+    await vi.waitFor(() => expect(writes).toHaveLength(1))
+    expect(writes[0]?.payload).toMatchObject({
+      account_id: 'a-usd',
+      currency: 'USD',
+      amount_minor: 1599,
+    })
+  })
+
+  it('explains when there is no account in the chosen currency', async () => {
+    fakeTables.accounts = [account('a-usd', 'Tarjeta', 'USD')]
+    renderNew()
+    await userEvent.click(await screen.findByRole('radio', { name: '₡ Colones' }))
+    expect(screen.getByRole('status')).toHaveTextContent('No tienes cuentas en colones.')
+    expect(screen.getByRole('link', { name: 'Agregar cuenta' })).toHaveAttribute(
+      'href',
+      '/ajustes/cuentas/nueva',
+    )
+  })
+
   it('asks to create an account first when there are none', async () => {
     fakeTables.accounts = []
     renderNew()

@@ -17,7 +17,7 @@ import { useAccounts, type Account } from '@/features/accounts/api'
 import { useCategories, useSeedCategories, type Category } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { toLocalDateKey } from '@/lib/dates'
-import { CURRENCY_SYMBOL, minorToInput } from '@/lib/money'
+import { CURRENCIES, CURRENCY_SYMBOL, minorToInput, type Currency } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import {
   useDeleteTransaction,
@@ -115,6 +115,18 @@ interface FormProps {
   initialKind: TxKind
 }
 
+/** Spending accounts before savings; colones before dollars. */
+const rankAccount = (a: Account) => (a.kind === 'savings' ? 2 : 0) + (a.currency === 'CRC' ? 0 : 1)
+
+/** Last used account (optionally of a currency), otherwise the best ranked one. */
+function pickAccount(accounts: Account[], currency?: Currency): Account | undefined {
+  const pool = currency ? accounts.filter((a) => a.currency === currency) : accounts
+  const last = getLastAccountId()
+  return (
+    pool.find((a) => a.id === last) ?? [...pool].sort((a, b) => rankAccount(a) - rankAccount(b))[0]
+  )
+}
+
 function defaultValues(tx: TxRow | undefined, accounts: Account[], kind: TxKind): TxFormValues {
   if (tx) {
     const to = accounts.find((a) => a.id === tx.to_account_id)
@@ -130,11 +142,7 @@ function defaultValues(tx: TxRow | undefined, accounts: Account[], kind: TxKind)
       note: tx.note ?? '',
     }
   }
-  // Last used account; otherwise prefer a colones spending account over savings / dollars.
-  const last = getLastAccountId()
-  const rank = (a: Account) => (a.kind === 'savings' ? 2 : 0) + (a.currency === 'CRC' ? 0 : 1)
-  const fallback = [...accounts].sort((a, b) => rank(a) - rank(b))[0]
-  const accountId = accounts.find((a) => a.id === last)?.id ?? fallback?.id ?? ''
+  const accountId = pickAccount(accounts)?.id ?? ''
   return {
     kind,
     amount: '',
@@ -178,6 +186,18 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
   const from = accounts.find((a) => a.id === accountId)
   const to = accounts.find((a) => a.id === toAccountId)
   const crossCurrency = kind === 'transfer' && from && to && from.currency !== to.currency
+  const currency: Currency = from?.currency ?? 'CRC'
+  const [missingCurrency, setMissingCurrency] = useState<Currency | null>(null)
+
+  /** The currency comes from the account: switching currency switches account. */
+  const chooseCurrency = (c: Currency) => {
+    if (c === currency) return setMissingCurrency(null)
+    const next = pickAccount(accounts, c)
+    if (!next) return setMissingCurrency(c)
+    setMissingCurrency(null)
+    setValue('accountId', next.id)
+    if (toAccountId === next.id) setValue('toAccountId', '')
+  }
   const kindCategories = categories.filter(
     (c) =>
       c.kind === (kind === 'income' ? 'income' : 'expense') &&
@@ -272,6 +292,62 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
             <div className="text-center">
               <FieldError id="tx-amount-err" message={errors.amount?.message} />
             </div>
+
+            <div className="mt-2 flex flex-col gap-3 border-t pt-4">
+              <div
+                role="radiogroup"
+                aria-label="Moneda"
+                className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1"
+              >
+                {CURRENCIES.map((c) => {
+                  const selected = (missingCurrency ?? currency) === c
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => chooseCurrency(c)}
+                      className={cn(
+                        'min-h-11 rounded-lg text-sm font-medium',
+                        selected
+                          ? 'bg-card text-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground',
+                      )}
+                    >
+                      {c === 'CRC' ? '₡ Colones' : '$ Dólares'}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {missingCurrency ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  No tienes cuentas en {missingCurrency === 'CRC' ? 'colones' : 'dólares'}.{' '}
+                  <Link to="/ajustes/cuentas/nueva" className="font-medium text-primary underline">
+                    Agregar cuenta
+                  </Link>
+                </p>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="tx-account">{kind === 'transfer' ? 'Desde' : 'Cuenta'}</Label>
+                  <Select
+                    id="tx-account"
+                    aria-invalid={Boolean(errors.accountId)}
+                    {...register('accountId')}
+                  >
+                    {accounts
+                      .filter((a) => a.currency === currency)
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.name}
+                        </option>
+                      ))}
+                  </Select>
+                  <FieldError id="tx-account-err" message={errors.accountId?.message} />
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
 
@@ -338,22 +414,6 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
 
         <Card>
           <CardContent className="flex flex-col gap-4 pt-5">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="tx-account">{kind === 'transfer' ? 'Desde' : 'Cuenta'}</Label>
-              <Select
-                id="tx-account"
-                aria-invalid={Boolean(errors.accountId)}
-                {...register('accountId')}
-              >
-                {accounts.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name} ({a.currency})
-                  </option>
-                ))}
-              </Select>
-              <FieldError id="tx-account-err" message={errors.accountId?.message} />
-            </div>
-
             {kind === 'transfer' && (
               <div className="flex flex-col gap-2">
                 <Label htmlFor="tx-to-account">Hacia</Label>
