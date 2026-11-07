@@ -5,15 +5,14 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 9 — Importación desde Gmail
-**Estado:** 🟢 Completa en local (commit sin push); falta la configuración del usuario (nube + Apps Script)
+**Estado:** 🟢 Desplegada (migración 0009 en la nube); falta la configuración del usuario (secretos, deploy de la función, Apps Script)
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push --remote` (aplica `0009_email_ingest.sql`), luego push del código.
-2. Usuario: secreto en la app (Ajustes → Gmail → Generar), `supabase secrets set INGEST_HMAC_SECRET=… OWNER_USER_ID=…`, `supabase functions deploy ingest-receipt`.
-3. Usuario: filtro de Gmail + Apps Script (`integraciones/gmail-apps-script/README.md`), primero con `DRY_RUN = true`.
-4. Pendiente: parsers por banco — el usuario pega ejemplos ANONIMIZADOS de sus correos y se agregan con tests.
-5. Después: "Ejecuta la Fase 10" (PWA, offline y pulido).
+1. Usuario: secreto en la app (Ajustes → Gmail → Generar), `supabase secrets set INGEST_HMAC_SECRET=… OWNER_USER_ID=…`, `supabase functions deploy ingest-receipt`.
+2. Usuario: filtro de Gmail + Apps Script (`integraciones/gmail-apps-script/README.md`), primero con `DRY_RUN = true`.
+3. Pendiente: parsers por banco — el usuario pega ejemplos ANONIMIZADOS de sus correos y se agregan con tests.
+4. Después: "Ejecuta la Fase 10" (PWA, offline y pulido).
 
 ## Fase 9 — criterios de aceptación
 
