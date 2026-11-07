@@ -4,27 +4,12 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-07
-**Fase actual:** Fase 7 — Préstamos
-**Estado:** 🟢 Desplegada (`0005`–`0007` en la nube); falta la confirmación del usuario en el teléfono
+**Fase actual:** Fase 8 — Inicio, Resumen (dashboard) y diseño de escritorio
+**Estado:** ⚪ Sin empezar
 
 ## Siguiente paso
 
-1. Usuario, en el teléfono: editar una devolución y un aporte; confirmar que el monto queda visible con el teclado abierto.
-2. Después: "Ejecuta la Fase 8" (Inicio, Resumen/dashboard y diseño de escritorio).
-
-## Fase 7 — criterios de aceptación
-
-- [x] Préstamos *Debo* / *Me deben* (pestañas), crear/editar/eliminar, estado activo/pagado/cancelado
-- [x] Cuota por sistema francés y tabla de amortización con **aritmética entera exacta (BigInt)**, redondeo half-up al céntimo; la última cuota absorbe el redondeo
-- [x] **Tests de amortización contra casos conocidos**: $10k 12 % 12m = 888,49; $200k 6 % 360m = 1 199,10; $100k 5 % 360m = 536,82; $25k 6,99 % 60m = 494,91; ₡5M 15 % 60m = 118 949,65 (verificado con decimales de 60 dígitos)
-- [x] Pagos con capital/interés/cargos (interés sugerido sobre el saldo, editable); capital pagado ≤ principal (trigger)
-- [x] Saldo pendiente, % pagado, intereses pagados, próxima fecha de pago (día de pago o día de inicio, ajustado al fin de mes) y aviso de cuota atrasada
-- [x] Vincular pago con movimiento: `record_loan_payment()` crea pago + gasto/ingreso en una transacción (security invoker); borrar el pago borra el movimiento
-- [x] pgTAP `05_loans` (atomicidad, moneda, tope de capital, aislamiento, aal1); 102 tests unitarios/componentes + 173 pgTAP; probado en local (412 px, 1280 px)
-- [x] Pedido del usuario — dinero prestado a personas (*Me deben*): fecha esperada de devolución (`due_date`, migración 0006), aviso de vencido, "Registrar devolución" sin interés/cargos, atajo "Todo", sin vincular ingreso por defecto; intereses y cuotas en sección opcional
-- [x] Migraciones 0005 y 0006 en la nube
-- [x] Ajustes tras prueba del usuario: editar pagos/devoluciones (`update_loan_payment()`, actualiza el movimiento vinculado; migración 0007) y aportes/retiros de ahorro; barra inferior oculta mientras se escribe + `interactive-widget=resizes-content` + `scroll-padding` para que el teclado no tape el campo
-- [ ] Prueba en el teléfono
+1. "Ejecuta la Fase 8" (KPIs, gasto vs. mes anterior, ranking de categorías, tendencia 6 meses vs. presupuesto, tabla por categoría, CSV; revisar 390/768/1280/1920 px).
 
 ## Fase 0 — checklist
 
@@ -83,3 +68,4 @@
 - 2026-11-07 — Fase 4 ✅: cuentas, categorías (sugeridas vía RPC), movimientos con búsqueda/filtros, gasto en 3 toques, transferencias entre monedas, saldos por cuenta; migración 0002 en la nube; probado en el teléfono del usuario.
 - 2026-11-07 — Fase 5 ✅: presupuestos por categoría/mes/moneda, `v_budget_progress` con rollover de un mes, copiar mes anterior, estados con icono+texto; test de aceptación pgTAP. Ajustes tras prueba del usuario: selector ₡/$ bajo el monto, bloqueo de guardar sin cuenta en la moneda, bloqueo 60 min/Nunca.
 - 2026-11-07 — Fase 6 ✅: metas de ahorro (objetivo, fecha, cuenta), aportes/retiros con saldo nunca negativo (triggers), aporte mensual sugerido, `v_savings_progress`; tarjeta en Inicio; búsqueda de actualizaciones de la PWA al volver a la app.
+- 2026-11-07 — Fase 7 ✅: préstamos Debo/Me deben, cuota francesa y amortización con BigInt (tests contra casos publicados), pagos con capital/interés/cargos, `record/update/delete_loan_payment()` con movimiento vinculado, fecha de devolución (`due_date`) y aviso de vencido; edición de pagos y aportes; barra inferior oculta al escribir. Migraciones 0005–0007.
