@@ -48,13 +48,14 @@
 - **Fuente:** Inter autoalojada (`@fontsource-variable/inter`), solo subconjuntos latin + latin-ext (₡ está en latin-ext) para no precachear 600 KB.
 - **Tema oscuro:** clase `.dark` aplicada desde el bundle (sin script inline, por CSP `script-src 'self'`).
 - **Dependencias fuera del stack (justificar en PR):** `@fontsource-variable/inter` (fuente autoalojada), `@vite-pwa/assets-generator` (dev, genera iconos), `prettier`, `eslint-config-prettier`, `jsdom`, `@testing-library/*`, `tw-animate-css` (requerido por shadcn).
+- **vercel.json:** los `source` no admiten grupos de captura anidados; validar patrones nuevos con `path-to-regexp@6`.
 - **Git:** finales de línea LF (`.gitattributes`); identidad local `Layn Hodgson` con correo noreply de GitHub.
 - **Prettier** no toca `*.md`, `.claude/`, `setup/` (para no reformatear documentos).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
 
-- (ninguno)
+- Tras el push inicial (commit 8acabb9), `finance-app-tau-lac.vercel.app` responde 404 `DEPLOYMENT_NOT_FOUND`: no hay deploy en ese dominio. Causa encontrada: Vercel rechazó `vercel.json` (patrón `source` con grupos anidados, no permitido por path-to-regexp). Corregido separando las reglas; pendiente confirmar el deploy.
 
 ## Historial
 
