@@ -5,12 +5,12 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 3 — Autenticación
-**Estado:** 🟢 Completa en local (commit pendiente de push); faltan pasos manuales en Supabase nube
+**Estado:** 🟢 Desplegada (96db99e, CI verde); falta solo la prueba del usuario en su teléfono
 
 ## Siguiente paso
 
-1. Usuario, en el dashboard de Supabase (nube): crear su usuario (Authentication → Add user, con signups ya desactivados), activar _Leaked password protection_, contraseña ≥ 12, MFA TOTP habilitado, _Site URL_ y _Redirect URLs_ = dominio Vercel.
-2. Push → CI verde → probar en producción: login, enrolar TOTP con el teléfono, bloqueo y cerrar sesión.
+1. Usuario: en el teléfono abrir la app, iniciar sesión, escanear el QR con la app de autenticación, probar bloqueo y cerrar sesión. Si ya la había abierto antes, cerrar todas sus pestañas/la PWA una vez para que cargue la versión nueva.
+2. Confirmar si _Leaked password protection_ estaba disponible en el plan Free; si no, anotarlo en `docs/SEGURIDAD.md`.
 3. Después: "Ejecuta la Fase 4" (cuentas, categorías y movimientos).
 
 ## Fase 3 — criterios de aceptación
@@ -49,6 +49,7 @@
 - **Desbloqueo con TOTP** en vez de PIN local: no hay que guardar/hashear un PIN en el dispositivo y el factor ya existe. WebAuthn (biometría) queda para la Fase 10. Al bloquear se desmonta la app y se limpia la caché de consultas.
 - **`@hookform/resolvers`** (fuera del stack listado): puente oficial react-hook-form ↔ zod.
 - **Sin librería de QR:** Supabase devuelve el QR como SVG `data:` (permitido por `img-src data:`).
+- **Vercel env vars:** `VITE_*` se incrustan en el build; deben estar marcadas para _Production_ y requieren redeploy sin caché. El primer deploy de la Fase 3 salió sin ellas (pantalla en blanco) — resuelto.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
 - **Fuente:** Inter autoalojada (`@fontsource-variable/inter`), solo subconjuntos latin + latin-ext (₡ está en latin-ext) para no precachear 600 KB.
 - **Tema oscuro:** clase `.dark` aplicada desde el bundle (sin script inline, por CSP `script-src 'self'`).
@@ -63,7 +64,7 @@
 
 ## Problemas abiertos
 
-- (ninguno)
+- Si un build sale roto al cargar (p. ej. faltan env vars), el aviso "Nueva versión" no llega a mostrarse porque se monta dentro de la app; la versión nueva solo entra al cerrar todas las pestañas. Mejorar en Fase 10 (registrar el SW antes de montar la app).
 
 ## Historial
 
