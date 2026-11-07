@@ -255,6 +255,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "savings_goals"
       referencedColumns: ["user_id","id"]
+    },{
+      foreignKeyName: "savings_movements_user_id_goal_id_fkey"
+      columns: ["user_id","goal_id"]
+isOneToOne: false
+      referencedRelation: "v_savings_progress"
+      referencedColumns: ["user_id","goal_id"]
     }
                   ]
                 },"transactions": {
@@ -353,6 +359,26 @@ isOneToOne: false
                   ComputedFields: never
                   Relationships: [
                     
+                  ]
+                },"v_savings_progress": {
+                  Row: {
+                    "account_id": string | null,"archived": boolean,"color": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"goal_id": string,"icon": string | null,"last_movement_at": string | null,"name": string,"saved_minor": number | null,"target_date": string | null,"target_minor": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "savings_goals_user_id_account_id_fkey"
+      columns: ["user_id","account_id"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["user_id","id"]
+    },{
+      foreignKeyName: "savings_goals_user_id_account_id_fkey"
+      columns: ["user_id","account_id"]
+isOneToOne: false
+      referencedRelation: "v_account_balances"
+      referencedColumns: ["user_id","account_id"]
+    }
                   ]
                 }
           }

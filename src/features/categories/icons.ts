@@ -17,11 +17,13 @@ import {
   Lightbulb,
   PawPrint,
   Percent,
+  PiggyBank,
   Plane,
   Repeat,
   RotateCcw,
   Shirt,
   ShoppingBag,
+  ShieldCheck,
   ShoppingCart,
   Smartphone,
   Store,
@@ -64,6 +66,8 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
   store: Store,
   percent: Percent,
   'rotate-ccw': RotateCcw,
+  'piggy-bank': PiggyBank,
+  'shield-check': ShieldCheck,
   ellipsis: Ellipsis,
 }
 
@@ -100,5 +104,7 @@ export const CATEGORY_ICON_LABELS: Record<string, string> = {
   store: 'Tienda',
   percent: 'Porcentaje',
   'rotate-ccw': 'Reembolso',
+  'piggy-bank': 'Alcancía',
+  'shield-check': 'Escudo',
   ellipsis: 'Otros',
 }

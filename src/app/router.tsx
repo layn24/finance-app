@@ -7,6 +7,9 @@ import { BudgetFormPage } from '@/features/budgets/BudgetFormPage'
 import { BudgetPage } from '@/features/budgets/BudgetPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { CategoryFormPage } from '@/features/categories/CategoryFormPage'
+import { GoalDetailPage } from '@/features/savings/GoalDetailPage'
+import { GoalFormPage } from '@/features/savings/GoalFormPage'
+import { SavingsPage } from '@/features/savings/SavingsPage'
 import { TransactionFormPage } from '@/features/transactions/TransactionFormPage'
 import { TransactionsPage } from '@/features/transactions/TransactionsPage'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -70,7 +73,10 @@ export const routes: RouteObject[] = [
               { path: 'presupuesto', element: <BudgetPage /> },
               { path: 'presupuesto/nuevo', element: <BudgetFormPage /> },
               { path: 'presupuesto/:id', element: <BudgetFormPage /> },
-              { path: 'ahorros', element: <PlaceholderPage title="Ahorros" phase={6} /> },
+              { path: 'ahorros', element: <SavingsPage /> },
+              { path: 'ahorros/nueva', element: <GoalFormPage /> },
+              { path: 'ahorros/:id', element: <GoalDetailPage /> },
+              { path: 'ahorros/:id/editar', element: <GoalFormPage /> },
               { path: 'prestamos', element: <PlaceholderPage title="Préstamos" phase={7} /> },
               { path: 'mas', element: <MorePage /> },
               { path: 'ajustes', element: <SettingsPage /> },

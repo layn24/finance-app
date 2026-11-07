@@ -4,22 +4,22 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-07
-**Fase actual:** Fase 5 — Presupuestos
-**Estado:** 🟢 Desplegada (migración 0003 en la nube, CI verde); falta la prueba del usuario en el teléfono
+**Fase actual:** Fase 6 — Ahorros
+**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0004 en la nube
 
 ## Siguiente paso
 
-1. Usuario, en el teléfono: crear presupuestos y revisar estados (cerrar la app una vez si no aparece la versión nueva).
-2. Después: "Ejecuta la Fase 6" (ahorros).
+1. Usuario: `supabase db push --remote` (aplica `0004_savings.sql`). **Antes** del push del código.
+2. Push → CI verde → en el teléfono: crear una meta, aportar y retirar.
+3. Después: "Ejecuta la Fase 7" (préstamos).
 
-## Fase 5 — criterios de aceptación
+## Fase 6 — criterios de aceptación
 
-- [x] Presupuesto por categoría/mes/moneda (unique incluye moneda), crear/editar/eliminar, selector de mes
-- [x] Copiar del mes anterior (solo los que faltan; upsert con `ignoreDuplicates`)
-- [x] `v_budget_progress` (bigint) con gasto confirmado del mes en hora CR y arrastre de un mes (`carry_minor`, nunca negativo)
-- [x] Estados con icono + texto: En rango < 80 %, Alerta 80–100 %, Excedido > 100 % (matemática entera)
-- [x] **Test de aceptación** `03_budgets`: totales = suma de gastos confirmados del mes (excluye pendientes, descartados, otros meses —con bordes en hora CR—, otras monedas, ingresos y transferencias)
-- [x] Inicio: tarjeta "Presupuesto del mes"; 71 tests unitarios/componentes + 144 pgTAP; probado en local (412 px, oscuro, 1280 px)
+- [x] Metas con monto objetivo, moneda, fecha opcional, cuenta asociada opcional (misma moneda, trigger), icono y color; archivar/eliminar
+- [x] Aportes (+) y retiros (−) con fecha y nota; historial; eliminar con confirmación
+- [x] Saldo de la meta nunca negativo (trigger en insert/update/delete con `for update` sobre la meta) + validación en el formulario
+- [x] % de avance y aporte mensual sugerido = faltante / meses restantes (incluye mes actual y objetivo), redondeado hacia arriba a unidades enteras; estados: cumplida, sin fecha, vencida
+- [x] `v_savings_progress` (security_invoker); pgTAP `04_savings`; 86 tests unitarios/componentes + 155 pgTAP; probado en local (412 px, oscuro, 1280 px)
 - [ ] Migración en la nube y prueba en el teléfono
 
 ## Fase 0 — checklist
@@ -47,6 +47,7 @@
 - **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas. En el formulario, el selector ₡/$ y la cuenta van justo debajo del monto (antes la cuenta estaba al final y el usuario no podía cambiar de $ a ₡).
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
 - **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
+- **Aportes de ahorro = seguimiento de la meta:** no mueven dinero entre cuentas ni afectan saldos; si el dinero se mueve, se registra aparte como transferencia.
 - **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
 - **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
@@ -73,3 +74,4 @@
 - 2026-11-07 — Fase 2 ✅: `0001_init.sql` (FK compuestas, RLS forzado + aal2, TRUNCATE revocado), 121 tests pgTAP, tipos generados, job `db` en CI (verde en 929b6bf); migración aplicada en la nube, Security Advisor sin alertas.
 - 2026-11-07 — Fase 3 ✅: login, TOTP obligatorio (enrolar/verificar), guards aal2, cerrar sesión con limpieza local, bloqueo por inactividad con desbloqueo TOTP; probado en local (aal1 sin datos) y en producción en el teléfono del usuario.
 - 2026-11-07 — Fase 4 ✅: cuentas, categorías (sugeridas vía RPC), movimientos con búsqueda/filtros, gasto en 3 toques, transferencias entre monedas, saldos por cuenta; migración 0002 en la nube; probado en el teléfono del usuario.
+- 2026-11-07 — Fase 5 ✅: presupuestos por categoría/mes/moneda, `v_budget_progress` con rollover de un mes, copiar mes anterior, estados con icono+texto; test de aceptación pgTAP. Ajustes tras prueba del usuario: selector ₡/$ bajo el monto, bloqueo de guardar sin cuenta en la moneda, bloqueo 60 min/Nunca.
