@@ -4,31 +4,12 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-07
-**Fase actual:** Fase 4 — Cuentas, categorías y movimientos
-**Estado:** 🟢 Desplegada (migración 0002 en la nube, CI verde); falta la prueba del usuario en el teléfono
+**Fase actual:** Fase 5 — Presupuestos
+**Estado:** ⚪ Sin empezar
 
 ## Siguiente paso
 
-1. Usuario, en el teléfono: crear categorías sugeridas, agregar cuentas y registrar un gasto (cerrar la app una vez si no aparece la versión nueva).
-2. Después: "Ejecuta la Fase 5" (presupuestos).
-
-## Fase 4 — criterios de aceptación
-
-- [x] CRUD de cuentas (archivar; no se borra si tiene movimientos) y categorías (iconos y colores fijos; archivar/eliminar)
-- [x] Categorías sugeridas: 15 de gasto + 5 de ingreso vía `seed_default_categories()` (idempotente, SECURITY INVOKER → pasa por RLS + aal2)
-- [x] Movimientos: lista agrupada por día (hora CR), búsqueda (comercio, nota y nombre de categoría), filtros por tipo/cuenta/categoría en la URL, "Cargar más" (50 por página)
-- [x] Nuevo/editar movimiento: gasto en 3 toques desde Inicio ((+) → categoría → Guardar, con el monto enfocado al abrir); cuenta por defecto = última usada
-- [x] Transferencias, incluso entre monedas (`to_amount_minor` = monto acreditado); saldos por cuenta en `v_account_balances`
-- [x] CRC/USD: moneda del movimiento = la de la cuenta (trigger); no se cambia la moneda de una cuenta con movimientos
-- [x] Tests: 60 unitarios/componentes (cálculos de montos, formulario, fechas) + 138 pgTAP; probado en local con Playwright (412 px, oscuro, 1280 px, sin objetivos < 44 px)
-- [ ] Migración aplicada en la nube y probado en el teléfono
-
-## Hecho en Fase 4
-
-- Migración `0002`: `to_amount_minor`, trigger de monedas, bloqueo de cambio de moneda, índices, `v_account_balances`, `seed_default_categories()`; test `02_accounts_transactions`
-- `features/accounts`, `features/categories`, `features/transactions` (api con TanStack Query, páginas y formularios rhf+zod); `txForm.ts` puro y probado
-- Inicio: tarjeta "Configura tu app", balance del mes por moneda (`v_monthly_summary`) y saldos por cuenta
-- Componentes: `Select` nativo, `ConfirmDialog` (`<dialog>`), `ColorSwatches`, `QueryState`; `PageHeader` con botón Volver
+1. "Ejecuta la Fase 5" (presupuesto mensual por categoría, progreso, alertas 80 % / 100 %, rollover opcional).
 
 ## Fase 0 — checklist
 
@@ -77,3 +58,4 @@
 - 2026-11-06 — Fase 1 ✅: esqueleto, PWA, headers y CI; desplegado en Vercel (fix: patrón `source` inválido en vercel.json).
 - 2026-11-07 — Fase 2 ✅: `0001_init.sql` (FK compuestas, RLS forzado + aal2, TRUNCATE revocado), 121 tests pgTAP, tipos generados, job `db` en CI (verde en 929b6bf); migración aplicada en la nube, Security Advisor sin alertas.
 - 2026-11-07 — Fase 3 ✅: login, TOTP obligatorio (enrolar/verificar), guards aal2, cerrar sesión con limpieza local, bloqueo por inactividad con desbloqueo TOTP; probado en local (aal1 sin datos) y en producción en el teléfono del usuario.
+- 2026-11-07 — Fase 4 ✅: cuentas, categorías (sugeridas vía RPC), movimientos con búsqueda/filtros, gasto en 3 toques, transferencias entre monedas, saldos por cuenta; migración 0002 en la nube; probado en el teléfono del usuario.
