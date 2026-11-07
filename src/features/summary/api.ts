@@ -77,13 +77,13 @@ export function useTrendData(from: string, to: string, currency: Currency) {
 const TX_COLUMNS =
   'id, kind, account_id, to_account_id, category_id, amount_minor, to_amount_minor, currency, occurred_at, merchant, note, source, status' as const
 
-/** Latest movements of the month (any currency). */
-export function useRecentTransactions(month: string, limit = 5) {
+/** Latest movements of the month; only of `currency` when given (the Resumen's filter). */
+export function useRecentTransactions(month: string, currency?: Currency, limit = 5) {
   const { from, to } = monthBounds(month)
   return useQuery({
-    queryKey: ['transactions', 'recent', month, limit],
+    queryKey: ['transactions', 'recent', month, currency ?? 'all', limit],
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from('transactions')
         .select(TX_COLUMNS)
         .neq('status', 'discarded')
@@ -92,6 +92,8 @@ export function useRecentTransactions(month: string, limit = 5) {
         .order('occurred_at', { ascending: false })
         .order('created_at', { ascending: false })
         .limit(limit)
+      if (currency) query = query.eq('currency', currency)
+      const { data, error } = await query
       if (error) throw error
       return data
     },

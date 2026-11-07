@@ -192,7 +192,7 @@ export function SummaryPage() {
               categoryMap={categoryMap}
             />
 
-            <RecentTransactions month={month} />
+            <RecentTransactions month={month} currency={currency} />
           </>
         )}
       </div>
@@ -421,8 +421,9 @@ function BudgetTable({
 
 // ---------------------------------------------------------------------------
 
-function RecentTransactions({ month }: { month: string }) {
-  const recent = useRecentTransactions(month)
+function RecentTransactions({ month, currency }: { month: string; currency: Currency }) {
+  // Scoped by the same month + currency filters as everything else on the page.
+  const recent = useRecentTransactions(month, currency)
   const accounts = useAccounts()
   const categories = useCategories()
   const accountMap = useMemo(
@@ -436,7 +437,7 @@ function RecentTransactions({ month }: { month: string }) {
   return (
     <Card>
       <CardHeader className="flex-row items-center justify-between pb-2">
-        <CardTitle>Últimos movimientos</CardTitle>
+        <CardTitle>Últimos movimientos ({currency})</CardTitle>
         <Button asChild variant="link" className="px-0">
           <Link to="/movimientos">Ver todos</Link>
         </Button>
@@ -445,7 +446,7 @@ function RecentTransactions({ month }: { month: string }) {
         <LoadingBlock />
       ) : (recent.data ?? []).length === 0 ? (
         <CardContent>
-          <p className="text-sm text-muted-foreground">Sin movimientos este mes.</p>
+          <p className="text-sm text-muted-foreground">Sin movimientos en {currency} este mes.</p>
         </CardContent>
       ) : (
         <div className="divide-y border-t">

@@ -115,4 +115,36 @@ describe('SummaryPage', () => {
     expect(rows[0]).toMatch(/Restaurantes.*Excedido · 124 %/)
     expect(rows[1]).toMatch(/Supermercado.*En rango · 52 %/)
   })
+
+  it('scopes the latest movements to the selected currency', async () => {
+    const tx = (id: string, currency: 'CRC' | 'USD', amount: number, merchant: string) => ({
+      id,
+      kind: 'expense',
+      account_id: 'a1',
+      to_account_id: null,
+      category_id: 'c1',
+      amount_minor: amount,
+      to_amount_minor: null,
+      currency,
+      occurred_at: '2026-11-05T18:00:00Z',
+      merchant,
+      note: null,
+      source: 'manual',
+      status: 'confirmed',
+    })
+    fakeTables.transactions = [
+      tx('t1', 'CRC', 1500000, 'Automercado'),
+      tx('t2', 'USD', 1599, 'Netflix'),
+      tx('t3', 'CRC', 800000, 'Soda'),
+    ]
+    renderSummary()
+    const card = (await screen.findByText('Últimos movimientos (CRC)')).closest('[data-slot=card]')
+    expect(card).not.toBeNull()
+    const merchants = within(card as HTMLElement)
+      .getAllByRole('link')
+      .map((a) => a.textContent ?? '')
+      .filter((t) => /Automercado|Netflix|Soda/.test(t))
+    expect(merchants).toHaveLength(2)
+    expect(merchants.join(' ')).not.toContain('Netflix')
+  })
 })

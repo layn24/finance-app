@@ -13,17 +13,26 @@ export const fakeTables: Record<string, unknown[]> = {}
 /** Every write made through `from(table).insert/update/delete`. */
 export const writes: { table: string; op: string; payload?: unknown }[] = []
 
-/** Chainable PostgREST-like builder: filters are ignored, awaiting yields the table rows. */
+/**
+ * Chainable PostgREST-like builder; awaiting yields the table rows. Only `eq` filters apply,
+ * and only to rows that have that column (fixtures can omit columns they don't care about);
+ * every other filter is ignored.
+ */
 function builder(table: string) {
   let op = 'select'
   let single = false
   let counting = false
+  const eqs: [string, unknown][] = []
   const b: Record<string, unknown> = {}
   b.select = (_cols?: string, opts?: { count?: string }) => {
     counting = Boolean(opts?.count)
     return b
   }
-  for (const m of ['eq', 'neq', 'or', 'in', 'order', 'range', 'limit', 'gte', 'gt', 'lte', 'lt']) {
+  b.eq = (column: string, value: unknown) => {
+    eqs.push([column, value])
+    return b
+  }
+  for (const m of ['neq', 'or', 'in', 'order', 'range', 'limit', 'gte', 'gt', 'lte', 'lt']) {
     b[m] = () => b
   }
   b.maybeSingle = () => {
@@ -38,7 +47,12 @@ function builder(table: string) {
     }
   }
   b.then = (resolve: (v: unknown) => unknown) => {
-    const rows = fakeTables[table] ?? []
+    const rows = (fakeTables[table] ?? []).filter((row) =>
+      eqs.every(([column, value]) => {
+        const r = row as Record<string, unknown>
+        return !(column in r) || r[column] === value
+      }),
+    )
     return Promise.resolve(
       resolve(
         op === 'select'
