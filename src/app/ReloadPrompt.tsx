@@ -3,12 +3,29 @@ import { useRegisterSW } from 'virtual:pwa-register/react'
 
 import { Button } from '@/components/ui/button'
 
-/** Shows a banner when a new version is available (registerType: 'prompt'). */
+const UPDATE_INTERVAL_MS = 60 * 60 * 1000
+
+/**
+ * Shows a banner when a new version is available (registerType: 'prompt').
+ * An installed PWA can stay alive in the background for days, so besides the check on load
+ * it also looks for updates whenever the app becomes visible again and once an hour.
+ */
 export function ReloadPrompt() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW()
+  } = useRegisterSW({
+    onRegisteredSW(_url, registration) {
+      if (!registration) return
+      const check = () => {
+        if (navigator.onLine) void registration.update().catch(() => {})
+      }
+      setInterval(check, UPDATE_INTERVAL_MS)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check()
+      })
+    },
+  })
 
   if (!needRefresh) return null
 

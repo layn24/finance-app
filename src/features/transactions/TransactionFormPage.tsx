@@ -291,7 +291,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
                 aria-invalid={Boolean(errors.amount)}
                 aria-describedby={errors.amount ? 'tx-amount-err' : undefined}
                 className={cn(
-                  'tabular h-16 border-0 bg-transparent text-center text-4xl font-semibold shadow-none focus-visible:outline-offset-0',
+                  'tabular h-16 border-0 bg-transparent text-center text-4xl font-semibold shadow-none placeholder:text-muted-foreground/60 focus-visible:outline-offset-0 focus:placeholder:text-transparent',
                   kind === 'expense' && 'text-expense',
                   kind === 'income' && 'text-income',
                 )}

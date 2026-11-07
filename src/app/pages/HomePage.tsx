@@ -10,7 +10,10 @@ import { useBudgetProgress } from '@/features/budgets/api'
 import { BudgetBar, BudgetStateBadge } from '@/features/budgets/BudgetBar'
 import { budgetStatus, summarizeBudgets } from '@/features/budgets/status'
 import { useCategories, useSeedCategories } from '@/features/categories/api'
-import { monthKey } from '@/lib/dates'
+import { useSavingsGoals } from '@/features/savings/api'
+import { GoalBar } from '@/features/savings/GoalProgress'
+import { goalPlan } from '@/features/savings/plan'
+import { monthKey, toLocalDateKey } from '@/lib/dates'
 import { CURRENCIES, formatMoney, type Currency } from '@/lib/money'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
@@ -94,6 +97,7 @@ export function HomePage() {
         })}
 
         <BudgetSummaryCard month={month} />
+        <SavingsSummaryCard />
 
         {active.length > 0 && (
           <Card>
@@ -213,6 +217,52 @@ function BudgetSummaryCard({ month }: { month: string }) {
                 </div>
                 <BudgetBar status={status} label={`Gasto vs. presupuesto ${t.currency}`} />
               </div>
+            )
+          })
+        )}
+      </CardContent>
+    </Card>
+  )
+}
+
+function SavingsSummaryCard() {
+  const goals = useSavingsGoals()
+  if (!goals.data) return null
+  const active = goals.data.filter((g) => !g.archived)
+  const today = toLocalDateKey(new Date())
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between pb-2">
+        <CardTitle>Ahorros</CardTitle>
+        <Button asChild variant="link" className="px-0">
+          <Link to={active.length ? '/ahorros' : '/ahorros/nueva'}>
+            {active.length ? 'Ver metas' : 'Crear meta'}
+          </Link>
+        </Button>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {active.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Aún no tienes metas. Define cuánto quieres juntar y te sugerimos cuánto aportar al mes.
+          </p>
+        ) : (
+          active.slice(0, 3).map((g) => {
+            const saved = g.saved_minor ?? 0
+            const plan = goalPlan(saved, g.target_minor, g.target_date, today)
+            return (
+              <Link
+                key={g.goal_id}
+                to={`/ahorros/${g.goal_id}`}
+                className="-mx-2 flex flex-col gap-2 rounded-xl px-2 py-1 hover:bg-secondary"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate font-medium">{g.name}</span>
+                  <span className="tabular shrink-0 text-sm text-muted-foreground">
+                    {formatMoney(saved, g.currency)} · {plan.pct} %
+                  </span>
+                </div>
+                <GoalBar plan={plan} label={`Avance de ${g.name}`} />
+              </Link>
             )
           })
         )}
