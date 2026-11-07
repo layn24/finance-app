@@ -184,6 +184,12 @@ isOneToOne: false
       referencedRelation: "accounts"
       referencedColumns: ["user_id","id"]
     },{
+      foreignKeyName: "merchant_rules_user_id_account_id_fkey"
+      columns: ["user_id","account_id"]
+isOneToOne: false
+      referencedRelation: "v_account_balances"
+      referencedColumns: ["user_id","account_id"]
+    },{
       foreignKeyName: "merchant_rules_user_id_category_id_fkey"
       columns: ["user_id","category_id"]
 isOneToOne: false
@@ -223,6 +229,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "accounts"
       referencedColumns: ["user_id","id"]
+    },{
+      foreignKeyName: "savings_goals_user_id_account_id_fkey"
+      columns: ["user_id","account_id"]
+isOneToOne: false
+      referencedRelation: "v_account_balances"
+      referencedColumns: ["user_id","account_id"]
     }
                   ]
                 },"savings_movements": {
@@ -247,14 +259,14 @@ isOneToOne: false
                   ]
                 },"transactions": {
                   Row: {
-                    "account_id": string | null,"amount_minor": number,"category_id": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"id": string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id": string | null,"merchant": string | null,"message_id_hash": string | null,"note": string | null,"occurred_at": string,"savings_movement_id": string | null,"source": Database["public"]['Enums']["tx_source"],"status": Database["public"]['Enums']["tx_status"],"to_account_id": string | null,"updated_at": string,"user_id": string
+                    "account_id": string | null,"amount_minor": number,"category_id": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"id": string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id": string | null,"merchant": string | null,"message_id_hash": string | null,"note": string | null,"occurred_at": string,"savings_movement_id": string | null,"source": Database["public"]['Enums']["tx_source"],"status": Database["public"]['Enums']["tx_status"],"to_account_id": string | null,"to_amount_minor": number | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id"?: string | null,"amount_minor": number,"category_id"?: string | null,"created_at"?: string,"currency": Database["public"]['Enums']["currency_code"],"id"?: string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "account_id"?: string | null,"amount_minor": number,"category_id"?: string | null,"created_at"?: string,"currency": Database["public"]['Enums']["currency_code"],"id"?: string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"to_amount_minor"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "account_id"?: string | null,"amount_minor"?: number,"category_id"?: string | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"id"?: string,"kind"?: Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"updated_at"?: string,"user_id"?: string
+                    "account_id"?: string | null,"amount_minor"?: number,"category_id"?: string | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"id"?: string,"kind"?: Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"to_amount_minor"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -276,6 +288,12 @@ isOneToOne: false
       referencedRelation: "accounts"
       referencedColumns: ["user_id","id"]
     },{
+      foreignKeyName: "transactions_user_id_account_id_fkey"
+      columns: ["user_id","account_id"]
+isOneToOne: false
+      referencedRelation: "v_account_balances"
+      referencedColumns: ["user_id","account_id"]
+    },{
       foreignKeyName: "transactions_user_id_category_id_fkey"
       columns: ["user_id","category_id"]
 isOneToOne: false
@@ -287,12 +305,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "accounts"
       referencedColumns: ["user_id","id"]
+    },{
+      foreignKeyName: "transactions_user_id_to_account_id_fkey"
+      columns: ["user_id","to_account_id"]
+isOneToOne: false
+      referencedRelation: "v_account_balances"
+      referencedColumns: ["user_id","account_id"]
     }
                   ]
                 }
           }
           Views: {
-            "v_budget_progress": {
+            "v_account_balances": {
+                  Row: {
+                    "account_id": string,"balance_minor": number | null,"currency": Database["public"]['Enums']["currency_code"],"opening_balance_minor": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                },"v_budget_progress": {
                   Row: {
                     "budget_id": string,"budget_minor": number,"category_id": string,"currency": Database["public"]['Enums']["currency_code"],"month": string,"spent_minor": number | null,"user_id": string
                   }
@@ -327,6 +359,9 @@ isOneToOne: false
           Functions: {
             "is_owner_aal2":
 { Args: { "row_user": string }; Returns: boolean
+                           },
+"seed_default_categories":
+{ Args: Record<PropertyKey, never>; Returns: number
                            }
           }
           Enums: {

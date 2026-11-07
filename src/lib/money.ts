@@ -43,3 +43,20 @@ export function parseMoneyInput(input: string, currency: Currency): number | nul
   if (!Number.isSafeInteger(value)) return null
   return sign ? -value : value
 }
+
+export const CURRENCY_SYMBOL: Record<Currency, string> = { CRC: '₡', USD: '$' }
+
+/** Minor units → editable text ("15000", "15000,5" → "15000,50"), string arithmetic only. */
+export function minorToInput(amountMinor: number, currency: Currency): string {
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
+  }
+  const digits = MINOR_FACTOR[currency].toString().length - 1
+  const sign = amountMinor < 0 ? '-' : ''
+  const raw = Math.abs(amountMinor)
+    .toString()
+    .padStart(digits + 1, '0')
+  const int = raw.slice(0, -digits)
+  const frac = raw.slice(-digits)
+  return /^0+$/.test(frac) ? `${sign}${int}` : `${sign}${int},${frac}`
+}

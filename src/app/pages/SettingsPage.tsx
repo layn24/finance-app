@@ -1,3 +1,6 @@
+import { ChevronRight, Shapes, Wallet } from 'lucide-react'
+import { Link } from 'react-router'
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { SecuritySettings } from '@/features/settings/SecuritySettings'
 import { ThemeSelector } from '@/features/settings/ThemeSelector'
@@ -8,6 +11,22 @@ export function SettingsPage() {
     <>
       <PageHeader title="Ajustes" />
       <div className="flex max-w-xl flex-col gap-4">
+        <Card className="divide-y overflow-hidden">
+          {[
+            { to: '/ajustes/cuentas', label: 'Cuentas', icon: Wallet },
+            { to: '/ajustes/categorias', label: 'Categorías', icon: Shapes },
+          ].map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className="flex min-h-14 items-center gap-3 px-4 hover:bg-secondary"
+            >
+              <Icon className="size-5 text-primary" aria-hidden />
+              <span className="flex-1 font-medium">{label}</span>
+              <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+            </Link>
+          ))}
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Seguridad</CardTitle>
@@ -22,9 +41,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Apariencia</CardTitle>
-            <CardDescription>
-              Cuentas, categorías y Gmail llegarán en próximas fases.
-            </CardDescription>
+            <CardDescription>Claro, oscuro o según el sistema.</CardDescription>
           </CardHeader>
           <CardContent>
             <ThemeSelector />

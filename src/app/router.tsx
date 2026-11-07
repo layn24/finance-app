@@ -1,6 +1,12 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 
+import { AccountFormPage } from '@/features/accounts/AccountFormPage'
+import { AccountsPage } from '@/features/accounts/AccountsPage'
 import { AuthStep, RequireAal2 } from '@/features/auth/guards'
+import { CategoriesPage } from '@/features/categories/CategoriesPage'
+import { CategoryFormPage } from '@/features/categories/CategoryFormPage'
+import { TransactionFormPage } from '@/features/transactions/TransactionFormPage'
+import { TransactionsPage } from '@/features/transactions/TransactionsPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { MfaEnrollPage } from '@/features/auth/MfaEnrollPage'
 import { MfaVerifyPage } from '@/features/auth/MfaVerifyPage'
@@ -50,8 +56,15 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <HomePage /> },
               { path: 'resumen', element: <PlaceholderPage title="Resumen" phase={8} /> },
-              { path: 'movimientos', element: <PlaceholderPage title="Movimientos" phase={4} /> },
-              { path: 'nuevo', element: <PlaceholderPage title="Nuevo movimiento" phase={4} /> },
+              { path: 'movimientos', element: <TransactionsPage /> },
+              { path: 'movimientos/:id', element: <TransactionFormPage /> },
+              { path: 'nuevo', element: <TransactionFormPage /> },
+              { path: 'ajustes/cuentas', element: <AccountsPage /> },
+              { path: 'ajustes/cuentas/nueva', element: <AccountFormPage /> },
+              { path: 'ajustes/cuentas/:id', element: <AccountFormPage /> },
+              { path: 'ajustes/categorias', element: <CategoriesPage /> },
+              { path: 'ajustes/categorias/nueva', element: <CategoryFormPage /> },
+              { path: 'ajustes/categorias/:id', element: <CategoryFormPage /> },
               { path: 'presupuesto', element: <PlaceholderPage title="Presupuesto" phase={5} /> },
               { path: 'ahorros', element: <PlaceholderPage title="Ahorros" phase={6} /> },
               { path: 'prestamos', element: <PlaceholderPage title="Préstamos" phase={7} /> },

@@ -1,4 +1,4 @@
-import { formatMoney, parseMoneyInput } from './money'
+import { formatMoney, minorToInput, parseMoneyInput } from './money'
 
 const norm = (s: string) => s.replace(/\s/g, ' ')
 
@@ -36,5 +36,19 @@ describe('parseMoneyInput', () => {
 
   it.each(['', 'abc', '1..2', '1,2,3', '12,3456', '1,5.000'])('rejects %s', (input) => {
     expect(parseMoneyInput(input, 'CRC')).toBeNull()
+  })
+})
+
+describe('minorToInput', () => {
+  it('round-trips with parseMoneyInput', () => {
+    for (const v of [0, 1, 99, 100, 150000, 123456789, -2500050]) {
+      expect(parseMoneyInput(minorToInput(v, 'CRC'), 'CRC')).toBe(v)
+    }
+  })
+
+  it('omits zero decimals', () => {
+    expect(minorToInput(1500000, 'CRC')).toBe('15000')
+    expect(minorToInput(1050, 'USD')).toBe('10,50')
+    expect(minorToInput(5, 'USD')).toBe('0,05')
   })
 })

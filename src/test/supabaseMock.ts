@@ -8,8 +8,47 @@ export interface FakeAuthState {
 
 export const fakeAuth: FakeAuthState = { session: true, currentLevel: 'aal2', nextLevel: 'aal2' }
 
+/** Rows returned by `from(table)` selects; tests fill this per case. */
+export const fakeTables: Record<string, unknown[]> = {}
+/** Every write made through `from(table).insert/update/delete`. */
+export const writes: { table: string; op: string; payload?: unknown }[] = []
+
+/** Chainable PostgREST-like builder: filters are ignored, awaiting yields the table rows. */
+function builder(table: string) {
+  let op = 'select'
+  let single = false
+  const b: Record<string, unknown> = {}
+  for (const m of ['select', 'eq', 'neq', 'or', 'in', 'order', 'range', 'limit']) {
+    b[m] = () => b
+  }
+  b.maybeSingle = () => {
+    single = true
+    return b
+  }
+  for (const m of ['insert', 'update', 'upsert', 'delete']) {
+    b[m] = (payload?: unknown) => {
+      op = m
+      writes.push({ table, op: m, payload })
+      return b
+    }
+  }
+  b.then = (resolve: (v: unknown) => unknown) => {
+    const rows = fakeTables[table] ?? []
+    return Promise.resolve(
+      resolve(
+        op === 'select'
+          ? { data: single ? (rows[0] ?? null) : rows, error: null }
+          : { data: null, error: null },
+      ),
+    )
+  }
+  return b
+}
+
 /** Minimal stand-in for the Supabase client, used with vi.mock('@/lib/supabase'). */
 export const supabaseMock = {
+  from: vi.fn((table: string) => builder(table)),
+  rpc: vi.fn(async () => ({ data: 0, error: null })),
   auth: {
     getSession: vi.fn(async () => ({
       data: { session: fakeAuth.session ? { user: { email: 'yo@example.com' } } : null },

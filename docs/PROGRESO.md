@@ -5,11 +5,31 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 4 — Cuentas, categorías y movimientos
-**Estado:** ⚪ Sin empezar
+**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0002 en la nube
 
 ## Siguiente paso
 
-1. "Ejecuta la Fase 4" (cuentas, categorías con seeds, movimientos con filtros, formulario móvil, transferencias, CRC/USD).
+1. Usuario: `supabase db push` (aplica `0002_accounts_categories_transactions.sql` a la nube; pide la contraseña de la BD). **Antes** de hacer push del código: el frontend nuevo usa `v_account_balances` y `seed_default_categories()`.
+2. Push → CI verde → en el teléfono: crear categorías sugeridas, agregar cuentas y registrar un gasto.
+3. Después: "Ejecuta la Fase 5" (presupuestos).
+
+## Fase 4 — criterios de aceptación
+
+- [x] CRUD de cuentas (archivar; no se borra si tiene movimientos) y categorías (iconos y colores fijos; archivar/eliminar)
+- [x] Categorías sugeridas: 15 de gasto + 5 de ingreso vía `seed_default_categories()` (idempotente, SECURITY INVOKER → pasa por RLS + aal2)
+- [x] Movimientos: lista agrupada por día (hora CR), búsqueda (comercio, nota y nombre de categoría), filtros por tipo/cuenta/categoría en la URL, "Cargar más" (50 por página)
+- [x] Nuevo/editar movimiento: gasto en 3 toques desde Inicio ((+) → categoría → Guardar, con el monto enfocado al abrir); cuenta por defecto = última usada
+- [x] Transferencias, incluso entre monedas (`to_amount_minor` = monto acreditado); saldos por cuenta en `v_account_balances`
+- [x] CRC/USD: moneda del movimiento = la de la cuenta (trigger); no se cambia la moneda de una cuenta con movimientos
+- [x] Tests: 60 unitarios/componentes (cálculos de montos, formulario, fechas) + 138 pgTAP; probado en local con Playwright (412 px, oscuro, 1280 px, sin objetivos < 44 px)
+- [ ] Migración aplicada en la nube y probado en el teléfono
+
+## Hecho en Fase 4
+
+- Migración `0002`: `to_amount_minor`, trigger de monedas, bloqueo de cambio de moneda, índices, `v_account_balances`, `seed_default_categories()`; test `02_accounts_transactions`
+- `features/accounts`, `features/categories`, `features/transactions` (api con TanStack Query, páginas y formularios rhf+zod); `txForm.ts` puro y probado
+- Inicio: tarjeta "Configura tu app", balance del mes por moneda (`v_monthly_summary`) y saldos por cuenta
+- Componentes: `Select` nativo, `ConfirmDialog` (`<dialog>`), `ColorSwatches`, `QueryState`; `PageHeader` con botón Volver
 
 ## Fase 0 — checklist
 
@@ -31,6 +51,10 @@
 - **`@hookform/resolvers`** (fuera del stack listado): puente oficial react-hook-form ↔ zod.
 - **Sin librería de QR:** Supabase devuelve el QR como SVG `data:` (permitido por `img-src data:`).
 - **Vercel env vars:** `VITE_*` se incrustan en el build; deben estar marcadas para _Production_ y requieren redeploy sin caché. El primer deploy de la Fase 3 salió sin ellas (pantalla en blanco) — resuelto.
+- **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas.
+- **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
+- **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
+- **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
 - **Fuente:** Inter autoalojada (`@fontsource-variable/inter`), solo subconjuntos latin + latin-ext (₡ está en latin-ext) para no precachear 600 KB.
 - **Tema oscuro:** clase `.dark` aplicada desde el bundle (sin script inline, por CSP `script-src 'self'`).

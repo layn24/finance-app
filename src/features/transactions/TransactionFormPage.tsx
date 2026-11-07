@@ -1,0 +1,484 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { LoaderCircle, Sparkles, Trash2, Wallet } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+
+import { PageHeader } from '@/app/pages/PageHeader'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FieldError } from '@/components/FieldError'
+import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/QueryState'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select } from '@/components/ui/select'
+import { useAccounts, type Account } from '@/features/accounts/api'
+import { useCategories, useSeedCategories, type Category } from '@/features/categories/api'
+import { CategoryIcon } from '@/features/categories/CategoryIcon'
+import { toLocalDateKey } from '@/lib/dates'
+import { CURRENCY_SYMBOL, minorToInput } from '@/lib/money'
+import { cn } from '@/lib/utils'
+import {
+  useDeleteTransaction,
+  useSaveTransaction,
+  useTransaction,
+  type TxKind,
+  type TxRow,
+} from './api'
+import { getLastAccountId, setLastAccountId } from './prefs'
+import { makeTxSchema, toTxInput, type TxFormValues } from './txForm'
+
+const KINDS: { value: TxKind; label: string; param: string }[] = [
+  { value: 'expense', label: 'Gasto', param: 'gasto' },
+  { value: 'income', label: 'Ingreso', param: 'ingreso' },
+  { value: 'transfer', label: 'Transferencia', param: 'transferencia' },
+]
+
+export function TransactionFormPage() {
+  const { id } = useParams()
+  const [params] = useSearchParams()
+  const accounts = useAccounts()
+  const categories = useCategories()
+  const tx = useTransaction(id)
+  const title = id ? 'Editar movimiento' : 'Nuevo movimiento'
+  const back = id ? '/movimientos' : undefined
+
+  if (accounts.isPending || categories.isPending || (id && tx.isPending))
+    return (
+      <>
+        <PageHeader title={title} back={back} />
+        <LoadingBlock />
+      </>
+    )
+  if (accounts.isError || categories.isError || (id && tx.isError))
+    return (
+      <>
+        <PageHeader title={title} back={back} />
+        <ErrorBlock
+          onRetry={() => {
+            void accounts.refetch()
+            void categories.refetch()
+            if (id) void tx.refetch()
+          }}
+        />
+      </>
+    )
+  if (id && !tx.data)
+    return (
+      <>
+        <PageHeader title={title} back={back} />
+        <p className="text-muted-foreground">El movimiento no existe.</p>
+      </>
+    )
+
+  const usable = accounts.data.filter(
+    (a) => !a.archived || a.id === tx.data?.account_id || a.id === tx.data?.to_account_id,
+  )
+  if (usable.length === 0)
+    return (
+      <>
+        <PageHeader title={title} back={back} />
+        <div className="max-w-lg">
+          <EmptyBlock icon={Wallet} title="Primero agrega una cuenta">
+            <p className="text-sm text-muted-foreground">
+              Cada movimiento sale de una cuenta: banco, tarjeta o efectivo.
+            </p>
+            <Button asChild>
+              <Link to="/ajustes/cuentas/nueva">Agregar cuenta</Link>
+            </Button>
+          </EmptyBlock>
+        </div>
+      </>
+    )
+
+  const initialKind = KINDS.find((k) => k.param === params.get('tipo'))?.value ?? 'expense'
+  return (
+    <TransactionForm
+      key={id ?? 'new'}
+      title={title}
+      back={back}
+      tx={tx.data ?? undefined}
+      accounts={usable}
+      categories={categories.data}
+      initialKind={initialKind}
+    />
+  )
+}
+
+interface FormProps {
+  title: string
+  back?: string
+  tx?: TxRow
+  accounts: Account[]
+  categories: Category[]
+  initialKind: TxKind
+}
+
+function defaultValues(tx: TxRow | undefined, accounts: Account[], kind: TxKind): TxFormValues {
+  if (tx) {
+    const to = accounts.find((a) => a.id === tx.to_account_id)
+    return {
+      kind: tx.kind,
+      amount: minorToInput(tx.amount_minor, tx.currency),
+      accountId: tx.account_id ?? '',
+      toAccountId: tx.to_account_id ?? '',
+      toAmount: tx.to_amount_minor && to ? minorToInput(tx.to_amount_minor, to.currency) : '',
+      categoryId: tx.category_id ?? '',
+      date: toLocalDateKey(tx.occurred_at),
+      merchant: tx.merchant ?? '',
+      note: tx.note ?? '',
+    }
+  }
+  // Last used account; otherwise prefer a colones spending account over savings / dollars.
+  const last = getLastAccountId()
+  const rank = (a: Account) => (a.kind === 'savings' ? 2 : 0) + (a.currency === 'CRC' ? 0 : 1)
+  const fallback = [...accounts].sort((a, b) => rank(a) - rank(b))[0]
+  const accountId = accounts.find((a) => a.id === last)?.id ?? fallback?.id ?? ''
+  return {
+    kind,
+    amount: '',
+    accountId,
+    toAccountId: accounts.find((a) => a.id !== accountId)?.id ?? '',
+    toAmount: '',
+    categoryId: '',
+    date: toLocalDateKey(new Date()),
+    merchant: '',
+    note: '',
+  }
+}
+
+function TransactionForm({ title, back, tx, accounts, categories, initialKind }: FormProps) {
+  const navigate = useNavigate()
+  const save = useSaveTransaction()
+  const remove = useDeleteTransaction()
+  const seed = useSeedCategories()
+  const [serverError, setServerError] = useState<string | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const today = toLocalDateKey(new Date())
+
+  const refs = useMemo(() => accounts.map((a) => ({ id: a.id, currency: a.currency })), [accounts])
+  const schema = useMemo(() => makeTxSchema(refs, today), [refs, today])
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<TxFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: defaultValues(tx, accounts, initialKind),
+  })
+
+  const [kind, accountId, toAccountId] = useWatch({
+    control,
+    name: ['kind', 'accountId', 'toAccountId'],
+  })
+  const from = accounts.find((a) => a.id === accountId)
+  const to = accounts.find((a) => a.id === toAccountId)
+  const crossCurrency = kind === 'transfer' && from && to && from.currency !== to.currency
+  const kindCategories = categories.filter(
+    (c) =>
+      c.kind === (kind === 'income' ? 'income' : 'expense') &&
+      (!c.archived || c.id === tx?.category_id),
+  )
+
+  const onSubmit = handleSubmit(async (values) => {
+    setServerError(null)
+    try {
+      await save.mutateAsync({ id: tx?.id, input: toTxInput(values, refs, { original: tx }) })
+      setLastAccountId(values.accountId)
+      navigate('/movimientos')
+    } catch {
+      setServerError('No se pudo guardar. Revisa tu conexión.')
+    }
+  })
+
+  return (
+    <>
+      <PageHeader
+        title={title}
+        back={back}
+        actions={
+          <Button type="submit" form="tx-form" disabled={save.isPending}>
+            {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+            Guardar
+          </Button>
+        }
+      />
+      <form id="tx-form" onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-4">
+        <Controller
+          control={control}
+          name="kind"
+          render={({ field }) => (
+            <div
+              role="radiogroup"
+              aria-label="Tipo de movimiento"
+              className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1"
+            >
+              {KINDS.map((k) => (
+                <button
+                  key={k.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={field.value === k.value}
+                  onClick={() => {
+                    field.onChange(k.value)
+                    setValue('categoryId', '')
+                  }}
+                  className={cn(
+                    'min-h-11 rounded-xl text-sm font-medium',
+                    field.value === k.value
+                      ? 'bg-card shadow-sm ' +
+                          (k.value === 'expense'
+                            ? 'text-expense'
+                            : k.value === 'income'
+                              ? 'text-income'
+                              : 'text-foreground')
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {k.label}
+                </button>
+              ))}
+            </div>
+          )}
+        />
+
+        <Card>
+          <CardContent className="flex flex-col gap-2 pt-5">
+            <div className="flex items-baseline justify-center gap-1">
+              <span className="text-3xl font-semibold text-muted-foreground" aria-hidden>
+                {CURRENCY_SYMBOL[from?.currency ?? 'CRC']}
+              </span>
+              <Input
+                id="tx-amount"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0"
+                autoFocus={!tx}
+                aria-label={`Monto en ${from?.currency ?? 'CRC'}`}
+                aria-invalid={Boolean(errors.amount)}
+                aria-describedby={errors.amount ? 'tx-amount-err' : undefined}
+                className={cn(
+                  'tabular h-16 border-0 bg-transparent text-center text-4xl font-semibold shadow-none focus-visible:outline-offset-0',
+                  kind === 'expense' && 'text-expense',
+                  kind === 'income' && 'text-income',
+                )}
+                {...register('amount')}
+              />
+            </div>
+            <div className="text-center">
+              <FieldError id="tx-amount-err" message={errors.amount?.message} />
+            </div>
+          </CardContent>
+        </Card>
+
+        {kind !== 'transfer' && (
+          <section aria-labelledby="tx-cat-label" className="flex flex-col gap-2">
+            <h2 id="tx-cat-label" className="px-1 text-sm font-medium">
+              Categoría
+            </h2>
+            {kindCategories.length === 0 ? (
+              <Card className="flex flex-col items-start gap-2 p-4">
+                <p className="text-sm text-muted-foreground">No tienes categorías de este tipo.</p>
+                {categories.length === 0 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => seed.mutate()}
+                    disabled={seed.isPending}
+                  >
+                    <Sparkles aria-hidden /> Crear categorías sugeridas
+                  </Button>
+                ) : (
+                  <Button asChild variant="outline">
+                    <Link to="/ajustes/categorias/nueva">Crear categoría</Link>
+                  </Button>
+                )}
+              </Card>
+            ) : (
+              <Controller
+                control={control}
+                name="categoryId"
+                render={({ field }) => (
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="tx-cat-label"
+                    className="grid grid-cols-3 gap-2 sm:grid-cols-4"
+                  >
+                    {kindCategories.map((c) => {
+                      const selected = field.value === c.id
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => field.onChange(selected ? '' : c.id)}
+                          className={cn(
+                            'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center text-xs font-medium',
+                            selected
+                              ? 'border-primary bg-accent text-accent-foreground'
+                              : 'bg-card hover:bg-secondary',
+                          )}
+                        >
+                          <CategoryIcon icon={c.icon} color={c.color} className="size-9" />
+                          <span className="line-clamp-2 leading-tight">{c.name}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              />
+            )}
+          </section>
+        )}
+
+        <Card>
+          <CardContent className="flex flex-col gap-4 pt-5">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="tx-account">{kind === 'transfer' ? 'Desde' : 'Cuenta'}</Label>
+              <Select
+                id="tx-account"
+                aria-invalid={Boolean(errors.accountId)}
+                {...register('accountId')}
+              >
+                {accounts.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name} ({a.currency})
+                  </option>
+                ))}
+              </Select>
+              <FieldError id="tx-account-err" message={errors.accountId?.message} />
+            </div>
+
+            {kind === 'transfer' && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="tx-to-account">Hacia</Label>
+                <Select
+                  id="tx-to-account"
+                  aria-invalid={Boolean(errors.toAccountId)}
+                  aria-describedby={errors.toAccountId ? 'tx-to-account-err' : undefined}
+                  {...register('toAccountId')}
+                >
+                  <option value="">Elige una cuenta</option>
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name} ({a.currency})
+                    </option>
+                  ))}
+                </Select>
+                <FieldError id="tx-to-account-err" message={errors.toAccountId?.message} />
+              </div>
+            )}
+
+            {crossCurrency && to && (
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="tx-to-amount">Monto recibido ({to.currency})</Label>
+                <Input
+                  id="tx-to-amount"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  className="tabular"
+                  aria-invalid={Boolean(errors.toAmount)}
+                  aria-describedby="tx-to-amount-hint"
+                  {...register('toAmount')}
+                />
+                <p id="tx-to-amount-hint" className="text-sm text-muted-foreground">
+                  Lo que se acreditó en la cuenta destino según el tipo de cambio del banco.
+                </p>
+                <FieldError id="tx-to-amount-err" message={errors.toAmount?.message} />
+              </div>
+            )}
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="tx-date">Fecha</Label>
+              <Input
+                id="tx-date"
+                type="date"
+                max={today}
+                aria-invalid={Boolean(errors.date)}
+                {...register('date')}
+              />
+              <FieldError id="tx-date-err" message={errors.date?.message} />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="tx-merchant">
+                {kind === 'income' ? 'De quién / descripción' : 'Comercio / descripción'}
+              </Label>
+              <Input
+                id="tx-merchant"
+                autoComplete="off"
+                maxLength={120}
+                placeholder={kind === 'income' ? 'Ej. Empresa S.A.' : 'Ej. Automercado'}
+                {...register('merchant')}
+              />
+              <FieldError id="tx-merchant-err" message={errors.merchant?.message} />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="tx-note">Nota (opcional)</Label>
+              <textarea
+                id="tx-note"
+                rows={2}
+                maxLength={500}
+                className="min-h-11 w-full rounded-xl border bg-card px-3 py-2 text-base shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                {...register('note')}
+              />
+              <FieldError id="tx-note-err" message={errors.note?.message} />
+            </div>
+          </CardContent>
+        </Card>
+
+        {serverError && (
+          <p
+            role="alert"
+            className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
+            {serverError}
+          </p>
+        )}
+
+        <Button type="submit" size="lg" disabled={save.isPending}>
+          {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+          Guardar
+        </Button>
+
+        {tx && (
+          <Button
+            type="button"
+            variant="outline"
+            className="text-destructive"
+            onClick={() => setConfirmDelete(true)}
+          >
+            <Trash2 aria-hidden /> Eliminar movimiento
+          </Button>
+        )}
+      </form>
+
+      {tx && (
+        <ConfirmDialog
+          open={confirmDelete}
+          title="¿Eliminar este movimiento?"
+          description="Esta acción no se puede deshacer."
+          confirmLabel="Eliminar"
+          destructive
+          pending={remove.isPending}
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={async () => {
+            try {
+              await remove.mutateAsync(tx.id)
+              navigate('/movimientos')
+            } catch {
+              setConfirmDelete(false)
+              setServerError('No se pudo eliminar. Revisa tu conexión.')
+            }
+          }}
+        />
+      )}
+    </>
+  )
+}
