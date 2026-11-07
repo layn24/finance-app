@@ -179,7 +179,7 @@ Ejecuta la Fase 2. Revisa supabase/migrations/0001_init.sql, corrígelo si algo 
 ### Fase 3 — Autenticación
 
 **Entregables:** login email+contraseña, **MFA TOTP obligatorio** (enrolamiento la primera vez), rutas protegidas exigiendo `aal2`, cierre de sesión que limpia caché y IndexedDB, bloqueo por inactividad (configurable, 5 min por defecto).
-**Configuración manual en Supabase:** desactivar _Allow new users to sign up_ tras crear tu usuario; activar _Leaked password protection_; contraseña mínima 12 caracteres; _redirect URLs_ solo tu dominio Vercel.
+**Configuración manual en Supabase:** desactivar _Allow new users to sign up_ tras crear tu usuario; activar _Leaked password protection_ (solo plan Pro; en Free no está disponible, ver SEGURIDAD §2); contraseña mínima 12 caracteres; _redirect URLs_ solo tu dominio Vercel.
 **Aceptación:** sin TOTP no se accede a datos (verificado también por RLS con `auth.jwt()->>'aal' = 'aal2'`).
 
 ### Fase 4 — Cuentas, categorías y movimientos

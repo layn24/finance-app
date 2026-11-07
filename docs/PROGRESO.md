@@ -10,7 +10,6 @@
 ## Siguiente paso
 
 1. "Ejecuta la Fase 4" (cuentas, categorías con seeds, movimientos con filtros, formulario móvil, transferencias, CRC/USD).
-2. Pendiente menor: confirmar si _Leaked password protection_ estaba disponible en el plan Free; si no, anotarlo en `docs/SEGURIDAD.md`.
 
 ## Fase 0 — checklist
 
@@ -26,7 +25,7 @@
 - **Hosting:** Vercel Hobby (uso personal no comercial). Netlify descartado por el tope de 300 créditos/mes que pausa el sitio.
 - **Backend:** Supabase Free con keep-alive diario y backup cifrado semanal (Free pausa tras 7 días sin actividad y no tiene backups).
 - **Gmail:** Google Apps Script en la cuenta propia en vez de OAuth/Gmail API (scopes restringidos: verificación + CASA, o tokens que vencen cada 7 días en modo prueba). Solo se envían campos extraídos, firmados con HMAC.
-- **Seguridad:** RLS forzado en todas las tablas + MFA obligatorio (aal2); signups desactivados.
+- **Seguridad:** RLS forzado en todas las tablas + MFA obligatorio (aal2); signups desactivados. _Leaked password protection_ no disponible en Free (requiere Pro); se compensa con MFA + contraseña única de gestor.
 - **Montos:** enteros en unidad mínima (céntimos), CRC y USD. Parseo: 1–2 dígitos tras el último separador = decimales; grupos de 3 = miles.
 - **Desbloqueo con TOTP** en vez de PIN local: no hay que guardar/hashear un PIN en el dispositivo y el factor ya existe. WebAuthn (biometría) queda para la Fase 10. Al bloquear se desmonta la app y se limpia la caché de consultas.
 - **`@hookform/resolvers`** (fuera del stack listado): puente oficial react-hook-form ↔ zod.

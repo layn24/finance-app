@@ -7,7 +7,7 @@
 | Amenaza                                   | Control principal                                                                          |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Alguien se registra en tu app y lee datos | Signups desactivados + RLS `user_id = auth.uid()` en todas las tablas                      |
-| Robo de contraseña                        | MFA TOTP obligatorio (`aal2` exigido en RLS), protección de contraseñas filtradas          |
+| Robo de contraseña                        | MFA TOTP obligatorio (`aal2` exigido en RLS), contraseña larga y única (ver §2)          |
 | Teléfono perdido/robado                   | Bloqueo por inactividad, PIN/biometría local, caché mínima, revocar sesiones               |
 | XSS que robe la sesión                    | CSP estricta, sin `dangerouslySetInnerHTML`, dependencias auditadas                        |
 | Endpoint de ingesta abusado               | HMAC + timestamp + idempotencia + rate limit; solo crea pendientes                         |
@@ -26,7 +26,7 @@
 - Revocar permisos de `anon` sobre todas las tablas del esquema `public`.
 - Auth:
   - **Desactivar "Allow new users to sign up"** después de crear tu cuenta.
-  - Contraseña ≥ 12 caracteres, _leaked password protection_ activado.
+  - Contraseña ≥ 12 caracteres (mayúsculas, minúsculas y dígitos). _Leaked password protection_ **no está disponible en el plan Free** (requiere Pro): compensado con MFA obligatorio y usando una contraseña única generada por un gestor. Activarlo si algún día se pasa a Pro.
   - MFA TOTP habilitado; la app exige enrolar en el primer login.
   - JWT expiry 1 h (por defecto); _refresh token rotation_ activado; _reuse interval_ corto.
   - _Site URL_ y _Redirect URLs_ solo con tu dominio de Vercel (y `localhost` en dev).
