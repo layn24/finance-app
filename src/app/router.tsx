@@ -7,6 +7,9 @@ import { BudgetFormPage } from '@/features/budgets/BudgetFormPage'
 import { BudgetPage } from '@/features/budgets/BudgetPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { CategoryFormPage } from '@/features/categories/CategoryFormPage'
+import { LoanDetailPage } from '@/features/loans/LoanDetailPage'
+import { LoanFormPage } from '@/features/loans/LoanFormPage'
+import { LoansPage } from '@/features/loans/LoansPage'
 import { GoalDetailPage } from '@/features/savings/GoalDetailPage'
 import { GoalFormPage } from '@/features/savings/GoalFormPage'
 import { SavingsPage } from '@/features/savings/SavingsPage'
@@ -77,7 +80,10 @@ export const routes: RouteObject[] = [
               { path: 'ahorros/nueva', element: <GoalFormPage /> },
               { path: 'ahorros/:id', element: <GoalDetailPage /> },
               { path: 'ahorros/:id/editar', element: <GoalFormPage /> },
-              { path: 'prestamos', element: <PlaceholderPage title="Préstamos" phase={7} /> },
+              { path: 'prestamos', element: <LoansPage /> },
+              { path: 'prestamos/nuevo', element: <LoanFormPage /> },
+              { path: 'prestamos/:id', element: <LoanDetailPage /> },
+              { path: 'prestamos/:id/editar', element: <LoanFormPage /> },
               { path: 'mas', element: <MorePage /> },
               { path: 'ajustes', element: <SettingsPage /> },
             ],

@@ -346,7 +346,7 @@ isOneToOne: false
                   ]
                 },"v_loan_balance": {
                   Row: {
-                    "counterparty": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"last_payment_at": string | null,"loan_id": string,"outstanding_minor": number | null,"paid_interest_minor": number | null,"paid_principal_minor": number | null,"principal_minor": number,"status": Database["public"]['Enums']["loan_status"],"user_id": string
+                    "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"installment_minor": number | null,"last_payment_at": string | null,"loan_id": string,"note": string | null,"outstanding_minor": number | null,"paid_fees_minor": number | null,"paid_interest_minor": number | null,"paid_principal_minor": number | null,"payment_day": number | null,"payments_count": number | null,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -383,8 +383,14 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "is_owner_aal2":
+            "delete_loan_payment":
+{ Args: { "p_payment_id": string }; Returns: undefined
+                           },
+"is_owner_aal2":
 { Args: { "row_user": string }; Returns: boolean
+                           },
+"record_loan_payment":
+{ Args: { "p_account_id"?: string,"p_category_id"?: string,"p_fees_minor"?: number,"p_interest_minor": number,"p_loan_id": string,"p_note"?: string,"p_paid_at": string,"p_principal_minor": number }; Returns: string
                            },
 "seed_default_categories":
 { Args: Record<PropertyKey, never>; Returns: number

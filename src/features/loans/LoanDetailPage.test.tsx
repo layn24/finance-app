@@ -1,0 +1,113 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+
+import { fakeTables, supabaseMock } from '@/test/supabaseMock'
+import { LoanDetailPage } from './LoanDetailPage'
+
+vi.mock('@/lib/supabase', async () => ({
+  supabase: (await import('@/test/supabaseMock')).supabaseMock,
+}))
+
+const LOAN_ID = '00000000-0000-4000-8000-0000000000f1'
+const norm = (s: string | null | undefined) => (s ?? '').replace(/\s/g, ' ')
+
+function renderLoan() {
+  const router = createMemoryRouter([{ path: '/prestamos/:id', element: <LoanDetailPage /> }], {
+    initialEntries: [`/prestamos/${LOAN_ID}`],
+  })
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-11-07T18:00:00Z') })
+  fakeTables['v_loan_balance'] = [
+    {
+      loan_id: LOAN_ID,
+      direction: 'borrowed',
+      counterparty: 'Banco Nacional',
+      currency: 'CRC',
+      status: 'active',
+      principal_minor: 100000000, // ₡1 000 000
+      annual_rate_bps: 1200, // 12 %
+      term_months: 12,
+      start_date: '2026-10-15',
+      payment_day: null,
+      installment_minor: null,
+      note: null,
+      paid_principal_minor: 0,
+      paid_interest_minor: 0,
+      paid_fees_minor: 0,
+      outstanding_minor: 100000000,
+      payments_count: 0,
+    },
+  ]
+  fakeTables.loan_payments = []
+  fakeTables.accounts = [
+    { id: 'a-crc', name: 'BAC', currency: 'CRC', archived: false, kind: 'checking' },
+    { id: 'a-usd', name: 'Dólares', currency: 'USD', archived: false, kind: 'checking' },
+  ]
+  fakeTables.categories = [{ id: 'c-exp', name: 'Préstamos', kind: 'expense', archived: false }]
+})
+
+afterEach(() => vi.useRealTimers())
+
+describe('LoanDetailPage', () => {
+  it('shows the balance, the computed installment and the next due date', async () => {
+    renderLoan()
+    expect(await screen.findByText('₡1 000 000,00', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText('Cuota', { selector: 'dt' }).nextElementSibling).toHaveTextContent(
+      '₡88 848,79',
+    )
+    expect(norm(screen.getByText(/Próxima cuota/).textContent)).toMatch(/15 nov 2026/)
+    expect(screen.getByText('Tabla de amortización (12 cuotas)')).toBeInTheDocument()
+  })
+
+  it('records a payment split into principal and interest, with a linked expense', async () => {
+    renderLoan()
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar pago' }))
+    expect(screen.getByLabelText('Monto pagado (₡)')).toHaveValue('88848,79')
+    expect(screen.getByLabelText('Interés')).toHaveValue('10000') // 1 % of ₡1 000 000
+    expect(norm(screen.getByText(/Abono a capital/).textContent)).toContain('₡78 848,79')
+    // Only colones accounts can be linked to a colones loan
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual([
+      'BAC',
+      'Sin categoría',
+      'Préstamos',
+    ])
+
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await vi.waitFor(() => expect(supabaseMock.rpc).toHaveBeenCalled())
+    expect(supabaseMock.rpc).toHaveBeenCalledWith('record_loan_payment', {
+      p_loan_id: LOAN_ID,
+      p_paid_at: '2026-11-07',
+      p_principal_minor: 7884879,
+      p_interest_minor: 1000000,
+      p_fees_minor: 0,
+      p_note: undefined,
+      p_account_id: 'a-crc',
+      p_category_id: undefined,
+    })
+  })
+
+  it('does not allow paying more principal than what is owed', async () => {
+    renderLoan()
+    await userEvent.click(await screen.findByRole('button', { name: 'Registrar pago' }))
+    const total = screen.getByLabelText('Monto pagado (₡)')
+    await userEvent.clear(total)
+    await userEvent.type(total, '2 000 000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'El capital no puede superar el saldo pendiente',
+    )
+    expect(supabaseMock.rpc).not.toHaveBeenCalled()
+  })
+})

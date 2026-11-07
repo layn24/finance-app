@@ -5,11 +5,24 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 7 — Préstamos
-**Estado:** ⚪ Sin empezar
+**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0005 en la nube
 
 ## Siguiente paso
 
-1. "Ejecuta la Fase 7" (préstamos que debo / me deben, pagos, saldo pendiente, próxima cuota).
+1. Usuario: `supabase db push --remote` (aplica `0005_loans.sql`). **Antes** del push del código.
+2. Push → CI verde → en el teléfono: registrar un préstamo y un pago.
+3. Después: "Ejecuta la Fase 8" (Inicio, Resumen/dashboard y diseño de escritorio).
+
+## Fase 7 — criterios de aceptación
+
+- [x] Préstamos *Debo* / *Me deben* (pestañas), crear/editar/eliminar, estado activo/pagado/cancelado
+- [x] Cuota por sistema francés y tabla de amortización con **aritmética entera exacta (BigInt)**, redondeo half-up al céntimo; la última cuota absorbe el redondeo
+- [x] **Tests de amortización contra casos conocidos**: $10k 12 % 12m = 888,49; $200k 6 % 360m = 1 199,10; $100k 5 % 360m = 536,82; $25k 6,99 % 60m = 494,91; ₡5M 15 % 60m = 118 949,65 (verificado con decimales de 60 dígitos)
+- [x] Pagos con capital/interés/cargos (interés sugerido sobre el saldo, editable); capital pagado ≤ principal (trigger)
+- [x] Saldo pendiente, % pagado, intereses pagados, próxima fecha de pago (día de pago o día de inicio, ajustado al fin de mes) y aviso de cuota atrasada
+- [x] Vincular pago con movimiento: `record_loan_payment()` crea pago + gasto/ingreso en una transacción (security invoker); borrar el pago borra el movimiento
+- [x] pgTAP `05_loans` (atomicidad, moneda, tope de capital, aislamiento, aal1); 102 tests unitarios/componentes + 173 pgTAP; probado en local (412 px, 1280 px)
+- [ ] Migración en la nube y prueba en el teléfono
 
 ## Fase 0 — checklist
 
@@ -37,6 +50,7 @@
 - **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas. En el formulario, el selector ₡/$ y la cuenta van justo debajo del monto (antes la cuenta estaba al final y el usuario no podía cambiar de $ a ₡).
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
 - **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
+- **Préstamos:** interés mensual = saldo × tasa/12 (los bancos pueden calcular por días; la tabla lo advierte). El pago vinculado es un solo movimiento por el total (capital + interés + cargos). El desembolso del préstamo no se registra automáticamente.
 - **Sin autofocus en el monto** (pedido del usuario: el teclado movía toda la pantalla al entrar). Registrar un gasto queda en 4 toques: (+) → monto → categoría → Guardar.
 - **Aportes de ahorro = seguimiento de la meta** (confirmado por el usuario): no mueven dinero entre cuentas ni afectan saldos; si el dinero se mueve, se registra aparte como transferencia.
 - **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
