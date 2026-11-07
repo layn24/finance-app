@@ -91,7 +91,7 @@ select is(
     'accounts:DELETE,INSERT,SELECT,UPDATE',
     'budgets:DELETE,INSERT,SELECT,UPDATE',
     'categories:DELETE,INSERT,SELECT,UPDATE',
-    'email_ingest_log:SELECT',
+    'email_ingest_log:SELECT,UPDATE',
     'exchange_rates:DELETE,INSERT,SELECT,UPDATE',
     'loan_payments:DELETE,INSERT,SELECT,UPDATE',
     'loans:DELETE,INSERT,SELECT,UPDATE',

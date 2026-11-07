@@ -5,6 +5,7 @@ import {
   ChevronRight,
   Circle,
   CircleCheck,
+  Inbox,
   LayoutDashboard,
 } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
@@ -20,6 +21,7 @@ import { useCategories, useSeedCategories } from '@/features/categories/api'
 import { useSavingsGoals } from '@/features/savings/api'
 import { GoalBar } from '@/features/savings/GoalProgress'
 import { goalPlan } from '@/features/savings/plan'
+import { useReviewCount } from '@/features/review/api'
 import { useRecentTransactions } from '@/features/summary/api'
 import { TransactionRow } from '@/features/transactions/TransactionRow'
 import { monthKey, toLocalDateKey } from '@/lib/dates'
@@ -70,6 +72,8 @@ export function HomePage() {
         }
       />
       <div className="flex flex-col gap-4">
+        <ReviewNotice />
+
         {(needsAccounts || needsCategories) && (
           <SetupCard needsAccounts={needsAccounts} needsCategories={needsCategories} />
         )}
@@ -215,7 +219,7 @@ function BudgetSummaryCard({ month }: { month: string }) {
       <CardHeader className="flex-row items-center justify-between pb-2">
         <CardTitle>Presupuesto del mes</CardTitle>
         <Button asChild variant="link" className="px-0">
-          <Link to="/presupuesto">{totals.length ? 'Ver detalle' : 'Crear'}</Link>
+          <Link to="/presupuesto">{totals.length ? 'Ver detalle' : 'Crear presupuesto'}</Link>
         </Button>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
@@ -317,5 +321,24 @@ function RecentCard({ month }: { month: string }) {
         ))}
       </div>
     </Card>
+  )
+}
+
+function ReviewNotice() {
+  const count = useReviewCount()
+  if (count === 0) return null
+  return (
+    <Link
+      to="/revisar"
+      className="flex min-h-14 items-center gap-3 rounded-[18px] border border-primary/40 bg-accent px-4 py-3 text-accent-foreground hover:bg-accent/80"
+    >
+      <Inbox className="size-5 shrink-0" aria-hidden />
+      <span className="flex-1 font-medium">
+        {count === 1
+          ? 'Tienes 1 comprobante por revisar'
+          : `Tienes ${count} comprobantes por revisar`}
+      </span>
+      <ChevronRight className="size-5 shrink-0" aria-hidden />
+    </Link>
   )
 }

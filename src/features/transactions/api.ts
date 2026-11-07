@@ -18,6 +18,7 @@ export type TxInput = Pick<
   | 'occurred_at'
   | 'merchant'
   | 'note'
+  | 'status'
 >
 
 const COLUMNS =

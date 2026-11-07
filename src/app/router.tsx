@@ -13,6 +13,10 @@ import { LoansPage } from '@/features/loans/LoansPage'
 import { GoalDetailPage } from '@/features/savings/GoalDetailPage'
 import { GoalFormPage } from '@/features/savings/GoalFormPage'
 import { SavingsPage } from '@/features/savings/SavingsPage'
+import { ReviewPage } from '@/features/review/ReviewPage'
+import { RuleFormPage } from '@/features/rules/RuleFormPage'
+import { RulesPage } from '@/features/rules/RulesPage'
+import { GmailPage } from '@/features/settings/GmailPage'
 import { TransactionFormPage } from '@/features/transactions/TransactionFormPage'
 import { TransactionsPage } from '@/features/transactions/TransactionsPage'
 import { LoginPage } from '@/features/auth/LoginPage'
@@ -81,6 +85,11 @@ export const routes: RouteObject[] = [
               { path: 'ajustes/categorias', element: <CategoriesPage /> },
               { path: 'ajustes/categorias/nueva', element: <CategoryFormPage /> },
               { path: 'ajustes/categorias/:id', element: <CategoryFormPage /> },
+              { path: 'ajustes/reglas', element: <RulesPage /> },
+              { path: 'ajustes/reglas/nueva', element: <RuleFormPage /> },
+              { path: 'ajustes/reglas/:id', element: <RuleFormPage /> },
+              { path: 'ajustes/gmail', element: <GmailPage /> },
+              { path: 'revisar', element: <ReviewPage /> },
               { path: 'presupuesto', element: <BudgetPage /> },
               { path: 'presupuesto/nuevo', element: <BudgetFormPage /> },
               { path: 'presupuesto/:id', element: <BudgetFormPage /> },

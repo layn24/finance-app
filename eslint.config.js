@@ -6,7 +6,9 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'dev-dist', 'coverage', 'src/types/database.ts'] },
+  // supabase/functions is Deno (server) code, linted with `deno lint` — the frontend rules
+  // (e.g. no service_role) don't apply to it.
+  { ignores: ['dist', 'dev-dist', 'coverage', 'src/types/database.ts', 'supabase/functions'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.strict, prettier],

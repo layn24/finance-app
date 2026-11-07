@@ -4,24 +4,26 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-07
-**Fase actual:** Fase 8 — Inicio, Resumen (dashboard) y diseño de escritorio
-**Estado:** 🟢 Desplegada (migración 0008 en la nube); falta la prueba del usuario en el teléfono
+**Fase actual:** Fase 9 — Importación desde Gmail
+**Estado:** 🟢 Completa en local (commit sin push); falta la configuración del usuario (nube + Apps Script)
 
 ## Siguiente paso
 
-1. Usuario, en el teléfono: Inicio → "Ver resumen"; en escritorio, Resumen en el menú lateral; probar CSV.
-2. Después: "Ejecuta la Fase 9" (importación desde Gmail).
+1. Usuario: `supabase db push --remote` (aplica `0009_email_ingest.sql`), luego push del código.
+2. Usuario: secreto en la app (Ajustes → Gmail → Generar), `supabase secrets set INGEST_HMAC_SECRET=… OWNER_USER_ID=…`, `supabase functions deploy ingest-receipt`.
+3. Usuario: filtro de Gmail + Apps Script (`integraciones/gmail-apps-script/README.md`), primero con `DRY_RUN = true`.
+4. Pendiente: parsers por banco — el usuario pega ejemplos ANONIMIZADOS de sus correos y se agregan con tests.
+5. Después: "Ejecuta la Fase 10" (PWA, offline y pulido).
 
-## Fase 8 — criterios de aceptación
+## Fase 9 — criterios de aceptación
 
-- [x] Resumen: KPIs (presupuesto, consumido + estado, disponible + por día restante, gasto del mes vs. mismo día del mes anterior con flecha + texto), tendencia 6 meses (columnas de gasto + línea de presupuesto, tooltip, tabla "Ver datos"), ranking de categorías (top 5 + "Otras" en móvil, todas en escritorio), tabla de presupuesto por categoría con estado icono+texto, últimos movimientos, selector de mes/moneda, exportar CSV
-- [x] Vistas `v_category_spend`, `v_daily_summary` y `v_monthly_summary` (bigint, sin transferencias); **test de aceptación** `06_summary`: totales = suma de confirmados (bordes de mes en hora CR, sin pendientes/descartados/transferencias)
-- [x] Inicio: "Ver resumen" y "Últimos movimientos"
-- [x] Paleta de gráficos validada con `validate_palette.js` (claro y oscuro, todas las pruebas): gasto `#0d9488`/`#1aa595`, presupuesto `#6250d6`/`#9085e9` (tokens `--chart-*`)
-- [x] **Barrido de 26 rutas en 390/768/1280/1920 px**: 0 problemas (sin scroll horizontal, sin desbordes, objetivos ≥ 44 px, menú lateral ≥ 1024 / barra inferior < 1024, contenido ≤ 1280 px). Corregido: tarjetas de metas/préstamos con nombres largos desbordaban a 390 px
-- [x] 122 tests unitarios/componentes + 191 pgTAP; CSV verificado contra los datos reales (BOM, montos en texto, fórmulas neutralizadas)
-- [x] Migración 0008 en la nube
-- [ ] Prueba en el teléfono
+- [x] Edge Function `ingest-receipt` (Deno): HMAC-SHA256 en tiempo constante, ventana ±300 s, cuerpo ≤ 4 KB, zod estricto (solo los campos de SEGURIDAD §4), idempotencia por `message_id_hash`, reglas de comercio + últimos 4 dígitos → cuenta/categoría, rate limit 60/10 min (`ingest_rate_hit()`, solo service_role), `verify_jwt = false` solo en esta función
+- [x] **Aceptación verificada end-to-end** (función real en Supabase local): mismo correo → 409 sin duplicar; firma inválida → 401; timestamp viejo → 401; correo desconocido → "Por revisar" con dominio + asunto (≤ 80), sin cuerpo; payload con `body` → 400
+- [x] 14 tests Deno (incluye vector RFC 4231) + job `functions` en CI (deno lint/check/test)
+- [x] `Code.gs`: parsers testeables (17 tests en Node: montos sin floats, últimos 4, comercio, ingreso/gasto, payload sin cuerpo ni datos personales), `subject_hint`, `DRY_RUN`, códigos 201/202/409 = ok
+- [x] Pantallas: "Por revisar" (confirmar en 1 toque si hay cuenta, completar, descartar; correos no reconocidos: registrar/descartar), reglas de comercio, Ajustes → Gmail (estado, últimos comprobantes, rotar secreto); aviso en Inicio; "Confirmar" en el formulario para importados
+- [x] Migración 0009: `subject_hint`, `dismissed_at` (único UPDATE permitido al cliente, por columna), pgTAP `07_email_ingest`; 146 tests unitarios/componentes + 204 pgTAP
+- [ ] Configuración en la nube + Apps Script, y parsers por banco con ejemplos reales anonimizados
 
 ## Fase 0 — checklist
 
@@ -49,6 +51,8 @@
 - **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas. En el formulario, el selector ₡/$ y la cuenta van justo debajo del monto (antes la cuenta estaba al final y el usuario no podía cambiar de $ a ₡).
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
 - **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
+- **Secreto HMAC fuera de la base:** solo en Supabase secrets y Script Properties; "rotar" genera uno nuevo en el navegador y guía los 2 pasos (no hay superficie nueva en la BD).
+- **Correos no reconocidos** viven en `email_ingest_log` (no como movimientos con monto inventado); se descartan con `dismissed_at`.
 - **Recharts solo en el Resumen** (ruta lazy, chunk aparte ~115 KB gz) para no engordar el resto de la app.
 - **CSV:** gastos en negativo (SUM = balance), BOM para Excel, celdas que empiezan con = + - @ se neutralizan.
 - **Préstamos:** interés mensual = saldo × tasa/12 (los bancos pueden calcular por días; la tabla lo advierte). El pago vinculado es un solo movimiento por el total (capital + interés + cargos). El desembolso del préstamo no se registra automáticamente.
@@ -83,3 +87,4 @@
 - 2026-11-07 — Fase 5 ✅: presupuestos por categoría/mes/moneda, `v_budget_progress` con rollover de un mes, copiar mes anterior, estados con icono+texto; test de aceptación pgTAP. Ajustes tras prueba del usuario: selector ₡/$ bajo el monto, bloqueo de guardar sin cuenta en la moneda, bloqueo 60 min/Nunca.
 - 2026-11-07 — Fase 6 ✅: metas de ahorro (objetivo, fecha, cuenta), aportes/retiros con saldo nunca negativo (triggers), aporte mensual sugerido, `v_savings_progress`; tarjeta en Inicio; búsqueda de actualizaciones de la PWA al volver a la app.
 - 2026-11-07 — Fase 7 ✅: préstamos Debo/Me deben, cuota francesa y amortización con BigInt (tests contra casos publicados), pagos con capital/interés/cargos, `record/update/delete_loan_payment()` con movimiento vinculado, fecha de devolución (`due_date`) y aviso de vencido; edición de pagos y aportes; barra inferior oculta al escribir. Migraciones 0005–0007.
+- 2026-11-07 — Fase 8 ✅: Resumen (KPIs, tendencia 6 meses con Recharts lazy, ranking, tabla con estado, CSV), vistas `v_daily_summary`/`v_category_spend`, test de aceptación de totales, barrido de 26 rutas en 4 anchos; últimos movimientos filtrados por moneda.

@@ -79,14 +79,14 @@ isOneToOne: false
                   ]
                 },"email_ingest_log": {
                   Row: {
-                    "error": string | null,"id": number,"message_id_hash": string,"parser_id": string | null,"received_at": string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain": string | null,"transaction_id": string | null,"user_id": string
+                    "dismissed_at": string | null,"error": string | null,"id": number,"message_id_hash": string,"parser_id": string | null,"received_at": string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain": string | null,"subject_hint": string | null,"transaction_id": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "error"?: string | null,"id"?: never,"message_id_hash": string,"parser_id"?: string | null,"received_at"?: string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"transaction_id"?: string | null,"user_id"?: string
+                    "dismissed_at"?: string | null,"error"?: string | null,"id"?: never,"message_id_hash": string,"parser_id"?: string | null,"received_at"?: string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"subject_hint"?: string | null,"transaction_id"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "error"?: string | null,"id"?: never,"message_id_hash"?: string,"parser_id"?: string | null,"received_at"?: string,"result"?: Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"transaction_id"?: string | null,"user_id"?: string
+                    "dismissed_at"?: string | null,"error"?: string | null,"id"?: never,"message_id_hash"?: string,"parser_id"?: string | null,"received_at"?: string,"result"?: Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"subject_hint"?: string | null,"transaction_id"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -407,6 +407,12 @@ isOneToOne: false
           Functions: {
             "delete_loan_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
+                           },
+"ingest_rate_cleanup":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"ingest_rate_hit":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "is_owner_aal2":
 { Args: { "row_user": string }; Returns: boolean

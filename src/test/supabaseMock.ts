@@ -32,7 +32,20 @@ function builder(table: string) {
     eqs.push([column, value])
     return b
   }
-  for (const m of ['neq', 'or', 'in', 'order', 'range', 'limit', 'gte', 'gt', 'lte', 'lt']) {
+  for (const m of [
+    'neq',
+    'or',
+    'in',
+    'is',
+    'not',
+    'order',
+    'range',
+    'limit',
+    'gte',
+    'gt',
+    'lte',
+    'lt',
+  ]) {
     b[m] = () => b
   }
   b.maybeSingle = () => {

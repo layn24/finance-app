@@ -1,0 +1,5 @@
+/** 32 random bytes as hex, generated in the browser. Never sent anywhere nor stored. */
+export function newIngestSecret(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}

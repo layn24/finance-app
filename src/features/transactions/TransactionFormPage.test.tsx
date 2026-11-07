@@ -42,6 +42,7 @@ function renderNew(path = '/nuevo') {
       { path: '/nuevo', element: <TransactionFormPage /> },
       { path: '/movimientos/:id', element: <TransactionFormPage /> },
       { path: '/movimientos', element: <h1>Lista</h1> },
+      { path: '/revisar', element: <h1>Revisar</h1> },
     ],
     { initialEntries: [path] },
   )
@@ -205,5 +206,37 @@ describe('TransactionFormPage', () => {
       'href',
       '/ajustes/cuentas/nueva',
     )
+  })
+
+  it('confirms a pending Gmail import on save, suggesting an account in its currency', async () => {
+    fakeTables.transactions = [
+      {
+        id: '00000000-0000-4000-8000-000000000002',
+        kind: 'expense',
+        account_id: null,
+        to_account_id: null,
+        category_id: null,
+        amount_minor: 1599,
+        to_amount_minor: null,
+        currency: 'USD',
+        occurred_at: '2026-11-05T15:00:00.000Z',
+        merchant: 'NETFLIX.COM',
+        note: null,
+        source: 'email',
+        status: 'pending_review',
+      },
+    ]
+    const router = renderNew('/movimientos/00000000-0000-4000-8000-000000000002')
+    await screen.findByLabelText('Monto en USD')
+    expect(screen.getByLabelText('Cuenta')).toHaveValue('a-usd')
+    const [confirm] = screen.getAllByRole('button', { name: 'Confirmar' })
+    await userEvent.click(confirm as HTMLElement)
+    await vi.waitFor(() => expect(writes).toHaveLength(1))
+    expect(writes[0]).toMatchObject({
+      table: 'transactions',
+      op: 'update',
+      payload: { account_id: 'a-usd', currency: 'USD', amount_minor: 1599, status: 'confirmed' },
+    })
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/revisar'))
   })
 })

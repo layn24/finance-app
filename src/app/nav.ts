@@ -3,6 +3,7 @@ import {
   ChartPie,
   Ellipsis,
   HandCoins,
+  Inbox,
   House,
   LayoutDashboard,
   PiggyBank,
@@ -26,6 +27,7 @@ export const bottomNav = { left: [home, transactions], right: [budget, more] } a
 
 /** Items under "Más" on mobile; listed directly in the side nav on desktop. */
 export const secondaryNav: NavItem[] = [
+  { to: '/revisar', label: 'Por revisar', icon: Inbox },
   { to: '/ahorros', label: 'Ahorros', icon: PiggyBank },
   { to: '/prestamos', label: 'Préstamos', icon: HandCoins },
   { to: '/ajustes', label: 'Ajustes', icon: Settings },

@@ -133,7 +133,8 @@ function defaultValues(tx: TxRow | undefined, accounts: Account[], kind: TxKind)
     return {
       kind: tx.kind,
       amount: minorToInput(tx.amount_minor, tx.currency),
-      accountId: tx.account_id ?? '',
+      // An import may arrive without account: suggest one in the receipt's currency.
+      accountId: tx.account_id ?? pickAccount(accounts, tx.currency)?.id ?? '',
       toAccountId: tx.to_account_id ?? '',
       toAmount: tx.to_amount_minor && to ? minorToInput(tx.to_amount_minor, to.currency) : '',
       categoryId: tx.category_id ?? '',
@@ -162,8 +163,9 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
   const remove = useDeleteTransaction()
   const seed = useSeedCategories()
   const [serverError, setServerError] = useState<string | null>(null)
-  const [confirmDelete, setConfirmDelete] = useState(false)
   const today = toLocalDateKey(new Date())
+  const pending = tx?.status === 'pending_review'
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const refs = useMemo(() => accounts.map((a) => ({ id: a.id, currency: a.currency })), [accounts])
   const schema = useMemo(() => makeTxSchema(refs, today), [refs, today])
@@ -212,9 +214,14 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
     if (missingCurrency) return
     setServerError(null)
     try {
-      await save.mutateAsync({ id: tx?.id, input: toTxInput(values, refs, { original: tx }) })
+      const input = toTxInput(values, refs, { original: tx })
+      // Saving a pending import from Gmail confirms it.
+      await save.mutateAsync({
+        id: tx?.id,
+        input: pending ? { ...input, status: 'confirmed' } : input,
+      })
       setLastAccountId(values.accountId)
-      navigate('/movimientos')
+      navigate(pending ? '/revisar' : '/movimientos')
     } catch {
       setServerError('No se pudo guardar. Revisa tu conexión.')
     }
@@ -232,7 +239,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
             disabled={save.isPending || missingCurrency !== null}
           >
             {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
-            Guardar
+            {pending ? 'Confirmar' : 'Guardar'}
           </Button>
         }
       />
@@ -538,7 +545,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
 
         <Button type="submit" size="lg" disabled={save.isPending || missingCurrency !== null}>
           {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
-          Guardar
+          {pending ? 'Confirmar' : 'Guardar'}
         </Button>
 
         {tx && (
