@@ -18,6 +18,26 @@ describe('lock storage', () => {
     expect(getLockTimeout()).toBe(5)
     setLockTimeout(15)
     expect(getLockTimeout()).toBe(15)
+    localStorage.setItem('lock.timeoutMin', '')
+    expect(getLockTimeout()).toBe(5)
+  })
+
+  it('never locks by inactivity with "Nunca" (0), but the manual lock still applies', () => {
+    const now = 100 * 24 * 60 * 60_000
+    setLockTimeout(0)
+    expect(getLockTimeout()).toBe(0)
+    expect(isInactive(1, now, 0)).toBe(false)
+    markActivity(1)
+    expect(shouldStartLocked(now)).toBe(false)
+    setLockedFlag(true)
+    expect(shouldStartLocked(now)).toBe(true)
+  })
+
+  it('accepts 60 minutes', () => {
+    setLockTimeout(60)
+    expect(getLockTimeout()).toBe(60)
+    expect(isInactive(0 + 1, 1 + 59 * 60_000, 60)).toBe(false)
+    expect(isInactive(1, 1 + 60 * 60_000, 60)).toBe(true)
   })
 
   it('detects inactivity at the timeout boundary', () => {

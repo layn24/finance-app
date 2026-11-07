@@ -2,7 +2,9 @@
  * Inactivity lock state lives in localStorage so a reload or reopening the PWA cannot skip it.
  * It holds no user data: only a timeout preference, a timestamp, a flag and a counter.
  */
-export const LOCK_TIMEOUT_OPTIONS = [1, 5, 15, 30] as const
+/** Minutes; 0 = never lock automatically ("Bloquear ahora" still works). */
+export const LOCK_TIMEOUT_OPTIONS = [1, 5, 15, 30, 60, 0] as const
+export const NEVER_LOCK = 0
 export type LockTimeoutMinutes = (typeof LOCK_TIMEOUT_OPTIONS)[number]
 export const DEFAULT_LOCK_TIMEOUT: LockTimeoutMinutes = 5
 /** Failed unlock attempts before signing out. */
@@ -31,7 +33,9 @@ function write(key: string, value: string | null): void {
 }
 
 export function getLockTimeout(): LockTimeoutMinutes {
-  const n = Number(read(KEY_TIMEOUT))
+  const raw = read(KEY_TIMEOUT)
+  if (raw === null || raw.trim() === '') return DEFAULT_LOCK_TIMEOUT
+  const n = Number(raw)
   return (LOCK_TIMEOUT_OPTIONS as readonly number[]).includes(n)
     ? (n as LockTimeoutMinutes)
     : DEFAULT_LOCK_TIMEOUT
@@ -42,6 +46,7 @@ export function setLockTimeout(min: LockTimeoutMinutes): void {
 }
 
 export function isInactive(lastActivity: number | null, now: number, timeoutMin: number): boolean {
+  if (timeoutMin === NEVER_LOCK) return false
   return lastActivity !== null && now - lastActivity >= timeoutMin * 60_000
 }
 

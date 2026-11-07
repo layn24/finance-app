@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react'
+import { Lock, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,7 @@ import { useLock } from '@/features/lock/lock-context'
 import {
   getLockTimeout,
   LOCK_TIMEOUT_OPTIONS,
+  NEVER_LOCK,
   setLockTimeout,
   type LockTimeoutMinutes,
 } from '@/features/lock/lockStorage'
@@ -32,7 +33,7 @@ export function SecuritySettings() {
         <div
           role="radiogroup"
           aria-labelledby="lock-timeout-label"
-          className="grid grid-cols-4 gap-2"
+          className="grid grid-cols-3 gap-2"
         >
           {LOCK_TIMEOUT_OPTIONS.map((min) => (
             <button
@@ -51,10 +52,20 @@ export function SecuritySettings() {
                   : 'bg-card text-muted-foreground hover:text-foreground',
               )}
             >
-              {min} min
+              {min === NEVER_LOCK ? 'Nunca' : `${min} min`}
             </button>
           ))}
         </div>
+        {timeout === NEVER_LOCK && (
+          <p
+            role="status"
+            className="flex gap-2 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            La app no se bloqueará sola. Úsalo solo mientras pruebas y vuelve a 5 min antes de
+            usarla con normalidad.
+          </p>
+        )}
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={lock}>
