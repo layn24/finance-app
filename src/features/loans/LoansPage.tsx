@@ -171,7 +171,10 @@ function LoanCard({ loan }: { loan: LoanBalance }) {
   const overdue = next !== null && next.date < toLocalDateKey(new Date())
 
   return (
-    <Link to={`/prestamos/${loan.loan_id}`} className="rounded-[18px] focus-visible:outline-2">
+    <Link
+      to={`/prestamos/${loan.loan_id}`}
+      className="block min-w-0 rounded-[18px] focus-visible:outline-2"
+    >
       <Card className="flex h-full flex-col gap-3 p-4 hover:bg-secondary/60">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col">

@@ -18,12 +18,12 @@ import { TransactionsPage } from '@/features/transactions/TransactionsPage'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { MfaEnrollPage } from '@/features/auth/MfaEnrollPage'
 import { MfaVerifyPage } from '@/features/auth/MfaVerifyPage'
+import { FullScreenLoader } from '@/components/FullScreenLoader'
 import { AppLayout } from './AppLayout'
 import { AppProviders } from './AppProviders'
 import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
 import { MorePage } from './pages/MorePage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 import { SettingsPage } from './pages/SettingsPage'
 
 export const routes: RouteObject[] = [
@@ -31,6 +31,8 @@ export const routes: RouteObject[] = [
     path: '/',
     element: <AppProviders />,
     errorElement: <ErrorPage />,
+    // Shown while a lazy route (e.g. Resumen) loads on a direct visit.
+    hydrateFallbackElement: <FullScreenLoader />,
     children: [
       {
         path: 'login',
@@ -63,7 +65,13 @@ export const routes: RouteObject[] = [
             element: <AppLayout />,
             children: [
               { index: true, element: <HomePage /> },
-              { path: 'resumen', element: <PlaceholderPage title="Resumen" phase={8} /> },
+              {
+                path: 'resumen',
+                // Lazy: keeps Recharts out of the main bundle.
+                lazy: async () => ({
+                  Component: (await import('@/features/summary/SummaryPage')).SummaryPage,
+                }),
+              },
               { path: 'movimientos', element: <TransactionsPage /> },
               { path: 'movimientos/:id', element: <TransactionFormPage /> },
               { path: 'nuevo', element: <TransactionFormPage /> },

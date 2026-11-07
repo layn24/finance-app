@@ -1,6 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowDownRight, ArrowUpRight, ChevronRight, CircleCheck, Circle } from 'lucide-react'
-import type { ReactNode } from 'react'
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronRight,
+  Circle,
+  CircleCheck,
+  LayoutDashboard,
+} from 'lucide-react'
+import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -13,6 +20,8 @@ import { useCategories, useSeedCategories } from '@/features/categories/api'
 import { useSavingsGoals } from '@/features/savings/api'
 import { GoalBar } from '@/features/savings/GoalProgress'
 import { goalPlan } from '@/features/savings/plan'
+import { useRecentTransactions } from '@/features/summary/api'
+import { TransactionRow } from '@/features/transactions/TransactionRow'
 import { monthKey, toLocalDateKey } from '@/lib/dates'
 import { CURRENCIES, formatMoney, type Currency } from '@/lib/money'
 import { supabase } from '@/lib/supabase'
@@ -50,7 +59,16 @@ export function HomePage() {
 
   return (
     <>
-      <PageHeader title="Inicio" />
+      <PageHeader
+        title="Inicio"
+        actions={
+          <Button asChild variant="outline">
+            <Link to="/resumen">
+              <LayoutDashboard aria-hidden /> Ver resumen
+            </Link>
+          </Button>
+        }
+      />
       <div className="flex flex-col gap-4">
         {(needsAccounts || needsCategories) && (
           <SetupCard needsAccounts={needsAccounts} needsCategories={needsCategories} />
@@ -97,6 +115,7 @@ export function HomePage() {
         })}
 
         <BudgetSummaryCard month={month} />
+        <RecentCard month={month} />
         <SavingsSummaryCard />
 
         {active.length > 0 && (
@@ -267,6 +286,36 @@ function SavingsSummaryCard() {
           })
         )}
       </CardContent>
+    </Card>
+  )
+}
+
+function RecentCard({ month }: { month: string }) {
+  const recent = useRecentTransactions(month)
+  const accounts = useAccounts()
+  const categories = useCategories()
+  const accountMap = useMemo(
+    () => new Map((accounts.data ?? []).map((a) => [a.id, a])),
+    [accounts.data],
+  )
+  const categoryMap = useMemo(
+    () => new Map((categories.data ?? []).map((c) => [c.id, c])),
+    [categories.data],
+  )
+  if (!recent.data || recent.data.length === 0) return null
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between pb-2">
+        <CardTitle>Últimos movimientos</CardTitle>
+        <Button asChild variant="link" className="px-0">
+          <Link to="/movimientos">Ver todos</Link>
+        </Button>
+      </CardHeader>
+      <div className="divide-y border-t">
+        {recent.data.map((tx) => (
+          <TransactionRow key={tx.id} tx={tx} accounts={accountMap} categories={categoryMap} />
+        ))}
+      </div>
     </Card>
   )
 }

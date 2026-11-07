@@ -23,6 +23,9 @@
   --destructive-foreground: #ffffff;
   --expense: #c2410c;
   --income: #15803d;
+  /* Chart series — validated as a pair (dataviz validate_palette, light surface #fff). */
+  --chart-spend: #0d9488;
+  --chart-budget: #6250d6;
   --border: #e3e7ec;
   --input: #e3e7ec;
   --ring: #0f766e;
@@ -47,6 +50,9 @@
   --destructive-foreground: #1f0606;
   --expense: #fb923c;
   --income: #4ade80;
+  /* Same hues stepped for the dark surface #131c20 (validated). */
+  --chart-spend: #1aa595;
+  --chart-budget: #9085e9;
   --border: #243137;
   --input: #243137;
   --ring: #2dd4bf;
@@ -76,6 +82,8 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-expense: var(--expense);
   --color-income: var(--income);
+  --color-chart-spend: var(--chart-spend);
+  --color-chart-budget: var(--chart-budget);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

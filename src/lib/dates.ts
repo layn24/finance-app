@@ -86,3 +86,16 @@ export function parseMonthParam(value: string | null): string | null {
   if (!value || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return null
   return `${value}-01`
 }
+
+/** Days in the month of a "YYYY-MM-01" key. */
+export function daysInMonth(month: string): number {
+  const [y, m] = month.split('-').map(Number) as [number, number]
+  return new Date(Date.UTC(y, m, 0)).getUTCDate()
+}
+
+const shortMonthFmt = new Intl.DateTimeFormat('es-CR', { timeZone: 'UTC', month: 'short' })
+
+/** "2026-11-01" → "nov". */
+export function formatShortMonth(month: string): string {
+  return shortMonthFmt.format(new Date(`${month}T00:00:00Z`)).replace('.', '')
+}

@@ -344,6 +344,28 @@ isOneToOne: false
       referencedColumns: ["user_id","id"]
     }
                   ]
+                },"v_category_spend": {
+                  Row: {
+                    "category_id": string | null,"currency": Database["public"]['Enums']["currency_code"],"month": string | null,"spent_minor": number | null,"tx_count": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "transactions_user_id_category_id_fkey"
+      columns: ["user_id","category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
+                },"v_daily_summary": {
+                  Row: {
+                    "currency": Database["public"]['Enums']["currency_code"],"day": string | null,"expense_minor": number | null,"income_minor": number | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
                 },"v_loan_balance": {
                   Row: {
                     "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"due_date": string | null,"installment_minor": number | null,"last_payment_at": string | null,"loan_id": string,"note": string | null,"outstanding_minor": number | null,"paid_fees_minor": number | null,"paid_interest_minor": number | null,"paid_principal_minor": number | null,"payment_day": number | null,"payments_count": number | null,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"user_id": string

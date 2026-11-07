@@ -5,11 +5,23 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 8 — Inicio, Resumen (dashboard) y diseño de escritorio
-**Estado:** ⚪ Sin empezar
+**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0008 en la nube
 
 ## Siguiente paso
 
-1. "Ejecuta la Fase 8" (KPIs, gasto vs. mes anterior, ranking de categorías, tendencia 6 meses vs. presupuesto, tabla por categoría, CSV; revisar 390/768/1280/1920 px).
+1. Usuario: `supabase db push --remote` (aplica `0008_summary_views.sql`). **Antes** del push del código.
+2. Push → CI verde → en el teléfono: Inicio → "Ver resumen"; en escritorio, Resumen en el menú lateral.
+3. Después: "Ejecuta la Fase 9" (importación desde Gmail).
+
+## Fase 8 — criterios de aceptación
+
+- [x] Resumen: KPIs (presupuesto, consumido + estado, disponible + por día restante, gasto del mes vs. mismo día del mes anterior con flecha + texto), tendencia 6 meses (columnas de gasto + línea de presupuesto, tooltip, tabla "Ver datos"), ranking de categorías (top 5 + "Otras" en móvil, todas en escritorio), tabla de presupuesto por categoría con estado icono+texto, últimos movimientos, selector de mes/moneda, exportar CSV
+- [x] Vistas `v_category_spend`, `v_daily_summary` y `v_monthly_summary` (bigint, sin transferencias); **test de aceptación** `06_summary`: totales = suma de confirmados (bordes de mes en hora CR, sin pendientes/descartados/transferencias)
+- [x] Inicio: "Ver resumen" y "Últimos movimientos"
+- [x] Paleta de gráficos validada con `validate_palette.js` (claro y oscuro, todas las pruebas): gasto `#0d9488`/`#1aa595`, presupuesto `#6250d6`/`#9085e9` (tokens `--chart-*`)
+- [x] **Barrido de 26 rutas en 390/768/1280/1920 px**: 0 problemas (sin scroll horizontal, sin desbordes, objetivos ≥ 44 px, menú lateral ≥ 1024 / barra inferior < 1024, contenido ≤ 1280 px). Corregido: tarjetas de metas/préstamos con nombres largos desbordaban a 390 px
+- [x] 122 tests unitarios/componentes + 191 pgTAP; CSV verificado contra los datos reales (BOM, montos en texto, fórmulas neutralizadas)
+- [ ] Migración 0008 en la nube y prueba en el teléfono
 
 ## Fase 0 — checklist
 
@@ -37,6 +49,8 @@
 - **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas. En el formulario, el selector ₡/$ y la cuenta van justo debajo del monto (antes la cuenta estaba al final y el usuario no podía cambiar de $ a ₡).
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
 - **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
+- **Recharts solo en el Resumen** (ruta lazy, chunk aparte ~115 KB gz) para no engordar el resto de la app.
+- **CSV:** gastos en negativo (SUM = balance), BOM para Excel, celdas que empiezan con = + - @ se neutralizan.
 - **Préstamos:** interés mensual = saldo × tasa/12 (los bancos pueden calcular por días; la tabla lo advierte). El pago vinculado es un solo movimiento por el total (capital + interés + cargos). El desembolso del préstamo no se registra automáticamente.
 - **Sin autofocus en el monto** (pedido del usuario: el teclado movía toda la pantalla al entrar). Registrar un gasto queda en 4 toques: (+) → monto → categoría → Guardar.
 - **Aportes de ahorro = seguimiento de la meta** (confirmado por el usuario): no mueven dinero entre cuentas ni afectan saldos; si el dinero se mueve, se registra aparte como transferencia.

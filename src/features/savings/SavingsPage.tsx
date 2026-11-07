@@ -107,7 +107,10 @@ function GoalCard({ goal }: { goal: GoalProgress }) {
   const saved = goal.saved_minor ?? 0
   const plan = goalPlan(saved, goal.target_minor, goal.target_date, toLocalDateKey(new Date()))
   return (
-    <Link to={`/ahorros/${goal.goal_id}`} className="rounded-[18px] focus-visible:outline-2">
+    <Link
+      to={`/ahorros/${goal.goal_id}`}
+      className="block min-w-0 rounded-[18px] focus-visible:outline-2"
+    >
       <Card className="flex h-full flex-col gap-3 p-4 hover:bg-secondary/60">
         <div className="flex items-center gap-3">
           <CategoryIcon icon={goal.icon ?? 'piggy-bank'} color={goal.color} />

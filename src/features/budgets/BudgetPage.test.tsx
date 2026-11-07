@@ -72,7 +72,8 @@ describe('BudgetPage', () => {
   it('shows each category with its state in text, worst first', async () => {
     renderPage()
     const links = await screen.findAllByRole('link', { name: /de ₡/ })
-    expect(links.map((l) => within(l).getByText(/·\s\d+ %/).textContent)).toEqual([
+    // The % is joined with a non-breaking space; compare with normal spaces.
+    expect(links.map((l) => norm(within(l).getByText(/·\s\d+\s%/).textContent))).toEqual([
       'Excedido · 124 %',
       'Alerta · 85 %',
       'En rango · 52 %',

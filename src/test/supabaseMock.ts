@@ -23,7 +23,7 @@ function builder(table: string) {
     counting = Boolean(opts?.count)
     return b
   }
-  for (const m of ['eq', 'neq', 'or', 'in', 'order', 'range', 'limit']) {
+  for (const m of ['eq', 'neq', 'or', 'in', 'order', 'range', 'limit', 'gte', 'gt', 'lte', 'lt']) {
     b[m] = () => b
   }
   b.maybeSingle = () => {

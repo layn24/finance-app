@@ -9,6 +9,9 @@ const BAR: Record<BudgetStatus['state'], string> = {
   over: 'bg-expense',
 }
 
+/** Keeps "110 %" together when the badge wraps. */
+const NBSP = String.fromCharCode(160)
+
 const ICON = { ok: CircleCheck, warning: TriangleAlert, over: OctagonAlert } as const
 const TEXT: Record<BudgetStatus['state'], string> = {
   ok: 'text-primary',
@@ -42,7 +45,8 @@ export function BudgetStateBadge({ status }: { status: BudgetStatus }) {
   return (
     <span className={cn('inline-flex items-center gap-1 text-sm font-medium', TEXT[status.state])}>
       <Icon className="size-4" aria-hidden />
-      {STATE_LABEL[status.state]} · {status.pct} %
+      {STATE_LABEL[status.state]} · {status.pct}
+      {NBSP}%
     </span>
   )
 }
