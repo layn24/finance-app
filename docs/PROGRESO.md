@@ -4,22 +4,12 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-07
-**Fase actual:** Fase 6 — Ahorros
-**Estado:** 🟢 Desplegada (migración 0004 en la nube); falta la prueba del usuario en el teléfono
+**Fase actual:** Fase 7 — Préstamos
+**Estado:** ⚪ Sin empezar
 
 ## Siguiente paso
 
-1. Usuario, en el teléfono: crear una meta, aportar y retirar (cerrar la app una vez si no aparece la versión nueva).
-2. Después: "Ejecuta la Fase 7" (préstamos).
-
-## Fase 6 — criterios de aceptación
-
-- [x] Metas con monto objetivo, moneda, fecha opcional, cuenta asociada opcional (misma moneda, trigger), icono y color; archivar/eliminar
-- [x] Aportes (+) y retiros (−) con fecha y nota; historial; eliminar con confirmación
-- [x] Saldo de la meta nunca negativo (trigger en insert/update/delete con `for update` sobre la meta) + validación en el formulario
-- [x] % de avance y aporte mensual sugerido = faltante / meses restantes (incluye mes actual y objetivo), redondeado hacia arriba a unidades enteras; estados: cumplida, sin fecha, vencida
-- [x] `v_savings_progress` (security_invoker); pgTAP `04_savings`; 86 tests unitarios/componentes + 155 pgTAP; probado en local (412 px, oscuro, 1280 px)
-- [ ] Migración en la nube y prueba en el teléfono
+1. "Ejecuta la Fase 7" (préstamos que debo / me deben, pagos, saldo pendiente, próxima cuota).
 
 ## Fase 0 — checklist
 
@@ -47,6 +37,7 @@
 - **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas. En el formulario, el selector ₡/$ y la cuenta van justo debajo del monto (antes la cuenta estaba al final y el usuario no podía cambiar de $ a ₡).
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
 - **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
+- **Sin autofocus en el monto** (pedido del usuario: el teclado movía toda la pantalla al entrar). Registrar un gasto queda en 4 toques: (+) → monto → categoría → Guardar.
 - **Aportes de ahorro = seguimiento de la meta** (confirmado por el usuario): no mueven dinero entre cuentas ni afectan saldos; si el dinero se mueve, se registra aparte como transferencia.
 - **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
 - **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
@@ -75,3 +66,4 @@
 - 2026-11-07 — Fase 3 ✅: login, TOTP obligatorio (enrolar/verificar), guards aal2, cerrar sesión con limpieza local, bloqueo por inactividad con desbloqueo TOTP; probado en local (aal1 sin datos) y en producción en el teléfono del usuario.
 - 2026-11-07 — Fase 4 ✅: cuentas, categorías (sugeridas vía RPC), movimientos con búsqueda/filtros, gasto en 3 toques, transferencias entre monedas, saldos por cuenta; migración 0002 en la nube; probado en el teléfono del usuario.
 - 2026-11-07 — Fase 5 ✅: presupuestos por categoría/mes/moneda, `v_budget_progress` con rollover de un mes, copiar mes anterior, estados con icono+texto; test de aceptación pgTAP. Ajustes tras prueba del usuario: selector ₡/$ bajo el monto, bloqueo de guardar sin cuenta en la moneda, bloqueo 60 min/Nunca.
+- 2026-11-07 — Fase 6 ✅: metas de ahorro (objetivo, fecha, cuenta), aportes/retiros con saldo nunca negativo (triggers), aporte mensual sugerido, `v_savings_progress`; tarjeta en Inicio; búsqueda de actualizaciones de la PWA al volver a la app.

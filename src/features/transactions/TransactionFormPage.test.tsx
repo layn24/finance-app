@@ -70,7 +70,8 @@ describe('TransactionFormPage', () => {
   it('registers an expense with amount + category + Guardar', async () => {
     const router = renderNew()
     const amount = await screen.findByLabelText('Monto en CRC')
-    expect(amount).toHaveFocus() // keyboard opens right away on mobile
+    // No autofocus: the keyboard only opens when the user taps the amount (user preference).
+    expect(amount).not.toHaveFocus()
 
     await userEvent.type(amount, '15 000')
     await userEvent.click(screen.getByRole('radio', { name: 'Supermercado' })) // tap 1

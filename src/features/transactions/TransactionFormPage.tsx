@@ -286,7 +286,6 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
                 inputMode="decimal"
                 autoComplete="off"
                 placeholder="0"
-                autoFocus={!tx}
                 aria-label={`Monto en ${shownCurrency}`}
                 aria-invalid={Boolean(errors.amount)}
                 aria-describedby={errors.amount ? 'tx-amount-err' : undefined}
