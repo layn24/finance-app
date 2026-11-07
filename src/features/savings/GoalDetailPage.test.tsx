@@ -96,4 +96,58 @@ describe('GoalDetailPage', () => {
     await vi.waitFor(() => expect(writes).toHaveLength(1))
     expect(writes[0]?.payload).toMatchObject({ amount_minor: -10000000 })
   })
+
+  it('edits a contribution instead of deleting it, keeping the original time', async () => {
+    renderGoal()
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar aporte del/ }))
+    expect(screen.getByRole('heading', { name: 'Editar aporte' })).toBeInTheDocument()
+    const amount = screen.getByLabelText('Monto (₡)')
+    expect(amount).toHaveValue('300000')
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '250 000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await vi.waitFor(() => expect(writes).toHaveLength(1))
+    expect(writes[0]).toMatchObject({
+      table: 'savings_movements',
+      op: 'update',
+      payload: { amount_minor: 25000000, occurred_at: '2026-11-01T18:00:00Z', note: 'Aguinaldo' },
+    })
+  })
+
+  it('limits an edited withdrawal to what would be saved without it', async () => {
+    // Saved ₡200 000 = +₡300 000 − ₡100 000; editing the withdrawal can take up to ₡300 000.
+    fakeTables['v_savings_progress'] = [
+      { ...(fakeTables['v_savings_progress']?.[0] as object), saved_minor: 20000000 },
+    ]
+    fakeTables.savings_movements = [
+      {
+        id: 'm2',
+        goal_id: GOAL_ID,
+        amount_minor: -10000000,
+        occurred_at: '2026-11-03T18:00:00Z',
+        note: null,
+      },
+      {
+        id: 'm1',
+        goal_id: GOAL_ID,
+        amount_minor: 30000000,
+        occurred_at: '2026-11-01T18:00:00Z',
+        note: null,
+      },
+    ]
+    renderGoal()
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar retiro del/ }))
+    const amount = screen.getByLabelText('Monto (₡)')
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '300 001')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    expect(norm((await screen.findByText(/Solo tienes/)).textContent)).toBe(
+      'Solo tienes ₡300 000,00 ahorrados en esta meta.',
+    )
+    await userEvent.clear(amount)
+    await userEvent.type(amount, '300 000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await vi.waitFor(() => expect(writes).toHaveLength(1))
+    expect(writes[0]?.payload).toMatchObject({ amount_minor: -30000000 })
+  })
 })

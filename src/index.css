@@ -88,6 +88,14 @@
   html {
     color-scheme: light;
     -webkit-tap-highlight-color: transparent;
+    /* Fields scrolled into view (focus, keyboard) stay clear of the bottom nav. */
+    scroll-padding-bottom: 7rem;
+    scroll-padding-top: 1rem;
+  }
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-bottom: 1rem;
+    }
   }
   html.dark {
     color-scheme: dark;

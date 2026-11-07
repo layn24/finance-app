@@ -162,4 +162,61 @@ describe('LoanDetailPage', () => {
       }),
     )
   })
+
+  it('edits a repayment instead of deleting it', async () => {
+    fakeTables['v_loan_balance'] = [
+      {
+        loan_id: LOAN_ID,
+        direction: 'lent',
+        counterparty: 'Juan',
+        currency: 'CRC',
+        status: 'active',
+        principal_minor: 15000000,
+        annual_rate_bps: 0,
+        term_months: null,
+        start_date: '2026-09-01',
+        payment_day: null,
+        installment_minor: null,
+        due_date: null,
+        note: null,
+        paid_principal_minor: 5000000,
+        paid_interest_minor: 0,
+        paid_fees_minor: 0,
+        outstanding_minor: 10000000,
+        payments_count: 1,
+      },
+    ]
+    fakeTables.loan_payments = [
+      {
+        id: 'p1',
+        loan_id: LOAN_ID,
+        paid_at: '2026-11-05',
+        principal_minor: 5000000,
+        interest_minor: 0,
+        fees_minor: 0,
+        note: null,
+        transactions: [],
+      },
+    ]
+    renderLoan()
+    await userEvent.click(await screen.findByRole('button', { name: /^Editar pago del/ }))
+    expect(screen.getByRole('heading', { name: 'Editar devolución' })).toBeInTheDocument()
+    const total = screen.getByLabelText('Monto devuelto (₡)')
+    expect(total).toHaveValue('50000')
+    // While editing, the limit is the balance plus this same payment (₡100 000 + ₡50 000)
+    expect(screen.getByRole('button', { name: /^Todo \(₡150\s000,00\)$/ })).toBeInTheDocument()
+
+    await userEvent.clear(total)
+    await userEvent.type(total, '45 000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await vi.waitFor(() => expect(supabaseMock.rpc).toHaveBeenCalled())
+    expect(supabaseMock.rpc).toHaveBeenCalledWith('update_loan_payment', {
+      p_payment_id: 'p1',
+      p_paid_at: '2026-11-05',
+      p_principal_minor: 4500000,
+      p_interest_minor: 0,
+      p_fees_minor: 0,
+      p_note: undefined,
+    })
+  })
 })

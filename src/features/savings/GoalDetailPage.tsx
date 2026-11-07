@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { LoaderCircle, Minus, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useParams } from 'react-router'
 import { z } from 'zod'
@@ -16,7 +16,13 @@ import { Label } from '@/components/ui/label'
 import { useAccounts } from '@/features/accounts/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { dayKeyToOccurredAt, formatDate, toLocalDateKey } from '@/lib/dates'
-import { CURRENCY_SYMBOL, formatMoney, parseMoneyInput, type Currency } from '@/lib/money'
+import {
+  CURRENCY_SYMBOL,
+  formatMoney,
+  minorToInput,
+  parseMoneyInput,
+  type Currency,
+} from '@/lib/money'
 import { cn } from '@/lib/utils'
 import {
   isNegativeBalanceError,
@@ -24,6 +30,7 @@ import {
   useDeleteMovement,
   useGoalMovements,
   useSavingsGoals,
+  useUpdateMovement,
   type GoalProgress,
   type SavingsMovement,
 } from './api'
@@ -35,6 +42,11 @@ export function GoalDetailPage() {
   const goals = useSavingsGoals()
   const movements = useGoalMovements(id)
   const accounts = useAccounts()
+  // null = closed; otherwise a new deposit/withdrawal or the movement being edited.
+  const [form, setForm] = useState<{
+    mode: 'deposit' | 'withdraw'
+    movement?: SavingsMovement
+  } | null>(null)
 
   if (goals.isPending)
     return (
@@ -104,7 +116,33 @@ export function GoalDetailPage() {
           </CardContent>
         </Card>
 
-        {!goal.archived && <MovementForms goal={goal} saved={saved} today={today} />}
+        {form ? (
+          <MovementForm
+            key={form.movement?.id ?? form.mode}
+            goal={goal}
+            saved={saved}
+            today={today}
+            mode={form.mode}
+            movement={form.movement}
+            onDone={() => setForm(null)}
+          />
+        ) : (
+          !goal.archived && (
+            <div className="grid grid-cols-2 gap-2">
+              <Button size="lg" onClick={() => setForm({ mode: 'deposit' })}>
+                <Plus aria-hidden /> Aportar
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => setForm({ mode: 'withdraw' })}
+                disabled={saved <= 0}
+              >
+                <Minus aria-hidden /> Retirar
+              </Button>
+            </div>
+          )
+        )}
 
         <section aria-labelledby="movements-title" className="flex flex-col gap-2">
           <h2 id="movements-title" className="px-1 text-sm font-medium text-muted-foreground">
@@ -117,7 +155,13 @@ export function GoalDetailPage() {
           ) : movements.data.length === 0 ? (
             <Card className="p-4 text-sm text-muted-foreground">Aún no hay aportes.</Card>
           ) : (
-            <MovementList movements={movements.data} currency={goal.currency} />
+            <MovementList
+              movements={movements.data}
+              currency={goal.currency}
+              onEdit={(movement) =>
+                setForm({ mode: movement.amount_minor > 0 ? 'deposit' : 'withdraw', movement })
+              }
+            />
           )}
         </section>
       </div>
@@ -132,77 +176,100 @@ const movementSchema = z.object({
 })
 type MovementValues = z.infer<typeof movementSchema>
 
-function MovementForms({
-  goal,
-  saved,
-  today,
-}: {
+interface MovementFormProps {
   goal: GoalProgress
   saved: number
   today: string
-}) {
-  const [mode, setMode] = useState<'deposit' | 'withdraw' | null>(null)
+  mode: 'deposit' | 'withdraw'
+  /** When set, the form edits this movement. */
+  movement?: SavingsMovement
+  onDone: () => void
+}
+
+function MovementForm({ goal, saved, today, mode, movement, onDone }: MovementFormProps) {
   const add = useAddMovement()
+  const update = useUpdateMovement()
+  const cardRef = useRef<HTMLDivElement>(null)
   const [serverError, setServerError] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors },
   } = useForm<MovementValues>({
     resolver: zodResolver(movementSchema),
-    defaultValues: { amount: '', date: today, note: '' },
+    defaultValues: movement
+      ? {
+          amount: minorToInput(Math.abs(movement.amount_minor), goal.currency),
+          date: toLocalDateKey(movement.occurred_at),
+          note: movement.note ?? '',
+        }
+      : { amount: '', date: today, note: '' },
   })
 
-  const open = (m: 'deposit' | 'withdraw') => {
-    setMode(m)
-    setServerError(null)
-    reset({ amount: '', date: today, note: '' })
-  }
+  useEffect(() => {
+    cardRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+  }, [])
+
+  // Saved amount without this movement (what a withdrawal can take when editing).
+  const available = saved - (movement?.amount_minor ?? 0)
 
   const onSubmit = handleSubmit(async (v) => {
     const amount = parseMoneyInput(v.amount, goal.currency)
     if (amount === null || amount <= 0)
       return setError('amount', { message: 'Ingresa un monto mayor que cero.' })
     if (v.date > today) return setError('date', { message: 'La fecha no puede ser futura.' })
-    if (mode === 'withdraw' && amount > saved)
+    if (mode === 'withdraw' && amount > available)
       return setError('amount', {
-        message: `Solo tienes ${formatMoney(saved, goal.currency)} ahorrados en esta meta.`,
+        message: `Solo tienes ${formatMoney(available, goal.currency)} ahorrados en esta meta.`,
       })
     setServerError(null)
+    const amountMinor = mode === 'withdraw' ? -amount : amount
+    // Same day as before keeps the exact original time.
+    const occurredAt =
+      movement && toLocalDateKey(movement.occurred_at) === v.date
+        ? movement.occurred_at
+        : dayKeyToOccurredAt(v.date)
     try {
-      await add.mutateAsync({
-        goal_id: goal.goal_id,
-        amount_minor: mode === 'withdraw' ? -amount : amount,
-        occurred_at: dayKeyToOccurredAt(v.date),
-        note: v.note.trim() || null,
-      })
-      setMode(null)
+      if (movement) {
+        await update.mutateAsync({
+          id: movement.id,
+          input: {
+            amount_minor: amountMinor,
+            occurred_at: occurredAt,
+            note: v.note.trim() || null,
+          },
+        })
+      } else {
+        await add.mutateAsync({
+          goal_id: goal.goal_id,
+          amount_minor: amountMinor,
+          occurred_at: occurredAt,
+          note: v.note.trim() || null,
+        })
+      }
+      onDone()
     } catch (e) {
       setServerError(
         isNegativeBalanceError(e)
-          ? 'No puedes retirar más de lo ahorrado.'
+          ? movement
+            ? 'Con ese cambio la meta quedaría en negativo.'
+            : 'No puedes retirar más de lo ahorrado.'
           : 'No se pudo guardar. Revisa tu conexión.',
       )
     }
   })
 
-  if (!mode)
-    return (
-      <div className="grid grid-cols-2 gap-2">
-        <Button size="lg" onClick={() => open('deposit')}>
-          <Plus aria-hidden /> Aportar
-        </Button>
-        <Button size="lg" variant="outline" onClick={() => open('withdraw')} disabled={saved <= 0}>
-          <Minus aria-hidden /> Retirar
-        </Button>
-      </div>
-    )
-
-  const title = mode === 'deposit' ? 'Nuevo aporte' : 'Nuevo retiro'
+  const title = movement
+    ? mode === 'deposit'
+      ? 'Editar aporte'
+      : 'Editar retiro'
+    : mode === 'deposit'
+      ? 'Nuevo aporte'
+      : 'Nuevo retiro'
+  const pending = add.isPending || update.isPending
   return (
-    <Card>
+    <Card ref={cardRef} className="scroll-mt-4">
       <form onSubmit={onSubmit} noValidate aria-label={title}>
         <CardContent className="flex flex-col gap-4 pt-5">
           <h2 className="font-semibold">{title}</h2>
@@ -212,7 +279,6 @@ function MovementForms({
               id="mov-amount"
               inputMode="decimal"
               autoComplete="off"
-              autoFocus
               className="tabular text-lg"
               aria-invalid={Boolean(errors.amount)}
               aria-describedby={errors.amount ? 'mov-amount-err' : undefined}
@@ -245,11 +311,11 @@ function MovementForms({
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="ghost" onClick={() => setMode(null)}>
+            <Button type="button" variant="ghost" onClick={onDone}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={add.isPending}>
-              {add.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+            <Button type="submit" disabled={pending}>
+              {pending && <LoaderCircle className="animate-spin" aria-hidden />}
               Guardar
             </Button>
           </div>
@@ -262,9 +328,11 @@ function MovementForms({
 function MovementList({
   movements,
   currency,
+  onEdit,
 }: {
   movements: SavingsMovement[]
   currency: Currency
+  onEdit: (movement: SavingsMovement) => void
 }) {
   const remove = useDeleteMovement()
   const [toDelete, setToDelete] = useState<SavingsMovement | null>(null)
@@ -296,6 +364,17 @@ function MovementList({
                 {deposit ? '+' : '−'}
                 {formatMoney(Math.abs(m.amount_minor), currency)}
               </span>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Editar ${deposit ? 'aporte' : 'retiro'} del ${date}`}
+                onClick={() => {
+                  setError(null)
+                  onEdit(m)
+                }}
+              >
+                <Pencil className="text-muted-foreground" aria-hidden />
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"

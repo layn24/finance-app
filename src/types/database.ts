@@ -394,6 +394,9 @@ isOneToOne: false
                            },
 "seed_default_categories":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"update_loan_payment":
+{ Args: { "p_fees_minor"?: number,"p_interest_minor": number,"p_note"?: string,"p_paid_at": string,"p_payment_id": string,"p_principal_minor": number }; Returns: undefined
                            }
           }
           Enums: {

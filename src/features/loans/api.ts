@@ -112,6 +112,20 @@ export function useRecordPayment() {
   })
 }
 
+export type UpdatePaymentArgs = Database['public']['Functions']['update_loan_payment']['Args']
+
+/** Edits a payment and, if linked, its movement (same transaction). */
+export function useUpdatePayment() {
+  const invalidate = useInvalidateLoans()
+  return useMutation({
+    mutationFn: async (args: UpdatePaymentArgs) => {
+      const { error } = await supabase.rpc('update_loan_payment', args)
+      if (error) throw error
+    },
+    onSuccess: invalidate,
+  })
+}
+
 export function useDeletePayment() {
   const invalidate = useInvalidateLoans()
   return useMutation({

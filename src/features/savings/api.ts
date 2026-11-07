@@ -108,6 +108,23 @@ export function useAddMovement() {
   })
 }
 
+export function useUpdateMovement() {
+  const invalidate = useInvalidateSavings()
+  return useMutation({
+    mutationFn: async ({
+      id,
+      input,
+    }: {
+      id: string
+      input: Pick<MovementInput, 'amount_minor' | 'occurred_at' | 'note'>
+    }) => {
+      const { error } = await supabase.from('savings_movements').update(input).eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: invalidate,
+  })
+}
+
 export function useDeleteMovement() {
   const invalidate = useInvalidateSavings()
   return useMutation({

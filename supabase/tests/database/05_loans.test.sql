@@ -73,6 +73,30 @@ select results_eq(
   'saldo pendiente = principal − capital pagado'
 );
 
+-- Editar un pago actualiza también su movimiento vinculado (0007)
+select lives_ok($$
+  select public.update_loan_payment((select id from public.loan_payments where note = 'Cuota 1'),
+                                    '2026-11-16', 7000000, 1000000, 0, 'Cuota 1') $$,
+  'update_loan_payment');
+select results_eq(
+  $$ select p.principal_minor, t.amount_minor, (t.occurred_at at time zone 'America/Costa_Rica')::date
+     from public.loan_payments p join public.transactions t on t.loan_payment_id = p.id
+     where p.note = 'Cuota 1' $$,
+  $$ values (7000000::bigint, 8000000::bigint, '2026-11-16'::date) $$,
+  'el movimiento vinculado toma el nuevo total y la nueva fecha'
+);
+select throws_ok($$
+  select public.update_loan_payment((select id from public.loan_payments where note = 'Cuota 1'),
+                                    '2026-11-16', 100000001, 0, 0, null) $$,
+  '23514', null, 'editar no permite superar el principal');
+select throws_ok($$
+  select public.update_loan_payment('00000000-0000-0000-0000-000000000000', '2026-11-16', 1, 0, 0, null) $$,
+  'P0002', null, 'editar un pago inexistente falla');
+select lives_ok($$
+  select public.update_loan_payment((select id from public.loan_payments where note = 'Cuota 1'),
+                                    '2026-11-15', 7884879, 1000000, 50000, 'Cuota 1') $$,
+  'se restaura el pago original');
+
 -- Borrar un pago borra su movimiento vinculado
 select lives_ok($$
   select public.delete_loan_payment((select id from public.loan_payments where note = 'Cuota 1')) $$,
@@ -99,6 +123,9 @@ select is((select count(*)::int from public.v_loan_balance), 0, 'B no ve présta
 select throws_ok($$
   select public.record_loan_payment('aaaaaaaa-0000-0000-0000-0000000000f1', '2026-12-15', 1, 0, 0, null, null, null) $$,
   'P0002', null, 'B no puede registrar pagos en préstamos de A');
+select throws_ok($$
+  select public.update_loan_payment((select id from public.loan_payments limit 1), '2026-11-16', 1, 0, 0, null) $$,
+  'P0002', null, 'B no puede editar pagos de A');
 select lives_ok($$ select public.delete_loan_payment((select id from public.loan_payments limit 1)) $$,
   'delete_loan_payment de B no falla…');
 

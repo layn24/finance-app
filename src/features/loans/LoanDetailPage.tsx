@@ -1,5 +1,5 @@
 import { CalendarClock, CircleCheck, Link2, LoaderCircle, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Link, useParams } from 'react-router'
 
@@ -34,6 +34,7 @@ import {
   useLoanPayments,
   useLoans,
   useRecordPayment,
+  useUpdatePayment,
   type LoanBalance,
   type LoanPayment,
 } from './api'
@@ -44,6 +45,8 @@ export function LoanDetailPage() {
   const { id } = useParams()
   const loans = useLoans()
   const payments = useLoanPayments(id)
+  // null = closed; {} = new payment; { payment } = editing that payment.
+  const [form, setForm] = useState<{ payment?: LoanPayment } | null>(null)
 
   if (loans.isPending)
     return (
@@ -188,7 +191,20 @@ export function LoanDetailPage() {
           </CardContent>
         </Card>
 
-        {state === 'active' && <PaymentForm loan={loan} today={today} />}
+        {form ? (
+          <PaymentForm
+            key={form.payment?.id ?? 'new'}
+            loan={loan}
+            today={today}
+            payment={form.payment}
+            onDone={() => setForm(null)}
+          />
+        ) : state === 'active' ? (
+          <Button size="lg" onClick={() => setForm({})}>
+            <Plus aria-hidden />{' '}
+            {loan.direction === 'lent' ? 'Registrar devolución' : 'Registrar pago'}
+          </Button>
+        ) : null}
 
         <section aria-labelledby="payments-title" className="flex flex-col gap-2">
           <h2 id="payments-title" className="px-1 text-sm font-medium text-muted-foreground">
@@ -201,7 +217,11 @@ export function LoanDetailPage() {
           ) : payments.data.length === 0 ? (
             <Card className="p-4 text-sm text-muted-foreground">Aún no hay pagos.</Card>
           ) : (
-            <PaymentList payments={payments.data} currency={loan.currency} />
+            <PaymentList
+              payments={payments.data}
+              currency={loan.currency}
+              onEdit={(payment) => setForm({ payment })}
+            />
           )}
         </section>
 
@@ -222,15 +242,27 @@ interface PaymentValues {
   categoryId: string
 }
 
-function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
-  const [open, setOpen] = useState(false)
+interface PaymentFormProps {
+  loan: LoanBalance
+  today: string
+  /** When set, the form edits this payment instead of registering a new one. */
+  payment?: LoanPayment
+  onDone: () => void
+}
+
+function PaymentForm({ loan, today, payment, onDone }: PaymentFormProps) {
   const record = useRecordPayment()
+  const update = useUpdatePayment()
+  const editing = payment !== undefined
+  const cardRef = useRef<HTMLDivElement>(null)
   const accounts = useAccounts()
   const categories = useCategories()
   const [error, setError] = useState<string | null>(null)
-  const [interestTouched, setInterestTouched] = useState(false)
+  // Editing keeps the recorded interest; a new payment follows the suggestion.
+  const [interestTouched, setInterestTouched] = useState(editing)
 
-  const outstanding = loan.outstanding_minor ?? 0
+  // What is owed for this payment: when editing, its own principal counts as still owed.
+  const outstanding = (loan.outstanding_minor ?? 0) + (payment?.principal_minor ?? 0)
   const currency = loan.currency
   const lent = loan.direction === 'lent'
   const hasInterest = loan.annual_rate_bps > 0
@@ -244,20 +276,49 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
     (c) => c.kind === (loan.direction === 'borrowed' ? 'expense' : 'income') && !c.archived,
   )
 
-  const defaults = (): PaymentValues => ({
-    date: today,
-    total: defaultTotal !== null ? minorToInput(defaultTotal, currency) : '',
-    interest: minorToInput(firstSplit.interest, currency),
-    fees: '',
-    note: '',
-    // Lent money coming back is not income of the month: not linked by default.
-    link: !lent && linkAccounts.length > 0,
-    accountId: linkAccounts[0]?.id ?? '',
-    categoryId: '',
-  })
-  const { register, handleSubmit, control, setValue, reset } = useForm<PaymentValues>({
-    defaultValues: defaults(),
-  })
+  const defaults = (): PaymentValues =>
+    payment
+      ? {
+          date: payment.paid_at,
+          total: minorToInput(
+            payment.principal_minor + payment.interest_minor + payment.fees_minor,
+            currency,
+          ),
+          interest: minorToInput(payment.interest_minor, currency),
+          fees: payment.fees_minor ? minorToInput(payment.fees_minor, currency) : '',
+          note: payment.note ?? '',
+          link: false,
+          accountId: '',
+          categoryId: '',
+        }
+      : {
+          date: today,
+          total: defaultTotal !== null ? minorToInput(defaultTotal, currency) : '',
+          interest: minorToInput(firstSplit.interest, currency),
+          fees: '',
+          note: '',
+          // Lent money coming back is not income of the month: not linked by default.
+          link: !lent && linkAccounts.length > 0,
+          accountId: linkAccounts[0]?.id ?? '',
+          categoryId: '',
+        }
+  const { register, handleSubmit, control, setValue, getValues, getFieldState } =
+    useForm<PaymentValues>({
+      defaultValues: defaults(),
+    })
+
+  // Accounts may arrive after the form opens: pick the link defaults then, unless touched.
+  useEffect(() => {
+    if (editing || !accounts.data || getFieldState('link').isDirty) return
+    const usable = accounts.data.filter((a) => a.currency === currency && !a.archived)
+    setValue('link', !lent && usable.length > 0)
+    if (!getValues('accountId')) setValue('accountId', usable[0]?.id ?? '')
+  }, [accounts.data, editing, currency, lent, getFieldState, getValues, setValue])
+
+  // Bring the form into view when it opens (it appears below the summary card).
+  useEffect(() => {
+    cardRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
+  }, [])
   const [totalText, interestText, feesText, link] = useWatch({
     control,
     name: ['total', 'interest', 'fees', 'link'],
@@ -287,8 +348,19 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
         `El capital no puede superar el saldo pendiente (${formatMoney(outstanding, currency)}).`,
       )
     if (v.date > today) return setError('La fecha no puede ser futura.')
-    if (v.link && !v.accountId) return setError('Elige la cuenta del movimiento.')
+    if (!editing && v.link && !v.accountId) return setError('Elige la cuenta del movimiento.')
     try {
+      if (payment) {
+        await update.mutateAsync({
+          p_payment_id: payment.id,
+          p_paid_at: v.date,
+          p_principal_minor: principal,
+          p_interest_minor: interest,
+          p_fees_minor: fees,
+          p_note: v.note.trim() || undefined,
+        })
+        return onDone()
+      }
       await record.mutateAsync({
         p_loan_id: loan.loan_id,
         p_paid_at: v.date,
@@ -299,7 +371,7 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
         p_account_id: v.link ? v.accountId : undefined,
         p_category_id: v.link && v.categoryId ? v.categoryId : undefined,
       })
-      setOpen(false)
+      onDone()
     } catch (e) {
       setError(
         (e as { code?: string } | null)?.code === '23514'
@@ -309,32 +381,21 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
     }
   })
 
-  if (!open)
-    return (
-      <Button
-        size="lg"
-        onClick={() => {
-          setInterestTouched(false)
-          reset(defaults())
-          setError(null)
-          setOpen(true)
-        }}
-      >
-        <Plus aria-hidden /> {lent ? 'Registrar devolución' : 'Registrar pago'}
-      </Button>
-    )
-
+  const title = editing
+    ? lent
+      ? 'Editar devolución'
+      : 'Editar pago'
+    : lent
+      ? 'Registrar devolución'
+      : 'Registrar pago'
+  const linked = (payment?.transactions?.length ?? 0) > 0
   return (
-    <Card>
-      <form
-        onSubmit={onSubmit}
-        noValidate
-        aria-label={lent ? 'Registrar devolución' : 'Registrar pago'}
-      >
+    <Card ref={cardRef} className="scroll-mt-4">
+      <form onSubmit={onSubmit} noValidate aria-label={title}>
         <CardContent className="flex flex-col gap-4 pt-5">
-          <h2 className="font-semibold">{lent ? 'Registrar devolución' : 'Registrar pago'}</h2>
+          <h2 className="font-semibold">{title}</h2>
           <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-2">
+            <div className="col-span-2 flex flex-col gap-2">
               <Label htmlFor="pay-total">
                 {lent ? 'Monto devuelto' : 'Monto pagado'} ({CURRENCY_SYMBOL[currency]})
               </Label>
@@ -342,7 +403,7 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
                 id="pay-total"
                 inputMode="decimal"
                 autoComplete="off"
-                className="tabular"
+                className="tabular text-lg"
                 {...register('total')}
               />
               <Button
@@ -358,7 +419,7 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
                 Todo ({formatMoney(outstanding, currency)})
               </Button>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className={cn('flex flex-col gap-2', !hasInterest && 'col-span-2')}>
               <Label htmlFor="pay-date">Fecha</Label>
               <Input id="pay-date" type="date" max={today} {...register('date')} />
             </div>
@@ -413,24 +474,33 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
             <Input id="pay-note" maxLength={200} autoComplete="off" {...register('note')} />
           </div>
 
-          <label className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 shrink-0 accent-primary"
-              {...register('link')}
-            />
-            <span className="flex flex-col">
-              <span className="font-medium">
-                Registrar también como {loan.direction === 'borrowed' ? 'gasto' : 'ingreso'}
+          {editing && linked && (
+            <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+              <Link2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              El movimiento vinculado se actualiza con el nuevo monto y fecha.
+            </p>
+          )}
+          {!editing && (
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 shrink-0 accent-primary"
+                {...register('link')}
+              />
+              <span className="flex flex-col">
+                <span className="font-medium">
+                  Registrar también como {loan.direction === 'borrowed' ? 'gasto' : 'ingreso'}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {lent
+                    ? 'Normalmente no hace falta: es tu propio dinero que vuelve, no un ingreso.'
+                    : 'Crea el movimiento en la cuenta elegida (cuenta en su saldo y presupuesto).'}
+                </span>
               </span>
-              <span className="text-sm text-muted-foreground">
-                {lent
-                  ? 'Normalmente no hace falta: es tu propio dinero que vuelve, no un ingreso.'
-                  : 'Crea el movimiento en la cuenta elegida (cuenta en su saldo y presupuesto).'}
-              </span>
-            </span>
-          </label>
-          {link &&
+            </label>
+          )}
+          {!editing &&
+            link &&
             (linkAccounts.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No tienes cuentas en {currency === 'CRC' ? 'colones' : 'dólares'} para vincular.
@@ -470,11 +540,13 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
-            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+            <Button type="button" variant="ghost" onClick={onDone}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={record.isPending}>
-              {record.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
+            <Button type="submit" disabled={record.isPending || update.isPending}>
+              {(record.isPending || update.isPending) && (
+                <LoaderCircle className="animate-spin" aria-hidden />
+              )}
               Guardar
             </Button>
           </div>
@@ -484,7 +556,15 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
   )
 }
 
-function PaymentList({ payments, currency }: { payments: LoanPayment[]; currency: Currency }) {
+function PaymentList({
+  payments,
+  currency,
+  onEdit,
+}: {
+  payments: LoanPayment[]
+  currency: Currency
+  onEdit: (payment: LoanPayment) => void
+}) {
   const remove = useDeletePayment()
   const [toDelete, setToDelete] = useState<LoanPayment | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -505,9 +585,14 @@ function PaymentList({ payments, currency }: { payments: LoanPayment[]; currency
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="tabular font-medium">{formatMoney(total, currency)}</span>
                 <span className="tabular text-sm text-muted-foreground">
-                  {fmtDay(p.paid_at)} · capital {formatMoney(p.principal_minor, currency)} · interés{' '}
-                  {formatMoney(p.interest_minor, currency)}
-                  {p.fees_minor > 0 && ` · cargos ${formatMoney(p.fees_minor, currency)}`}
+                  {fmtDay(p.paid_at)}
+                  {(p.interest_minor > 0 || p.fees_minor > 0) && (
+                    <>
+                      {' · '}capital {formatMoney(p.principal_minor, currency)} · interés{' '}
+                      {formatMoney(p.interest_minor, currency)}
+                      {p.fees_minor > 0 && ` · cargos ${formatMoney(p.fees_minor, currency)}`}
+                    </>
+                  )}
                 </span>
                 {(linked || p.note) && (
                   <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -520,6 +605,17 @@ function PaymentList({ payments, currency }: { payments: LoanPayment[]; currency
                   </span>
                 )}
               </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Editar pago del ${fmtDay(p.paid_at)}`}
+                onClick={() => {
+                  setError(null)
+                  onEdit(p)
+                }}
+              >
+                <Pencil className="text-muted-foreground" aria-hidden />
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"

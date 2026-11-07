@@ -1,6 +1,7 @@
 import { Plus } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 
+import { useTypingFocus } from '@/hooks/useTypingFocus'
 import { cn } from '@/lib/utils'
 import { bottomNav, type NavItem } from './nav'
 
@@ -24,9 +25,12 @@ function Tab({ item }: { item: NavItem }) {
 }
 
 export function BottomNav() {
+  // Hidden while typing so the on-screen keyboard + nav never cover the focused field.
+  const typing = useTypingFocus()
   return (
     <nav
       aria-label="Navegación principal"
+      hidden={typing}
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <div className="mx-auto flex max-w-screen-md items-center gap-1 px-2">
