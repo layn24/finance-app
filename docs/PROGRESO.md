@@ -4,31 +4,13 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-07
-**Fase actual:** Fase 3 — Autenticación
-**Estado:** 🟢 Desplegada (96db99e, CI verde); falta solo la prueba del usuario en su teléfono
+**Fase actual:** Fase 4 — Cuentas, categorías y movimientos
+**Estado:** ⚪ Sin empezar
 
 ## Siguiente paso
 
-1. Usuario: en el teléfono abrir la app, iniciar sesión, escanear el QR con la app de autenticación, probar bloqueo y cerrar sesión. Si ya la había abierto antes, cerrar todas sus pestañas/la PWA una vez para que cargue la versión nueva.
-2. Confirmar si _Leaked password protection_ estaba disponible en el plan Free; si no, anotarlo en `docs/SEGURIDAD.md`.
-3. Después: "Ejecuta la Fase 4" (cuentas, categorías y movimientos).
-
-## Fase 3 — criterios de aceptación
-
-- [x] Login email+contraseña; errores genéricos en español (no revela si el correo existe)
-- [x] TOTP obligatorio: enrolamiento la primera vez (QR + clave manual), verificación en cada login; rutas protegidas exigen aal2 y recuerdan la ruta pedida
-- [x] Sin TOTP no hay datos: probado en local con sesión aal1 → `select` devuelve 0 filas e `insert` da 42501; con aal2 funciona
-- [x] Cerrar sesión: `signOut` global (fallback local), `queryClient.clear()`, borra IndexedDB, caches (excepto precache del shell) y estado de bloqueo
-- [x] Bloqueo por inactividad (1/5/15/30 min, 5 por defecto) que sobrevive a recargas; desbloqueo con código TOTP; 5 fallos → cierra sesión
-- [x] probar-pwa (412×915, oscuro, 1280): sin objetivos < 44 px, sin scroll horizontal, sin errores de consola salvo 422 esperados
-- [ ] Probado en producción con el usuario real
-
-## Hecho en Fase 3
-
-- `src/lib/supabase.ts`, `src/lib/queryClient.ts`; `AppProviders` (Query + Auth) como ruta raíz
-- `features/auth`: `AuthProvider` (estado `signedOut/needsEnroll/needsVerify/ready`), guards `RequireAal2` / `AuthStep`, Login, MfaEnroll, MfaVerify, `signOutAndClear`
-- `features/lock`: `LockGate` + `LockScreen` + `lockStorage`; Ajustes → Seguridad (tiempo, bloquear ahora, cerrar sesión); "Cerrar sesión" en Más
-- 40 tests (guards, login, sign-out, lock storage, authStatus)
+1. "Ejecuta la Fase 4" (cuentas, categorías con seeds, movimientos con filtros, formulario móvil, transferencias, CRC/USD).
+2. Pendiente menor: confirmar si _Leaked password protection_ estaba disponible en el plan Free; si no, anotarlo en `docs/SEGURIDAD.md`.
 
 ## Fase 0 — checklist
 
@@ -70,4 +52,5 @@
 
 - 2026-11-06 — Plan, seguridad, esquema SQL, esqueleto de Apps Script, mockups y configuración de Playwright MCP creados.
 - 2026-11-06 — Fase 1 ✅: esqueleto, PWA, headers y CI; desplegado en Vercel (fix: patrón `source` inválido en vercel.json).
+- 2026-11-07 — Fase 3 ✅: login, TOTP obligatorio (enrolar/verificar), guards aal2, cerrar sesión con limpieza local, bloqueo por inactividad con desbloqueo TOTP; probado en local (aal1 sin datos) y en producción en el teléfono del usuario.
 - 2026-11-07 — Fase 2 ✅: `0001_init.sql` (FK compuestas, RLS forzado + aal2, TRUNCATE revocado), 121 tests pgTAP, tipos generados, job `db` en CI (verde en 929b6bf); migración aplicada en la nube, Security Advisor sin alertas.
