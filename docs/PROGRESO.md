@@ -5,13 +5,12 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 8 — Inicio, Resumen (dashboard) y diseño de escritorio
-**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0008 en la nube
+**Estado:** 🟢 Desplegada (migración 0008 en la nube); falta la prueba del usuario en el teléfono
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push --remote` (aplica `0008_summary_views.sql`). **Antes** del push del código.
-2. Push → CI verde → en el teléfono: Inicio → "Ver resumen"; en escritorio, Resumen en el menú lateral.
-3. Después: "Ejecuta la Fase 9" (importación desde Gmail).
+1. Usuario, en el teléfono: Inicio → "Ver resumen"; en escritorio, Resumen en el menú lateral; probar CSV.
+2. Después: "Ejecuta la Fase 9" (importación desde Gmail).
 
 ## Fase 8 — criterios de aceptación
 
@@ -21,7 +20,8 @@
 - [x] Paleta de gráficos validada con `validate_palette.js` (claro y oscuro, todas las pruebas): gasto `#0d9488`/`#1aa595`, presupuesto `#6250d6`/`#9085e9` (tokens `--chart-*`)
 - [x] **Barrido de 26 rutas en 390/768/1280/1920 px**: 0 problemas (sin scroll horizontal, sin desbordes, objetivos ≥ 44 px, menú lateral ≥ 1024 / barra inferior < 1024, contenido ≤ 1280 px). Corregido: tarjetas de metas/préstamos con nombres largos desbordaban a 390 px
 - [x] 122 tests unitarios/componentes + 191 pgTAP; CSV verificado contra los datos reales (BOM, montos en texto, fórmulas neutralizadas)
-- [ ] Migración 0008 en la nube y prueba en el teléfono
+- [x] Migración 0008 en la nube
+- [ ] Prueba en el teléfono
 
 ## Fase 0 — checklist
 
