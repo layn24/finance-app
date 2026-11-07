@@ -5,13 +5,12 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 4 — Cuentas, categorías y movimientos
-**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0002 en la nube
+**Estado:** 🟢 Desplegada (migración 0002 en la nube, CI verde); falta la prueba del usuario en el teléfono
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push` (aplica `0002_accounts_categories_transactions.sql` a la nube; pide la contraseña de la BD). **Antes** de hacer push del código: el frontend nuevo usa `v_account_balances` y `seed_default_categories()`.
-2. Push → CI verde → en el teléfono: crear categorías sugeridas, agregar cuentas y registrar un gasto.
-3. Después: "Ejecuta la Fase 5" (presupuestos).
+1. Usuario, en el teléfono: crear categorías sugeridas, agregar cuentas y registrar un gasto (cerrar la app una vez si no aparece la versión nueva).
+2. Después: "Ejecuta la Fase 5" (presupuestos).
 
 ## Fase 4 — criterios de aceptación
 
@@ -50,6 +49,7 @@
 - **Desbloqueo con TOTP** en vez de PIN local: no hay que guardar/hashear un PIN en el dispositivo y el factor ya existe. WebAuthn (biometría) queda para la Fase 10. Al bloquear se desmonta la app y se limpia la caché de consultas.
 - **`@hookform/resolvers`** (fuera del stack listado): puente oficial react-hook-form ↔ zod.
 - **Sin librería de QR:** Supabase devuelve el QR como SVG `data:` (permitido por `img-src data:`).
+- **Supabase CLI 3:** `supabase db push` apunta a la BD **local** por defecto; para la nube: `supabase link --project-ref <ref>` y `supabase db push --remote`. Migraciones primero, código después.
 - **Vercel env vars:** `VITE_*` se incrustan en el build; deben estar marcadas para _Production_ y requieren redeploy sin caché. El primer deploy de la Fase 3 salió sin ellas (pantalla en blanco) — resuelto.
 - **Moneda por cuenta:** cada movimiento usa la moneda de su cuenta; una tarjeta bimoneda se registra como dos cuentas (₡ y $). Así los saldos nunca mezclan monedas.
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
