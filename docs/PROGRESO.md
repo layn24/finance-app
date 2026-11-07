@@ -9,18 +9,17 @@
 
 ## Siguiente paso
 
-1. Confirmar CI verde en GitHub → pestaña Actions (no verificable sin acceso al repo privado).
-2. Instalar Supabase CLI y Docker Desktop.
-3. Luego: "Ejecuta la Fase 2".
+1. Supabase CLI y Docker Desktop: el usuario los instaló, pero no aparecen en este equipo (ni en PATH, ni en winget, ni en Program Files). Verificar con `supabase --version` y `docker info`.
+2. Luego: "Ejecuta la Fase 2".
 
 ## Fase 0 — checklist
 
-- [x] Repositorio GitHub `layn24/finance-app` (confirmar: privado, secret scanning, push protection, Dependabot)
+- [x] Repositorio GitHub `layn24/finance-app` — **público** desde 2026-11-06 (decisión del usuario); CI verde en 7b644db y 3da978d
 - [x] Proyecto Supabase creado (ref en `vercel.json` → CSP) — URL y anon key solo en `.env.local` y Vercel
 - [x] Proyecto Vercel: `finance-app-tau-lac.vercel.app` (env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`)
 - [x] Node (v24 instalado; CI usa 22) y pnpm (vía `corepack pnpm`, v12)
-- [ ] Supabase CLI y Docker instalados (necesarios para Fase 2)
-- [ ] Google Chrome instalado (el MCP de Playwright lo exige; hoy falla) — o cambiar `.mcp.json` a `--browser msedge`
+- [ ] Supabase CLI y Docker instalados (necesarios para Fase 2) — no detectados
+- [x] Google Chrome instalado; Playwright MCP funciona
 
 ## Fase 1 — criterios de aceptación
 
@@ -51,6 +50,7 @@
 - **vercel.json:** los `source` no admiten grupos de captura anidados; validar patrones nuevos con `path-to-regexp@6`.
 - **Git:** finales de línea LF (`.gitattributes`); identidad local `Layn Hodgson` con correo noreply de GitHub.
 - **Prettier** no toca `*.md`, `.claude/`, `setup/` (para no reformatear documentos).
+- **Repo público:** no hay secretos en el código (la seguridad depende de RLS + MFA, no de ocultar el código). Consecuencias: nunca subir correos reales ni datos de prueba reales; en la Fase 11 los backups NO pueden ir como artifacts de Actions (en repos públicos cualquiera puede descargarlos) → usar un bucket privado.
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
