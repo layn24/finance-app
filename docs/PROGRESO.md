@@ -5,13 +5,12 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 5 — Presupuestos
-**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0003 en la nube
+**Estado:** 🟢 Desplegada (migración 0003 en la nube, CI verde); falta la prueba del usuario en el teléfono
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push --remote` (aplica `0003_budgets.sql`). **Antes** del push del código.
-2. Push → CI verde → en el teléfono: crear presupuestos y revisar estados.
-3. Después: "Ejecuta la Fase 6" (ahorros).
+1. Usuario, en el teléfono: crear presupuestos y revisar estados (cerrar la app una vez si no aparece la versión nueva).
+2. Después: "Ejecuta la Fase 6" (ahorros).
 
 ## Fase 5 — criterios de aceptación
 
