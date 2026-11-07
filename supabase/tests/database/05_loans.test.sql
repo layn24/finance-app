@@ -80,6 +80,16 @@ select lives_ok($$
 select is((select count(*)::int from public.transactions where kind = 'expense'), 0,
   'el movimiento vinculado se borró con el pago');
 
+-- Fecha esperada de devolución (0006)
+select lives_ok($$
+  update public.loans set due_date = '2026-12-31' where id = 'aaaaaaaa-0000-0000-0000-0000000000f2' $$,
+  'se puede registrar para cuándo te devuelven el dinero');
+select is((select due_date from public.v_loan_balance where loan_id = 'aaaaaaaa-0000-0000-0000-0000000000f2'),
+  '2026-12-31'::date, 'v_loan_balance expone due_date');
+select throws_ok($$
+  update public.loans set due_date = '2026-08-31' where id = 'aaaaaaaa-0000-0000-0000-0000000000f2' $$,
+  '23514', null, 'la fecha de devolución no puede ser anterior a la del préstamo');
+
 -- Aislamiento
 reset role;
 select set_config('request.jwt.claims',

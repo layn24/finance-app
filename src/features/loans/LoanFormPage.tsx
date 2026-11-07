@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Calculator, LoaderCircle, Trash2 } from 'lucide-react'
+import { Calculator, ChevronDown, LoaderCircle, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
@@ -47,6 +47,7 @@ const schema = z
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida.'),
     paymentDay: z.string(),
     installment: z.string(),
+    dueDate: z.string(),
     status: z.enum(['active', 'paid', 'cancelled']),
     note: z.string().max(500, 'Máximo 500 caracteres.'),
   })
@@ -63,6 +64,11 @@ const schema = z
     const day = intOrNull(v.paymentDay)
     if (day !== null && (!Number.isInteger(day) || day < 1 || day > 28))
       issue('paymentDay', 'Entre 1 y 28.')
+    if (v.dueDate) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v.dueDate)) issue('dueDate', 'Fecha no válida.')
+      else if (v.dueDate < v.startDate)
+        issue('dueDate', 'No puede ser anterior a la fecha del préstamo.')
+    }
     if (v.installment.trim() !== '') {
       const inst = parseMoneyInput(v.installment, v.currency)
       if (inst === null || inst <= 0) issue('installment', 'Monto no válido.')
@@ -143,6 +149,7 @@ function LoanForm({
           installment: loan.installment_minor
             ? minorToInput(loan.installment_minor, loan.currency)
             : '',
+          dueDate: loan.due_date ?? '',
           status: loan.status,
           note: loan.note ?? '',
         }
@@ -156,15 +163,22 @@ function LoanForm({
           startDate: toLocalDateKey(new Date()),
           paymentDay: '',
           installment: '',
+          dueDate: '',
           status: 'active',
           note: '',
         },
   })
 
-  const [direction, currency, principalText, rateText, termText] = useWatch({
+  const [direction, currency, principalText, rateText, termText, startDate] = useWatch({
     control,
-    name: ['direction', 'currency', 'principal', 'rate', 'term'],
+    name: ['direction', 'currency', 'principal', 'rate', 'term', 'startDate'],
   })
+  // Interest and installments: open for bank loans, folded for money lent to people.
+  const detailsOpen = loan
+    ? Boolean(
+        loan.annual_rate_bps || loan.term_months || loan.payment_day || loan.installment_minor,
+      )
+    : direction === 'borrowed'
   const principal = parseMoneyInput(principalText, currency)
   const rate = parseRate(rateText)
   const term = intOrNull(termText)
@@ -199,6 +213,7 @@ function LoanForm({
           payment_day: intOrNull(v.paymentDay),
           installment_minor:
             v.installment.trim() === '' ? null : parseMoneyInput(v.installment, v.currency),
+          due_date: v.dueDate || null,
           status: v.status,
           note: v.note.trim() || null,
         },
@@ -330,98 +345,123 @@ function LoanForm({
               />,
             )}
 
-            <div className="grid grid-cols-2 gap-3">
-              {field(
-                'loan-rate',
-                'Tasa anual (%)',
-                errors.rate?.message,
-                <Input
-                  id="loan-rate"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  placeholder="0"
-                  className="tabular"
-                  aria-invalid={Boolean(errors.rate)}
-                  {...register('rate')}
-                />,
-              )}
-              {field(
-                'loan-term',
-                'Plazo (meses)',
-                errors.term?.message,
-                <Input
-                  id="loan-term"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="Opcional"
-                  className="tabular"
-                  aria-invalid={Boolean(errors.term)}
-                  {...register('term')}
-                />,
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              {field(
-                'loan-start',
-                'Fecha de inicio',
-                errors.startDate?.message,
-                <Input
-                  id="loan-start"
-                  type="date"
-                  aria-invalid={Boolean(errors.startDate)}
-                  {...register('startDate')}
-                />,
-              )}
-              {field(
-                'loan-day',
-                'Día de pago',
-                errors.paymentDay?.message,
-                <Input
-                  id="loan-day"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="1–28"
-                  className="tabular"
-                  aria-invalid={Boolean(errors.paymentDay)}
-                  {...register('paymentDay')}
-                />,
-              )}
-            </div>
+            {field(
+              'loan-start',
+              direction === 'lent' ? 'Fecha en que lo prestaste' : 'Fecha del préstamo',
+              errors.startDate?.message,
+              <Input
+                id="loan-start"
+                type="date"
+                aria-invalid={Boolean(errors.startDate)}
+                {...register('startDate')}
+              />,
+            )}
 
             {field(
-              'loan-installment',
-              `Cuota mensual (${CURRENCY_SYMBOL[currency]})`,
-              errors.installment?.message,
+              'loan-due',
+              direction === 'lent'
+                ? '¿Para cuándo te lo devuelven? (opcional)'
+                : 'Fecha límite de pago (opcional)',
+              errors.dueDate?.message,
               <Input
-                id="loan-installment"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder={computed !== null ? minorToInput(computed, currency) : 'Opcional'}
-                className="tabular"
-                aria-invalid={Boolean(errors.installment)}
-                aria-describedby="loan-installment-hint"
-                {...register('installment')}
+                id="loan-due"
+                type="date"
+                min={startDate}
+                aria-invalid={Boolean(errors.dueDate)}
+                {...register('dueDate')}
               />,
-              'Déjala vacía para usar la calculada, o escribe la que cobra tu banco (puede incluir seguros).',
+              direction === 'lent' ? 'Te avisamos en la lista si ya pasó la fecha.' : undefined,
             )}
-            {computed !== null && (
-              <div className="-mt-2 flex items-center gap-2 rounded-xl bg-secondary py-1 pr-1 pl-3 text-sm">
-                <span className="flex flex-1 items-start gap-1.5">
-                  <Calculator className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                  Cuota calculada (sistema francés):{' '}
-                  <strong className="tabular">{formatMoney(computed, currency)}</strong>
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setValue('installment', minorToInput(computed, currency))}
-                >
-                  Usar
-                </Button>
+
+            <details key={direction} open={detailsOpen} className="group rounded-xl border">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 font-medium [&::-webkit-details-marker]:hidden">
+                Intereses y cuotas (opcional)
+                <ChevronDown
+                  className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
+              </summary>
+              <div className="flex flex-col gap-4 px-3 pt-1 pb-3">
+                <div className="grid grid-cols-2 gap-3">
+                  {field(
+                    'loan-rate',
+                    'Tasa anual (%)',
+                    errors.rate?.message,
+                    <Input
+                      id="loan-rate"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      placeholder="0"
+                      className="tabular"
+                      aria-invalid={Boolean(errors.rate)}
+                      {...register('rate')}
+                    />,
+                  )}
+                  {field(
+                    'loan-term',
+                    'Plazo (meses)',
+                    errors.term?.message,
+                    <Input
+                      id="loan-term"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      placeholder="Opcional"
+                      className="tabular"
+                      aria-invalid={Boolean(errors.term)}
+                      {...register('term')}
+                    />,
+                  )}
+                </div>
+
+                {field(
+                  'loan-day',
+                  'Día de pago',
+                  errors.paymentDay?.message,
+                  <Input
+                    id="loan-day"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="1–28"
+                    className="tabular"
+                    aria-invalid={Boolean(errors.paymentDay)}
+                    {...register('paymentDay')}
+                  />,
+                )}
+                {field(
+                  'loan-installment',
+                  `Cuota mensual (${CURRENCY_SYMBOL[currency]})`,
+                  errors.installment?.message,
+                  <Input
+                    id="loan-installment"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder={computed !== null ? minorToInput(computed, currency) : 'Opcional'}
+                    className="tabular"
+                    aria-invalid={Boolean(errors.installment)}
+                    aria-describedby="loan-installment-hint"
+                    {...register('installment')}
+                  />,
+                  'Déjala vacía para usar la calculada, o escribe la que cobra tu banco (puede incluir seguros).',
+                )}
+                {computed !== null && (
+                  <div className="-mt-2 flex items-center gap-2 rounded-xl bg-secondary py-1 pr-1 pl-3 text-sm">
+                    <span className="flex flex-1 items-start gap-1.5">
+                      <Calculator className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                      Cuota calculada (sistema francés):{' '}
+                      <strong className="tabular">{formatMoney(computed, currency)}</strong>
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setValue('installment', minorToInput(computed, currency))}
+                    >
+                      Usar
+                    </Button>
+                  </div>
+                )}
               </div>
-            )}
+            </details>
 
             {loan &&
               field(

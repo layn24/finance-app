@@ -5,11 +5,11 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 7 — Préstamos
-**Estado:** 🟢 Completa en local (commit sin push); falta aplicar la migración 0005 en la nube
+**Estado:** 🟢 Completa en local (commits sin push); `0005` ya está en la nube, falta aplicar `0006`
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push --remote` (aplica `0005_loans.sql`). **Antes** del push del código.
+1. Usuario: `supabase db push --remote` (aplica `0006_loan_due_date.sql`; la `0005` ya se aplicó). **Antes** del push del código.
 2. Push → CI verde → en el teléfono: registrar un préstamo y un pago.
 3. Después: "Ejecuta la Fase 8" (Inicio, Resumen/dashboard y diseño de escritorio).
 
@@ -22,7 +22,8 @@
 - [x] Saldo pendiente, % pagado, intereses pagados, próxima fecha de pago (día de pago o día de inicio, ajustado al fin de mes) y aviso de cuota atrasada
 - [x] Vincular pago con movimiento: `record_loan_payment()` crea pago + gasto/ingreso en una transacción (security invoker); borrar el pago borra el movimiento
 - [x] pgTAP `05_loans` (atomicidad, moneda, tope de capital, aislamiento, aal1); 102 tests unitarios/componentes + 173 pgTAP; probado en local (412 px, 1280 px)
-- [ ] Migración en la nube y prueba en el teléfono
+- [x] Pedido del usuario — dinero prestado a personas (*Me deben*): fecha esperada de devolución (`due_date`, migración 0006), aviso de vencido, "Registrar devolución" sin interés/cargos, atajo "Todo", sin vincular ingreso por defecto; intereses y cuotas en sección opcional
+- [ ] Migración 0006 en la nube y prueba en el teléfono
 
 ## Fase 0 — checklist
 

@@ -110,4 +110,56 @@ describe('LoanDetailPage', () => {
     )
     expect(supabaseMock.rpc).not.toHaveBeenCalled()
   })
+
+  it('handles money lent to a person: due date, repayment without interest, no income by default', async () => {
+    fakeTables['v_loan_balance'] = [
+      {
+        loan_id: LOAN_ID,
+        direction: 'lent',
+        counterparty: 'Juan',
+        currency: 'CRC',
+        status: 'active',
+        principal_minor: 15000000, // ₡150 000
+        annual_rate_bps: 0,
+        term_months: null,
+        start_date: '2026-09-01',
+        payment_day: null,
+        installment_minor: null,
+        due_date: '2026-10-31',
+        note: null,
+        paid_principal_minor: 5000000,
+        paid_interest_minor: 0,
+        paid_fees_minor: 0,
+        outstanding_minor: 10000000,
+        payments_count: 1,
+      },
+    ]
+    renderLoan()
+    expect(norm((await screen.findByText(/Vencido desde el/)).textContent)).toMatch(/31 oct 2026/)
+    expect(screen.queryByText('Tasa anual')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Tabla de amortización/)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar devolución' }))
+    expect(screen.queryByLabelText('Interés')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Monto devuelto (₡)')).toHaveValue('')
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+
+    await userEvent.click(screen.getByRole('button', { name: /^Todo \(₡100\s000,00\)$/ }))
+    expect(screen.getByLabelText('Monto devuelto (₡)')).toHaveValue('100000')
+    expect(norm(screen.getByText(/Te quedarán debiendo/).textContent)).toContain('₡0,00')
+
+    await userEvent.clear(screen.getByLabelText('Monto devuelto (₡)'))
+    await userEvent.type(screen.getByLabelText('Monto devuelto (₡)'), '40 000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+    await vi.waitFor(() => expect(supabaseMock.rpc).toHaveBeenCalled())
+    expect(supabaseMock.rpc).toHaveBeenCalledWith(
+      'record_loan_payment',
+      expect.objectContaining({
+        p_principal_minor: 4000000,
+        p_interest_minor: 0,
+        p_fees_minor: 0,
+        p_account_id: undefined,
+      }),
+    )
+  })
 })

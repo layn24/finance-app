@@ -153,14 +153,14 @@ isOneToOne: false
                   ]
                 },"loans": {
                   Row: {
-                    "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"id": string,"installment_minor": number | null,"note": string | null,"payment_day": number | null,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"updated_at": string,"user_id": string
+                    "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"due_date": string | null,"id": string,"installment_minor": number | null,"note": string | null,"payment_day": number | null,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "annual_rate_bps"?: number,"counterparty": string,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"id"?: string,"installment_minor"?: number | null,"note"?: string | null,"payment_day"?: number | null,"principal_minor": number,"start_date": string,"status"?: Database["public"]['Enums']["loan_status"],"term_months"?: number | null,"updated_at"?: string,"user_id"?: string
+                    "annual_rate_bps"?: number,"counterparty": string,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"due_date"?: string | null,"id"?: string,"installment_minor"?: number | null,"note"?: string | null,"payment_day"?: number | null,"principal_minor": number,"start_date": string,"status"?: Database["public"]['Enums']["loan_status"],"term_months"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "annual_rate_bps"?: number,"counterparty"?: string,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"direction"?: Database["public"]['Enums']["loan_direction"],"id"?: string,"installment_minor"?: number | null,"note"?: string | null,"payment_day"?: number | null,"principal_minor"?: number,"start_date"?: string,"status"?: Database["public"]['Enums']["loan_status"],"term_months"?: number | null,"updated_at"?: string,"user_id"?: string
+                    "annual_rate_bps"?: number,"counterparty"?: string,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"direction"?: Database["public"]['Enums']["loan_direction"],"due_date"?: string | null,"id"?: string,"installment_minor"?: number | null,"note"?: string | null,"payment_day"?: number | null,"principal_minor"?: number,"start_date"?: string,"status"?: Database["public"]['Enums']["loan_status"],"term_months"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -346,7 +346,7 @@ isOneToOne: false
                   ]
                 },"v_loan_balance": {
                   Row: {
-                    "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"installment_minor": number | null,"last_payment_at": string | null,"loan_id": string,"note": string | null,"outstanding_minor": number | null,"paid_fees_minor": number | null,"paid_interest_minor": number | null,"paid_principal_minor": number | null,"payment_day": number | null,"payments_count": number | null,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"user_id": string
+                    "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"due_date": string | null,"installment_minor": number | null,"last_payment_at": string | null,"loan_id": string,"note": string | null,"outstanding_minor": number | null,"paid_fees_minor": number | null,"paid_interest_minor": number | null,"paid_principal_minor": number | null,"payment_day": number | null,"payments_count": number | null,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [

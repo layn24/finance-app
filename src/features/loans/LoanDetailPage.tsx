@@ -29,6 +29,7 @@ import {
   LOAN_STATE_LABEL,
   loanState,
   nextDueDate,
+  nextDueLabel,
   useDeletePayment,
   useLoanPayments,
   useLoans,
@@ -127,29 +128,49 @@ export function LoanDetailPage() {
               <p
                 className={cn(
                   'flex items-start gap-1.5 text-sm',
-                  next < today ? 'font-medium text-amber-700 dark:text-amber-400' : '',
+                  next.date < today ? 'font-medium text-amber-700 dark:text-amber-400' : '',
                 )}
               >
                 <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {next < today ? 'Cuota atrasada desde el ' : 'Próxima cuota: '}
-                {fmtDay(next)}
+                {nextDueLabel(next, loan.direction, next.date < today)}
+                {fmtDay(next.date)}
               </p>
             ) : null}
             <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm">
+              <dt className="text-muted-foreground">
+                {loan.direction === 'lent' ? 'Lo prestaste el' : 'Fecha del préstamo'}
+              </dt>
+              <dd className="text-right">{fmtDay(loan.start_date)}</dd>
+              {loan.due_date && (
+                <>
+                  <dt className="text-muted-foreground">
+                    {loan.direction === 'lent' ? 'Te lo devuelven el' : 'Fecha límite'}
+                  </dt>
+                  <dd className="text-right">{fmtDay(loan.due_date)}</dd>
+                </>
+              )}
               <dt className="text-muted-foreground">Monto prestado</dt>
               <dd className="tabular text-right">
                 {formatMoney(loan.principal_minor, loan.currency)}
               </dd>
-              <dt className="text-muted-foreground">Capital pagado</dt>
+              <dt className="text-muted-foreground">
+                {loan.direction === 'lent' ? 'Ya te devolvieron' : 'Capital pagado'}
+              </dt>
               <dd className="tabular text-right">
                 {formatMoney(loan.paid_principal_minor ?? 0, loan.currency)} ({paidPct} %)
               </dd>
-              <dt className="text-muted-foreground">Intereses pagados</dt>
-              <dd className="tabular text-right">
-                {formatMoney(loan.paid_interest_minor ?? 0, loan.currency)}
-              </dd>
-              <dt className="text-muted-foreground">Tasa anual</dt>
-              <dd className="tabular text-right">{minorToInput(loan.annual_rate_bps, 'CRC')} %</dd>
+              {(loan.annual_rate_bps > 0 || (loan.paid_interest_minor ?? 0) > 0) && (
+                <>
+                  <dt className="text-muted-foreground">Intereses pagados</dt>
+                  <dd className="tabular text-right">
+                    {formatMoney(loan.paid_interest_minor ?? 0, loan.currency)}
+                  </dd>
+                  <dt className="text-muted-foreground">Tasa anual</dt>
+                  <dd className="tabular text-right">
+                    {minorToInput(loan.annual_rate_bps, 'CRC')} %
+                  </dd>
+                </>
+              )}
               {loan.term_months && (
                 <>
                   <dt className="text-muted-foreground">Plazo</dt>
@@ -211,9 +232,13 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
 
   const outstanding = loan.outstanding_minor ?? 0
   const currency = loan.currency
+  const lent = loan.direction === 'lent'
+  const hasInterest = loan.annual_rate_bps > 0
   const installment = effectiveInstallment(loan)
   const firstSplit = suggestSplit(installment ?? outstanding, outstanding, loan.annual_rate_bps)
-  const defaultTotal = firstSplit.principal + firstSplit.interest
+  // With installments, suggest the next one; without them (e.g. money lent to a person) start
+  // empty because repayments are usually partial ("Todo" fills the full balance).
+  const defaultTotal = installment !== null ? firstSplit.principal + firstSplit.interest : null
   const linkAccounts = (accounts.data ?? []).filter((a) => a.currency === currency && !a.archived)
   const linkCategories = (categories.data ?? []).filter(
     (c) => c.kind === (loan.direction === 'borrowed' ? 'expense' : 'income') && !c.archived,
@@ -221,11 +246,12 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
 
   const defaults = (): PaymentValues => ({
     date: today,
-    total: minorToInput(defaultTotal, currency),
+    total: defaultTotal !== null ? minorToInput(defaultTotal, currency) : '',
     interest: minorToInput(firstSplit.interest, currency),
     fees: '',
     note: '',
-    link: linkAccounts.length > 0,
+    // Lent money coming back is not income of the month: not linked by default.
+    link: !lent && linkAccounts.length > 0,
     accountId: linkAccounts[0]?.id ?? '',
     categoryId: '',
   })
@@ -294,20 +320,24 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
           setOpen(true)
         }}
       >
-        <Plus aria-hidden /> Registrar pago
+        <Plus aria-hidden /> {lent ? 'Registrar devolución' : 'Registrar pago'}
       </Button>
     )
 
   return (
     <Card>
-      <form onSubmit={onSubmit} noValidate aria-label="Registrar pago">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        aria-label={lent ? 'Registrar devolución' : 'Registrar pago'}
+      >
         <CardContent className="flex flex-col gap-4 pt-5">
-          <h2 className="font-semibold">
-            {loan.direction === 'borrowed' ? 'Registrar pago' : 'Registrar cobro'}
-          </h2>
+          <h2 className="font-semibold">{lent ? 'Registrar devolución' : 'Registrar pago'}</h2>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-2">
-              <Label htmlFor="pay-total">Monto pagado ({CURRENCY_SYMBOL[currency]})</Label>
+              <Label htmlFor="pay-total">
+                {lent ? 'Monto devuelto' : 'Monto pagado'} ({CURRENCY_SYMBOL[currency]})
+              </Label>
               <Input
                 id="pay-total"
                 inputMode="decimal"
@@ -315,44 +345,67 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
                 className="tabular"
                 {...register('total')}
               />
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="self-start"
+                onClick={() => {
+                  const split = suggestSplit(outstanding, outstanding, loan.annual_rate_bps)
+                  setValue('total', minorToInput(outstanding + split.interest, currency))
+                }}
+              >
+                Todo ({formatMoney(outstanding, currency)})
+              </Button>
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="pay-date">Fecha</Label>
               <Input id="pay-date" type="date" max={today} {...register('date')} />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="pay-interest">Interés</Label>
-              <Input
-                id="pay-interest"
-                inputMode="decimal"
-                autoComplete="off"
-                className="tabular"
-                {...register('interest', {
-                  onChange: () => setInterestTouched(true),
-                })}
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="pay-fees">Cargos / seguros</Label>
-              <Input
-                id="pay-fees"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder="0"
-                className="tabular"
-                {...register('fees')}
-              />
-            </div>
+            {hasInterest && (
+              <>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="pay-interest">Interés</Label>
+                  <Input
+                    id="pay-interest"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    className="tabular"
+                    {...register('interest', {
+                      onChange: () => setInterestTouched(true),
+                    })}
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="pay-fees">Cargos / seguros</Label>
+                  <Input
+                    id="pay-fees"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="0"
+                    className="tabular"
+                    {...register('fees')}
+                  />
+                </div>
+              </>
+            )}
           </div>
           <p className="tabular rounded-xl bg-secondary px-3 py-2 text-sm">
-            Abono a capital:{' '}
+            {hasInterest && (
+              <>
+                Abono a capital:{' '}
+                <strong>
+                  {principal !== null && principal >= 0 ? formatMoney(principal, currency) : '—'}
+                </strong>
+                {' · '}
+              </>
+            )}
+            {lent ? 'Te quedarán debiendo' : 'Saldo después del pago'}:{' '}
             <strong>
-              {principal !== null && principal >= 0 ? formatMoney(principal, currency) : '—'}
+              {principal !== null && principal >= 0 && principal <= outstanding
+                ? formatMoney(outstanding - principal, currency)
+                : '—'}
             </strong>
-            <span className="text-muted-foreground">
-              {' '}
-              · el interés se sugiere sobre el saldo pendiente; ajústalo según tu comprobante.
-            </span>
           </p>
 
           <div className="flex flex-col gap-2">
@@ -371,7 +424,9 @@ function PaymentForm({ loan, today }: { loan: LoanBalance; today: string }) {
                 Registrar también como {loan.direction === 'borrowed' ? 'gasto' : 'ingreso'}
               </span>
               <span className="text-sm text-muted-foreground">
-                Crea el movimiento en la cuenta elegida (cuenta en su saldo y presupuesto).
+                {lent
+                  ? 'Normalmente no hace falta: es tu propio dinero que vuelve, no un ingreso.'
+                  : 'Crea el movimiento en la cuenta elegida (cuenta en su saldo y presupuesto).'}
               </span>
             </span>
           </label>

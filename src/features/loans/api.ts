@@ -19,6 +19,7 @@ export type LoanInput = Pick<
   | 'start_date'
   | 'payment_day'
   | 'installment_minor'
+  | 'due_date'
   | 'status'
   | 'note'
 >
@@ -158,10 +159,32 @@ export function effectiveInstallment(
   return null
 }
 
-/** Next due date: the installment after the payments already made (only with a term or day). */
+/**
+ * Next due date: the installment after the payments already made when the loan has a term or
+ * a payment day; otherwise the single expected return date (if any).
+ */
 export function nextDueDate(
-  l: Pick<LoanBalance, 'start_date' | 'payment_day' | 'payments_count' | 'term_months'>,
-): string | null {
-  if (!l.term_months && !l.payment_day) return null
-  return dueDate(l.start_date, (l.payments_count ?? 0) + 1, l.payment_day)
+  l: Pick<
+    LoanBalance,
+    'start_date' | 'payment_day' | 'payments_count' | 'term_months' | 'due_date'
+  >,
+): { date: string; kind: 'installment' | 'due' } | null {
+  if (l.term_months || l.payment_day) {
+    return {
+      date: dueDate(l.start_date, (l.payments_count ?? 0) + 1, l.payment_day),
+      kind: 'installment',
+    }
+  }
+  return l.due_date ? { date: l.due_date, kind: 'due' } : null
+}
+
+/** Text for the next date, e.g. "Te lo devuelven el" / "Vencido desde el" / "Próxima cuota:". */
+export function nextDueLabel(
+  next: { kind: 'installment' | 'due' },
+  direction: LoanDirection,
+  overdue: boolean,
+): string {
+  if (next.kind === 'installment') return overdue ? 'Cuota atrasada desde el ' : 'Próxima cuota: '
+  if (overdue) return 'Vencido desde el '
+  return direction === 'lent' ? 'Te lo devuelven el ' : 'Fecha límite: '
 }

@@ -14,6 +14,7 @@ import {
   LOAN_STATE_LABEL,
   loanState,
   nextDueDate,
+  nextDueLabel,
   useLoans,
   type LoanBalance,
   type LoanDirection,
@@ -167,7 +168,7 @@ function LoanCard({ loan }: { loan: LoanBalance }) {
       : 0
   const installment = effectiveInstallment(loan)
   const next = state === 'active' ? nextDueDate(loan) : null
-  const overdue = next !== null && next < toLocalDateKey(new Date())
+  const overdue = next !== null && next.date < toLocalDateKey(new Date())
 
   return (
     <Link to={`/prestamos/${loan.loan_id}`} className="rounded-[18px] focus-visible:outline-2">
@@ -213,8 +214,8 @@ function LoanCard({ loan }: { loan: LoanBalance }) {
           >
             <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              {overdue ? 'Cuota atrasada desde el ' : 'Próxima cuota: '}
-              {formatDate(`${next}T12:00:00Z`)}
+              {nextDueLabel(next, loan.direction, overdue)}
+              {formatDate(`${next.date}T12:00:00Z`)}
               {installment !== null && (
                 <>
                   {' · '}
