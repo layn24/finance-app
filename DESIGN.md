@@ -178,7 +178,7 @@ The system is closed. Every color has a job, and red is the loudest job of all. 
 - Rojo carreta means "live": the (+), primary actions, selection, focus, and "Te pasaste".
 - Categories keep their own database colors, shown as a 14 px chip and a bar, never as a side stripe.
 - Tabular figures everywhere money or counts appear. Spending is ink with a true minus sign (U+2212).
-- One authored motion moment: the billete counts from the value you last saw.
+- One authored motion moment (the billete counts from the value you last saw), supported by direction-aware screen transitions.
 
 ## Colors
 
@@ -314,7 +314,15 @@ A budget as a strip: a paper container (16 px corners, at least 64 px tall, padd
 Gmail imports waiting: a carreta-black band (16 px corners, at least 56 px tall). It has a 32 px Sarchí-yellow count disc in the display face, the title plus a muted "Llegaron desde Gmail", and a yellow "Revisar ›" at the right. It is hidden when the count is zero.
 
 ### Motion
-There is one authored moment. After a new movement, the billete numeral counts from the value last seen on Inicio to the new value (900 ms, exponential ease-out, integer steps), and the matching bars grow from their old width (700 ms ease-out). The last-seen values live in memory only and are cleared on lock and sign-out, never written to disk (SEGURIDAD §3). Dialogs open with a 220 ms rise-and-scale. Small state transitions run at 150 to 300 ms. Pages and lists never animate in. With reduced motion, every value lands directly.
+The focal moment: after a new movement, the billete numeral counts from the value last seen on Inicio to the new value (900 ms, exponential ease-out, integer steps). The last-seen values live in memory only and are cleared on lock and sign-out, never written to disk (SEGURIDAD §3).
+
+Supporting motion, added at the user's request (2026-11-08) so navigation has a sense of place:
+- **Screens enter from where they belong** (`app/routeDirection.ts`, `.route-enter` in `index.css`). On phone, bottom tabs slide in their order (to a tab on the right: from the right; back: from the left), sub-pages push in from the right and pop back from the left (28 px, 340 ms, `cubic-bezier(0.16, 1, 0.3, 1)`); unrelated screens at the same level rise 10 px and fade (300 ms). At ≥ 1024 px every screen only rises (280 ms): the side nav implies no left/right.
+- **Lists appear once as lists**: `.stagger` children rise 6 px, 35 ms apart, capped at 210 ms (movement lists, budget strips, the category grid, Inicio's right column).
+- **Bars fill**: budget, goal, billete and strip bars grow from 0 on first sight, or from their last-seen width after a change (700 ms ease-out).
+- **State colors cross-fade**: the billete field changes pigment over 500 ms (state or ₡/$ switch). Dialogs open with a 220 ms rise-and-scale. Presses scale to 0.97–0.985. Routine state changes run at 150 to 300 ms.
+
+Entrances use `animation-fill-mode: backwards`, never `both`: a transform left on the screen wrapper would break `position: fixed`/`sticky` inside it. Reduced motion removes all movement: screens cross-fade in 150 ms, values and bars land directly, color changes stay.
 
 ## Do's and Don'ts
 
@@ -326,7 +334,7 @@ There is one authored moment. After a new movement, the billete numeral counts f
 - **Do** format money with `formatMoney` / `formatMoneyHeadline`: whole colones without ",00", USD with cents, headlines truncated toward zero, negatives with U+2212, tabular figures.
 - **Do** keep every touch target at 44 px or more and every text pair at WCAG AA or better, in both modes.
 - **Do** self-host every font and asset; the CSP allows only self for scripts and styles.
-- **Do** respect `prefers-reduced-motion`: values land without counting or growing.
+- **Do** respect `prefers-reduced-motion`: no movement; screens cross-fade in 150 ms; values and bars land directly.
 
 ### Don't:
 - **Don't** put category color on a colored side stripe or border-left accent; use the chip and the bar.
@@ -335,6 +343,6 @@ There is one authored moment. After a new movement, the billete numeral counts f
 - **Don't** signal a state by color alone.
 - **Don't** use gradients, glass, backdrop blur, glow or hard offset shadows.
 - **Don't** repeat the filete outside the billete (the app icon is a billete, so it carries one too).
-- **Don't** add page or list entrance animations, and don't persist last-seen figures beyond memory.
+- **Don't** add entrance motion outside the route wrapper and `.stagger` lists (no scroll reveals, hover lifts or per-card choreography), and don't persist last-seen figures beyond memory.
 - **Don't** load fonts, icons or styles from a CDN.
 - **Don't** turn the billete's opening sentence ("Te quedan") into a general eyebrow or kicker label for other surfaces.

@@ -1,5 +1,6 @@
 import { CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react'
 
+import { useGrowFrom } from '@/hooks/useChangeFrom'
 import { cn } from '@/lib/utils'
 import { STATE_LABEL, type BudgetStatus } from './status'
 
@@ -34,6 +35,7 @@ export function BudgetBar({
   color?: string | null
 }) {
   const own = color && status.state !== 'over' ? color : undefined
+  const shown = useGrowFrom(null, Math.min(status.pct, 100))
   const width = Math.min(status.pct, 100)
   return (
     <div
@@ -46,8 +48,11 @@ export function BudgetBar({
       className="h-3 w-full overflow-hidden rounded-full bg-secondary"
     >
       <div
-        className={cn('h-full rounded-full', !own && BAR[status.state])}
-        style={{ width: `${width}%`, backgroundColor: own }}
+        className={cn(
+          'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out',
+          !own && BAR[status.state],
+        )}
+        style={{ width: `${shown}%`, backgroundColor: own }}
       />
     </div>
   )

@@ -36,11 +36,13 @@ export function useCountFrom(key: string, value: number, duration = 900): number
 }
 
 /**
- * For bars: the previous width first, then `value` a frame later; pair it with a CSS width
- * transition. Lands on `value` when nothing changed, without a key, or with reduced motion.
+ * For bars: the width seen last time (or 0 on first sight, so the bar fills), then `value` a
+ * frame later; pair it with a CSS width transition. With reduced motion it lands on `value`.
  */
 export function useGrowFrom(key: string | null, value: number): number {
-  const [shown, setShown] = useState(() => initial(key, value))
+  const [shown, setShown] = useState(() =>
+    reducedMotion() ? value : ((key ? peekLastSeen(key, value) : undefined) ?? 0),
+  )
   useLayoutEffect(() => {
     if (key) takeLastSeen(key, value)
     // Two frames: the old width is painted first, then the transition runs to the new one.

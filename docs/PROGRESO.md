@@ -73,6 +73,7 @@
 - **Rediseño — evitar** (usuario): parecer app de banco, gamificación, minimalismo vacío, interfaz recargada. Claro y oscuro con igual prioridad; estructura de Inicio y navegación libre (funcionalidad igual).
 - **Rediseño — decisiones** (detalle en `DESIGN.md`): rojo carreta solo para lo vivo/destructivo; en oscuro el relleno sigue rojo (#c8281e) y el texto rojo usa `--primary-ink`; naranja solo para "Vas justo"; gastos en tinta con "−" (U+2212); colones enteros sin ",00"; un solo vocabulario de estado; una sola animación (el billete cuenta desde lo último visto, en memoria, se borra al bloquear/cerrar sesión).
 - **Formulario: 6 categorías más usadas + "Ver todas"** (pedido del usuario): orden por movimientos de los últimos 3 meses (`v_category_spend`, sin datos nuevos ni nada en disco); la seleccionada siempre visible; con ≤ 6 se ven todas. La primera vez (sin historial) se ve el orden normal.
+- **Transiciones** (pedido del usuario, 2026-11-08; revierte el "un solo momento" del revisor): pantallas entran según su lugar (pestañas en orden, subpantallas desde la derecha, atrás desde la izquierda; escritorio solo sube), listas escalonadas una vez, barras que se llenan, color del billete que se funde. Reducir movimiento: solo fundidos de 150 ms.
 - **Íconos PWA:** se generan de `public/favicon.svg` con `pnpm icons`; al regenerarlos hay que volver a incrustar su origen (`impeccable embed-prompt`).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 

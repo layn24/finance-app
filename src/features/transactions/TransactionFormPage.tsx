@@ -554,7 +554,7 @@ function TransactionForm({
                         aria-labelledby="tx-cat-label"
                         aria-invalid={Boolean(errors.categoryId)}
                         aria-describedby={errors.categoryId ? 'tx-cat-err' : undefined}
-                        className="grid grid-cols-3 gap-2 sm:grid-cols-4"
+                        className="stagger grid grid-cols-3 gap-2 sm:grid-cols-4"
                       >
                         {shown.map((c) => {
                           const selected = field.value === c.id

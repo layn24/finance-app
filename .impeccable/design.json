@@ -4,63 +4,332 @@
   "title": "Design System: Finanzas Personales",
   "extensions": {
     "colorMeta": {
-      "rojo-carreta": { "role": "primary", "displayName": "Rojo Carreta", "canonical": "#b42318", "tonalRamp": ["#3d0b07", "#62130d", "#8a1a12", "#b42318", "#d2473b", "#e9786d", "#f5aea6", "#fbe1de"] },
-      "rojo-carreta-dark-fill": { "role": "primary", "displayName": "Rojo Carreta (dark-mode fill)", "canonical": "#c8281e" },
-      "rojo-carreta-ink-dark": { "role": "primary", "displayName": "Rojo Carreta Ink (dark mode text, links, ring)", "canonical": "#f26b5e" },
-      "billete-green": { "role": "secondary", "displayName": "Billete Green", "canonical": "#1c6e41", "tonalRamp": ["#082615", "#0f3f24", "#155733", "#1c6e41", "#2f8f5a", "#5bc287", "#9edcb6", "#e3f1e8"] },
-      "billete-green-ink-dark": { "role": "secondary", "displayName": "Billete Green Ink (dark mode income)", "canonical": "#5bc287" },
-      "naranja": { "role": "secondary", "displayName": "Naranja Vas Justo", "canonical": "#f08a1c", "tonalRamp": ["#4a2604", "#7a3f07", "#ad5a0d", "#d97412", "#f08a1c", "#f6aa58", "#fad09f", "#fdeedd"] },
-      "sarchi-yellow": { "role": "tertiary", "displayName": "Sarchí Yellow", "canonical": "#f6c230", "tonalRamp": ["#4a3604", "#785a08", "#a77d0c", "#d6a414", "#f6c230", "#f9d566", "#fbe6a3", "#fbe9c2"] },
-      "yellow-wash": { "role": "tertiary", "displayName": "Yellow Wash (hover fill)", "canonical": "#fbe9c2" },
-      "yellow-wash-dark": { "role": "tertiary", "displayName": "Yellow Wash (dark)", "canonical": "#3a2f1a" },
-      "azul-sarchi": { "role": "tertiary", "displayName": "Azul Sarchí (chart budget series)", "canonical": "#1f5fa8", "tonalRamp": ["#0a1f38", "#113560", "#184b88", "#1f5fa8", "#3c7bc4", "#6fa0e0", "#a8c7ee", "#e1ecfa"] },
-      "azul-sarchi-dark": { "role": "tertiary", "displayName": "Azul Sarchí (dark)", "canonical": "#6fa0e0" },
-      "carreta-black": { "role": "neutral", "displayName": "Carreta Black", "canonical": "#1b1414", "tonalRamp": ["#0a0808", "#1b1414", "#2a2322", "#3a3130", "#5f5452", "#8f8381", "#c9bfbc", "#f3eeec"] },
-      "carreta-black-deep": { "role": "neutral", "displayName": "Carreta Black Deep (dark shell)", "canonical": "#0a0808" },
-      "ground": { "role": "neutral", "displayName": "Cool Ground", "canonical": "#f3f4f2", "tonalRamp": ["#262826", "#444744", "#6a6d69", "#9a9d98", "#c4c7c2", "#dfe1dd", "#f3f4f2", "#fafbfa"] },
-      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff" },
-      "oxcart-dust": { "role": "neutral", "displayName": "Oxcart Dust", "canonical": "#eceae6" },
-      "muted-ink": { "role": "neutral", "displayName": "Muted Ink", "canonical": "#5f5452" },
-      "sidebar-muted": { "role": "neutral", "displayName": "Muted Ink on Black", "canonical": "#c9bfbc" },
-      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "#dedad5" },
-      "field-stroke": { "role": "neutral", "displayName": "Field Stroke", "canonical": "#d4cfc9" },
-      "night-ground": { "role": "neutral", "displayName": "Night Ground", "canonical": "#120e0e" },
-      "night-card": { "role": "neutral", "displayName": "Night Card", "canonical": "#1e1918" },
-      "night-secondary": { "role": "neutral", "displayName": "Night Dust", "canonical": "#2a2322" },
-      "night-ink": { "role": "neutral", "displayName": "Night Ink", "canonical": "#f3eeec" },
-      "night-muted-ink": { "role": "neutral", "displayName": "Night Muted Ink", "canonical": "#b9adaa" },
-      "night-hairline": { "role": "neutral", "displayName": "Night Hairline", "canonical": "#3a3130" },
-      "night-field-stroke": { "role": "neutral", "displayName": "Night Field Stroke", "canonical": "#4a403e" }
+      "rojo-carreta": {
+        "role": "primary",
+        "displayName": "Rojo Carreta",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#3d0b07",
+          "#62130d",
+          "#8a1a12",
+          "#b42318",
+          "#d2473b",
+          "#e9786d",
+          "#f5aea6",
+          "#fbe1de"
+        ]
+      },
+      "rojo-carreta-dark-fill": {
+        "role": "primary",
+        "displayName": "Rojo Carreta (dark-mode fill)",
+        "canonical": "#c8281e"
+      },
+      "rojo-carreta-ink-dark": {
+        "role": "primary",
+        "displayName": "Rojo Carreta Ink (dark mode text, links, ring)",
+        "canonical": "#f26b5e"
+      },
+      "billete-green": {
+        "role": "secondary",
+        "displayName": "Billete Green",
+        "canonical": "#1c6e41",
+        "tonalRamp": [
+          "#082615",
+          "#0f3f24",
+          "#155733",
+          "#1c6e41",
+          "#2f8f5a",
+          "#5bc287",
+          "#9edcb6",
+          "#e3f1e8"
+        ]
+      },
+      "billete-green-ink-dark": {
+        "role": "secondary",
+        "displayName": "Billete Green Ink (dark mode income)",
+        "canonical": "#5bc287"
+      },
+      "naranja": {
+        "role": "secondary",
+        "displayName": "Naranja Vas Justo",
+        "canonical": "#f08a1c",
+        "tonalRamp": [
+          "#4a2604",
+          "#7a3f07",
+          "#ad5a0d",
+          "#d97412",
+          "#f08a1c",
+          "#f6aa58",
+          "#fad09f",
+          "#fdeedd"
+        ]
+      },
+      "sarchi-yellow": {
+        "role": "tertiary",
+        "displayName": "Sarchí Yellow",
+        "canonical": "#f6c230",
+        "tonalRamp": [
+          "#4a3604",
+          "#785a08",
+          "#a77d0c",
+          "#d6a414",
+          "#f6c230",
+          "#f9d566",
+          "#fbe6a3",
+          "#fbe9c2"
+        ]
+      },
+      "yellow-wash": {
+        "role": "tertiary",
+        "displayName": "Yellow Wash (hover fill)",
+        "canonical": "#fbe9c2"
+      },
+      "yellow-wash-dark": {
+        "role": "tertiary",
+        "displayName": "Yellow Wash (dark)",
+        "canonical": "#3a2f1a"
+      },
+      "azul-sarchi": {
+        "role": "tertiary",
+        "displayName": "Azul Sarchí (chart budget series)",
+        "canonical": "#1f5fa8",
+        "tonalRamp": [
+          "#0a1f38",
+          "#113560",
+          "#184b88",
+          "#1f5fa8",
+          "#3c7bc4",
+          "#6fa0e0",
+          "#a8c7ee",
+          "#e1ecfa"
+        ]
+      },
+      "azul-sarchi-dark": {
+        "role": "tertiary",
+        "displayName": "Azul Sarchí (dark)",
+        "canonical": "#6fa0e0"
+      },
+      "carreta-black": {
+        "role": "neutral",
+        "displayName": "Carreta Black",
+        "canonical": "#1b1414",
+        "tonalRamp": [
+          "#0a0808",
+          "#1b1414",
+          "#2a2322",
+          "#3a3130",
+          "#5f5452",
+          "#8f8381",
+          "#c9bfbc",
+          "#f3eeec"
+        ]
+      },
+      "carreta-black-deep": {
+        "role": "neutral",
+        "displayName": "Carreta Black Deep (dark shell)",
+        "canonical": "#0a0808"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "canonical": "#f3f4f2",
+        "tonalRamp": [
+          "#262826",
+          "#444744",
+          "#6a6d69",
+          "#9a9d98",
+          "#c4c7c2",
+          "#dfe1dd",
+          "#f3f4f2",
+          "#fafbfa"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff"
+      },
+      "oxcart-dust": {
+        "role": "neutral",
+        "displayName": "Oxcart Dust",
+        "canonical": "#eceae6"
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5f5452"
+      },
+      "sidebar-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink on Black",
+        "canonical": "#c9bfbc"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dedad5"
+      },
+      "field-stroke": {
+        "role": "neutral",
+        "displayName": "Field Stroke",
+        "canonical": "#d4cfc9"
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#120e0e"
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "#1e1918"
+      },
+      "night-secondary": {
+        "role": "neutral",
+        "displayName": "Night Dust",
+        "canonical": "#2a2322"
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#f3eeec"
+      },
+      "night-muted-ink": {
+        "role": "neutral",
+        "displayName": "Night Muted Ink",
+        "canonical": "#b9adaa"
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#3a3130"
+      },
+      "night-field-stroke": {
+        "role": "neutral",
+        "displayName": "Night Field Stroke",
+        "canonical": "#4a403e"
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Denomination", "purpose": "The billete numeral only; currency sign raised 0.24em at 0.74em, weight 500." },
-      "headline": { "displayName": "Page Title", "purpose": "PageHeader h1 (1.875rem at >= 1024px)." },
-      "title": { "displayName": "Card / Section Title", "purpose": "Card titles (1.0625rem) and section headings (1.125rem)." },
-      "body": { "displayName": "Text", "purpose": "All running text; Bricolage second in the stack supplies the colon sign (U+20A1) Atkinson lacks." },
-      "label": { "displayName": "Label", "purpose": "Legends, meta lines, badges, column labels." },
-      "nav-label": { "displayName": "Nav Label", "purpose": "Bottom-nav tab labels; 600 when active." }
+      "display": {
+        "displayName": "Denomination",
+        "purpose": "The billete numeral only; currency sign raised 0.24em at 0.74em, weight 500."
+      },
+      "headline": {
+        "displayName": "Page Title",
+        "purpose": "PageHeader h1 (1.875rem at >= 1024px)."
+      },
+      "title": {
+        "displayName": "Card / Section Title",
+        "purpose": "Card titles (1.0625rem) and section headings (1.125rem)."
+      },
+      "body": {
+        "displayName": "Text",
+        "purpose": "All running text; Bricolage second in the stack supplies the colon sign (U+20A1) Atkinson lacks."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Legends, meta lines, badges, column labels."
+      },
+      "nav-label": {
+        "displayName": "Nav Label",
+        "purpose": "Bottom-nav tab labels; 600 when active."
+      }
     },
     "shadows": [
-      { "name": "resting-lift", "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)", "purpose": "Cards, outline/primary buttons, inputs." },
-      { "name": "raised-fab", "value": "0 8px 18px -6px rgb(27 20 20 / 0.55), 0 0 0 6px var(--background)", "purpose": "Only the bottom-nav (+); the ring cuts it out of the bar." },
-      { "name": "hover-lift", "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)", "purpose": "Desktop list-item cards on hover, with translateY(-2px)." }
+      {
+        "name": "resting-lift",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Cards, outline/primary buttons, inputs."
+      },
+      {
+        "name": "raised-fab",
+        "value": "0 8px 18px -6px rgb(27 20 20 / 0.55), 0 0 0 6px var(--background)",
+        "purpose": "Only the bottom-nav (+); the ring cuts it out of the bar."
+      },
+      {
+        "name": "hover-lift",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Desktop list-item cards on hover, with translateY(-2px)."
+      }
     ],
     "motion": [
-      { "name": "billete-count", "value": "900ms exponential ease-out (1 - 2^(-10t)), integer steps", "purpose": "The billete numeral counts from the last-seen value after a new movement." },
-      { "name": "bar-grow", "value": "width 700ms ease-out", "purpose": "Billete spent bar and Inicio strip bars grow from their last-seen width." },
-      { "name": "dialog-in", "value": "220ms cubic-bezier(0.2, 0.8, 0.2, 1); from opacity 0, translateY(12px) scale(0.96)", "purpose": "Dialogs opening; backdrop fades 220ms ease-out." },
-      { "name": "press", "value": "150ms; scale(0.97) on :active", "purpose": "Buttons and the sidebar new-movement button." },
-      { "name": "nav-pill", "value": "300ms; scale 0.9 -> 1 with background", "purpose": "Active bottom-nav pill." },
-      { "name": "theme-crossfade", "value": "300ms ease on background-color, color, border-color", "purpose": "Only while switching light/dark." },
-      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce", "purpose": "All of the above skipped; values land directly." }
+      {
+        "name": "billete-count",
+        "value": "900ms exponential ease-out (1 - 2^(-10t)), integer steps",
+        "purpose": "The billete numeral counts from the last-seen value after a new movement."
+      },
+      {
+        "name": "route-enter",
+        "value": "phone: translateX(±28px)+opacity 340ms cubic-bezier(0.16, 1, 0.3, 1); same-level and desktop: translateY(10px)+opacity 280–300ms; fill-mode backwards",
+        "purpose": "Screens enter from where they belong: tabs in order, sub-pages push from the right and pop from the left (app/routeDirection.ts)."
+      },
+      {
+        "name": "list-stagger",
+        "value": "translateY(6px)+opacity 320ms, 35ms apart, capped at 210ms",
+        "purpose": "Lists appear once as lists (.stagger)."
+      },
+      {
+        "name": "bar-grow",
+        "value": "width 700ms ease-out",
+        "purpose": "Budget, goal, billete and strip bars fill from 0 on first sight, or grow from their last-seen width after a change."
+      },
+      {
+        "name": "dialog-in",
+        "value": "220ms cubic-bezier(0.2, 0.8, 0.2, 1); from opacity 0, translateY(12px) scale(0.96)",
+        "purpose": "Dialogs opening; backdrop fades 220ms ease-out."
+      },
+      {
+        "name": "press",
+        "value": "150ms; scale(0.97) on :active",
+        "purpose": "Buttons and the sidebar new-movement button."
+      },
+      {
+        "name": "nav-pill",
+        "value": "300ms; scale 0.9 -> 1 with background",
+        "purpose": "Active bottom-nav pill."
+      },
+      {
+        "name": "theme-crossfade",
+        "value": "300ms ease on background-color, color, border-color",
+        "purpose": "Only while switching light/dark."
+      },
+      {
+        "name": "billete-crossfade",
+        "value": "background-color 500ms",
+        "purpose": "The billete changes pigment (state or currency switch)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "No movement: screens cross-fade in 150ms, values and bars land directly, color changes stay."
+      }
     ],
     "breakpoints": [
-      { "name": "phone", "value": "360px" },
-      { "name": "md", "value": "768px" },
-      { "name": "lg", "value": "1024px" },
-      { "name": "2xl", "value": "1536px" },
-      { "name": "content-max", "value": "1280px" },
-      { "name": "narrow-page", "value": "672px" }
+      {
+        "name": "phone",
+        "value": "360px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      },
+      {
+        "name": "content-max",
+        "value": "1280px"
+      },
+      {
+        "name": "narrow-page",
+        "value": "672px"
+      }
     ]
   },
   "components": [
@@ -154,17 +423,49 @@
       "Rojo carreta means \"live\": the (+), primary actions, selection, focus, and \"Te pasaste\".",
       "Categories keep their own database colors, shown as a 14 px chip and a bar, never as a side stripe.",
       "Tabular figures everywhere money or counts appear. Spending is ink with a true minus sign (U+2212).",
-      "One authored motion moment: the billete counts from the value you last saw."
+      "One authored motion moment (the billete counts from the value you last saw), supported by direction-aware screen transitions."
     ],
     "rules": [
-      { "name": "The Live Red Rule", "body": "Rojo carreta marks only things that are live or destructive: the (+), primary actions, selection, focus, and being over budget. Decorative icons are neutral (muted ink or the category's own color), never red.", "section": "colors" },
-      { "name": "The Ink Spending Rule", "body": "Expense amounts are carreta ink with a typographic minus (−, U+2212), not red and not naranja. Income is billete green with \"+\". Red is saved for \"Te pasaste\".", "section": "colors" },
-      { "name": "The Never Color Alone Rule", "body": "Every state pairs a lucide icon with Spanish text: CircleCheck \"Vas bien\", TriangleAlert \"Vas justo\" / \"Cerca del límite\", OctagonAlert \"Te pasaste\". A colored field or bar is never the only signal.", "section": "colors" },
-      { "name": "The Two Inks Rule", "body": "Each red role has two tokens: the fill (`--primary`) and the ink (`--primary-ink`). Text, links, rings and carets always use the ink, so that AA holds in both modes.", "section": "colors" },
-      { "name": "The Tabular Money Rule", "body": "Every amount, percentage and count uses tabular figures (the `tabular` utility in running text, `numeral` for display figures), so columns of money align.", "section": "typography" },
-      { "name": "The Banknote Sign Rule", "body": "On the billete, the currency sign is raised and set smaller before the figure (0.74em, raised 0.24em, weight 500). A heavier weight merges the ₡ strokes into a ¢, so the sign stays at medium weight.", "section": "typography" },
-      { "name": "The Honest Figure Rule", "body": "Whole colones drop \",00\"; céntimos appear only when they exist. USD always keeps cents. Headline figures (the billete) truncate toward zero, so they never show more than there is. Negatives always use U+2212, never a hyphen.", "section": "typography" },
-      { "name": "The Flat Enamel Rule", "body": "Fields are painted, not lit: no gradients, no glass or backdrop blur, no glow, no hard offset shadows. A surface separates by pigment or by being paper on ground.", "section": "elevation" }
+      {
+        "name": "The Live Red Rule",
+        "body": "Rojo carreta marks only things that are live or destructive: the (+), primary actions, selection, focus, and being over budget. Decorative icons are neutral (muted ink or the category's own color), never red.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Spending Rule",
+        "body": "Expense amounts are carreta ink with a typographic minus (−, U+2212), not red and not naranja. Income is billete green with \"+\". Red is saved for \"Te pasaste\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Never Color Alone Rule",
+        "body": "Every state pairs a lucide icon with Spanish text: CircleCheck \"Vas bien\", TriangleAlert \"Vas justo\" / \"Cerca del límite\", OctagonAlert \"Te pasaste\". A colored field or bar is never the only signal.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Inks Rule",
+        "body": "Each red role has two tokens: the fill (`--primary`) and the ink (`--primary-ink`). Text, links, rings and carets always use the ink, so that AA holds in both modes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Every amount, percentage and count uses tabular figures (the `tabular` utility in running text, `numeral` for display figures), so columns of money align.",
+        "section": "typography"
+      },
+      {
+        "name": "The Banknote Sign Rule",
+        "body": "On the billete, the currency sign is raised and set smaller before the figure (0.74em, raised 0.24em, weight 500). A heavier weight merges the ₡ strokes into a ¢, so the sign stays at medium weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Honest Figure Rule",
+        "body": "Whole colones drop \",00\"; céntimos appear only when they exist. USD always keeps cents. Headline figures (the billete) truncate toward zero, so they never show more than there is. Negatives always use U+2212, never a hyphen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Enamel Rule",
+        "body": "Fields are painted, not lit: no gradients, no glass or backdrop blur, no glow, no hard offset shadows. A surface separates by pigment or by being paper on ground.",
+        "section": "elevation"
+      }
     ],
     "dos": [
       "Do paint state on the billete field (billete green / naranja / rojo carreta) and always pair it with the icon-plus-text badge (\"Vas bien\", \"Vas justo\", \"Te pasaste\").",
@@ -174,7 +475,7 @@
       "Do format money with `formatMoney` / `formatMoneyHeadline`: whole colones without \",00\", USD with cents, headlines truncated toward zero, negatives with U+2212, tabular figures.",
       "Do keep every touch target at 44 px or more and every text pair at WCAG AA or better, in both modes.",
       "Do self-host every font and asset; the CSP allows only self for scripts and styles.",
-      "Do respect `prefers-reduced-motion`: values land without counting or growing."
+      "Do respect `prefers-reduced-motion`: no movement; screens cross-fade in 150 ms; values and bars land directly."
     ],
     "donts": [
       "Don't put category color on a colored side stripe or border-left accent; use the chip and the bar.",
@@ -183,7 +484,7 @@
       "Don't signal a state by color alone.",
       "Don't use gradients, glass, backdrop blur, glow or hard offset shadows.",
       "Don't repeat the filete outside the billete (the app icon is a billete, so it carries one too).",
-      "Don't add page or list entrance animations, and don't persist last-seen figures beyond memory.",
+      "Don't add entrance motion outside the route wrapper and `.stagger` lists (no scroll reveals, hover lifts or per-card choreography), and don't persist last-seen figures beyond memory.",
       "Don't load fonts, icons or styles from a CDN.",
       "Don't turn the billete's opening sentence (\"Te quedan\") into a general eyebrow or kicker label for other surfaces."
     ]

@@ -42,7 +42,7 @@ export function CategoryStrips({
     .sort((a, b) => a.left - b.left || b.spent - a.spent)
   if (items.length === 0) return null
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="stagger flex flex-col gap-2">
       {items.slice(0, max).map(({ r, limit, spent, left, cat }) => {
         const over = left < 0
         const pct = limit > 0 ? Math.min(100, Math.round((spent * 100) / limit)) : 100
@@ -52,7 +52,7 @@ export function CategoryStrips({
           <li key={r.category_id}>
             <Link
               to={`/movimientos?categoria=${r.category_id}`}
-              className="flex min-h-16 flex-col justify-center gap-2 rounded-2xl bg-card px-4 py-3 transition-colors hover:bg-secondary"
+              className="flex min-h-16 flex-col justify-center gap-2 rounded-2xl bg-card px-4 py-3 transition-[background-color,transform] duration-150 hover:bg-secondary motion-safe:active:scale-[0.985]"
             >
               {/* Narrow screens: the amount wraps under the name instead of truncating it. */}
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1">

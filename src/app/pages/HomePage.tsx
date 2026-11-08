@@ -139,7 +139,7 @@ export function HomePage() {
           )}
         </div>
 
-        <div className="flex flex-col gap-4">
+        <div className="stagger flex flex-col gap-4">
           <RecentCard month={month} />
           <SavingsSummaryCard />
           {active.length > 0 && (

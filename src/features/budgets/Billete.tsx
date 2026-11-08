@@ -106,7 +106,10 @@ export function Billete({ currency, limit, spent, month, monthName, now }: Props
   return (
     <section
       aria-label={`Presupuesto del mes en ${currency}: ${BILLETE_LABEL[state]}`}
-      className={cn('relative overflow-hidden rounded-[20px] p-5 sm:p-6', FIELD[state])}
+      className={cn(
+        'relative overflow-hidden rounded-[20px] p-5 transition-colors duration-500 sm:p-6',
+        FIELD[state],
+      )}
     >
       <p className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-black/20 px-3 py-1.5 text-sm font-bold">
         <Icon className="size-4" aria-hidden />

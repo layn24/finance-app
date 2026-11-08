@@ -1,11 +1,13 @@
 import { CalendarClock, CircleCheck, Info, TrendingUp } from 'lucide-react'
 
 import { formatMoney, type Currency } from '@/lib/money'
+import { useGrowFrom } from '@/hooks/useChangeFrom'
 import { cn } from '@/lib/utils'
 import type { GoalPlan } from './plan'
 
 export function GoalBar({ plan, label }: { plan: GoalPlan; label: string }) {
   const width = Math.min(plan.pct, 100)
+  const shown = useGrowFrom(null, width)
   return (
     <div
       role="progressbar"
@@ -17,8 +19,11 @@ export function GoalBar({ plan, label }: { plan: GoalPlan; label: string }) {
       className="h-3 w-full overflow-hidden rounded-full bg-secondary"
     >
       <div
-        className={cn('h-full rounded-full', plan.state === 'done' ? 'bg-income' : 'bg-note-ok')}
-        style={{ width: `${width}%` }}
+        className={cn(
+          'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out',
+          plan.state === 'done' ? 'bg-income' : 'bg-note-ok',
+        )}
+        style={{ width: `${shown}%` }}
       />
     </div>
   )
