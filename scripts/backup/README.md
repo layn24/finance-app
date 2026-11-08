@@ -11,51 +11,122 @@
 
 ## Configuración (una vez)
 
-### 1. Clave de cifrado (en tu computadora)
+Todo se hace en el navegador (GitHub y Supabase) y en **PowerShell** de Windows. Cada paso
+dice dónde hacer clic y qué deberías ver al final.
 
-```sh
-scoop install rage                      # implementación compatible de age (o: age)
-rage-keygen -o finanzas-backup-key.txt  # imprime "Public key: age1..."
-```
+### 1. Clave de cifrado (`age`)
 
-- Pega la **clave pública** (`age1...`) en `scripts/backup/age-recipients.txt` (es pública;
-  puede ir al repo).
-- Guarda `finanzas-backup-key.txt` (clave **privada**) en tu gestor de contraseñas **y** en
-  una copia offline (USB). Sin ella los respaldos no se pueden abrir. Nunca al repo.
+1. Abre PowerShell **fuera** de la carpeta del proyecto (el repo es público):
+   ```powershell
+   cd $env:USERPROFILE\Documents
+   scoop install rage
+   rage-keygen -o finanzas-backup-key.txt
+   ```
+2. ✅ Debe verse una línea `Public key: age1...` (62 caracteres).
+3. Pega esa clave **pública** en `scripts/backup/age-recipients.txt` (una por línea, puede ir
+   al repo) y haz commit + push.
+4. Guarda `finanzas-backup-key.txt` (clave **privada**) en tu gestor de contraseñas **y** en
+   una USB. Sin ella los respaldos no se pueden abrir. Nunca dentro de la carpeta del repo
+   (está en `.gitignore` por si acaso).
 
 ### 2. Repo privado para los respaldos
 
-GitHub → New repository → `finance-backups`, **Private**, marca _Add a README_ (el workflow
-no puede clonar un repo vacío).
+1. Abre <https://github.com/new>.
+2. **Repository name:** `finance-backups`.
+3. Marca **Private** (no Public).
+4. En **Initialize this repository with:** activa **Add a README file** (el workflow no
+   puede clonar un repo vacío).
+5. Botón verde **Create repository** (abajo).
+6. ✅ Debe verse <https://github.com/layn24/finance-backups> con un candado 🔒 junto al nombre
+   y un archivo `README.md`.
 
-### 3. Deploy key (permiso de escritura solo sobre ese repo)
+### 3. Deploy key (permiso de escritura solo sobre `finance-backups`)
 
-```sh
-ssh-keygen -t ed25519 -N "" -C "finance-app backups" -f finance-backups-deploy
+**3a. Crear la clave** — en PowerShell, en una carpeta temporal (no en el repo):
+
+```powershell
+cd $env:TEMP
+ssh-keygen -t ed25519 -C "finance-app backups" -f finance-backups-deploy
 ```
 
-- `finance-backups` → Settings → Deploy keys → Add: pega `finance-backups-deploy.pub`,
-  marca **Allow write access**.
-- `finance-app` → Settings → Secrets and variables → Actions → New secret
-  `BACKUP_DEPLOY_KEY` = contenido de `finance-backups-deploy` (la privada). Luego borra
-  ambos archivos de tu computadora.
+Cuando pida _passphrase_, presiona **Enter dos veces** sin escribir nada (Actions la usa
+sin contraseña; en PowerShell 5.1 el `-N ""` no funciona porque descarta el argumento vacío).
+✅ Se crean `finance-backups-deploy` (privada) y `finance-backups-deploy.pub` (pública).
 
-### 4. Conexión a la base
+**3b. Clave pública → repo `finance-backups`**
 
-Supabase → **Connect** → _Session pooler_ (puerto **5432**; el _transaction pooler_ 6543 no
-sirve para `pg_dump`). Reemplaza `[YOUR-PASSWORD]` por la contraseña de la base (si no la
-recuerdas: Project Settings → Database → Reset database password).
+1. `Get-Content finance-backups-deploy.pub | Set-Clipboard` (copia al portapapeles).
+2. Abre <https://github.com/layn24/finance-backups/settings/keys> (o: en el repo, pestaña
+   **Settings** arriba a la derecha → menú izquierdo, sección _Security_ → **Deploy keys**).
+3. Botón **Add deploy key** (arriba a la derecha).
+4. **Title:** `finance-app backups` · **Key:** pega (Ctrl+V).
+5. Marca **Allow write access** (sin esto el backup no puede subir el archivo).
+6. Botón **Add key**. ✅ Aparece en la lista con la etiqueta _Read/write_.
 
-`finance-app` → Settings → Secrets → Actions → `SUPABASE_DB_URL` = esa cadena completa.
+**3c. Clave privada → secreto en `finance-app`**
+
+1. `Get-Content finance-backups-deploy -Raw | Set-Clipboard`
+2. Abre <https://github.com/layn24/finance-app/settings/secrets/actions> (o: repo
+   `finance-app` → **Settings** → menú izquierdo, sección _Security_ → **Secrets and
+   variables** → **Actions**).
+3. Botón verde **New repository secret** (pestaña _Secrets_, no _Variables_).
+4. **Name:** `BACKUP_DEPLOY_KEY` · **Secret:** pega todo, incluidas las líneas
+   `-----BEGIN OPENSSH PRIVATE KEY-----` y `-----END OPENSSH PRIVATE KEY-----`.
+5. Botón **Add secret**. ✅ `BACKUP_DEPLOY_KEY` aparece en _Repository secrets_.
+6. Borra los dos archivos:
+   ```powershell
+   Remove-Item $env:TEMP\finance-backups-deploy, $env:TEMP\finance-backups-deploy.pub
+   ```
+
+### 4. Conexión a la base (`SUPABASE_DB_URL`)
+
+**4a. Copiar la cadena de conexión**
+
+1. Abre <https://supabase.com/dashboard/projects> y entra al proyecto de la app.
+2. Botón **Connect** en la barra superior (junto al nombre del proyecto, arriba).
+3. En la ventana, pestaña **Connection String**. Tipo: **URI**.
+4. En **Method** elige **Session pooler** (puerto **5432**). No uses _Direct connection_
+   (es solo IPv6 y Actions no la alcanza) ni _Transaction pooler_ (6543, no sirve para
+   `pg_dump`).
+5. Copia la cadena. Tiene esta forma:
+   `postgresql://postgres.<ref>:[YOUR-PASSWORD]@aws-0-<región>.pooler.supabase.com:5432/postgres`
+6. Reemplaza `[YOUR-PASSWORD]` (incluidos los corchetes) por la contraseña de la base.
+   Si no la recuerdas: menú izquierdo **Project Settings** (engranaje, abajo) →
+   **Database** → **Reset database password**. No afecta la app (usa la anon key).
+   Si la contraseña tiene `@ : / ? # %`, cámbiala por una solo con letras y números, o
+   esos caracteres rompen la URL.
+
+**4b. Guardarla como secreto**
+
+1. Abre <https://github.com/layn24/finance-app/settings/secrets/actions>.
+2. **New repository secret** → **Name:** `SUPABASE_DB_URL` · **Secret:** la cadena completa.
+3. **Add secret**. ✅ En _Repository secrets_ se ven `BACKUP_DEPLOY_KEY` y `SUPABASE_DB_URL`.
 
 ### 5. Probar
 
-`finance-app` → Actions → **Keep-alive** → Run workflow (debe terminar en verde), y luego
-**Backup** → Run workflow: en `finance-backups/weekly/` aparece `finanzas-AAAA-MM-DD.tar.gz.age`.
+**5a. Keep-alive**
+
+1. Abre <https://github.com/layn24/finance-app/actions/workflows/keepalive.yml> (o: pestaña
+   **Actions** del repo → en el menú izquierdo, debajo de _All workflows_, clic en
+   **Keep-alive**; si no se ve, clic en **Show more workflows…**).
+2. A la derecha, encima de la lista de ejecuciones, aparece la franja _"This workflow has a
+   workflow_dispatch event trigger."_ con el botón **Run workflow ▾** → clic → deja
+   _Branch: main_ → botón verde **Run workflow**.
+3. Recarga a los ~5 s: aparece una ejecución nueva. ✅ Termina con ✓ verde en < 1 min.
+   Si sale ✗ roja, abre la ejecución → job **Query the database** y revisa el error (casi
+   siempre la contraseña o el pooler equivocado en `SUPABASE_DB_URL`).
+
+**5b. Backup**
+
+1. Abre <https://github.com/layn24/finance-app/actions/workflows/backup.yml> y repite el
+   paso 2 (**Run workflow ▾** → **Run workflow**).
+2. ✅ Termina en verde en ~2–3 min.
+3. Abre <https://github.com/layn24/finance-backups/tree/main/weekly>: ✅ debe haber
+   `finanzas-AAAA-MM-DD.tar.gz.age` con la fecha de hoy.
 
 > GitHub desactiva los workflows programados de un repo **público** tras 60 días sin
-> commits (avisa por correo antes). Cualquier push los reactiva; también se reactivan desde
-> la pestaña Actions.
+> commits (avisa por correo antes). Cualquier push los reactiva; también desde la página del
+> workflow (paso 5a.1) con el botón **Enable workflow**.
 
 ## Restaurar
 
