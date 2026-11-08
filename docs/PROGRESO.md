@@ -4,14 +4,25 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-08
-**Fase actual:** Fase 10 — PWA, offline y pulido
-**Estado:** 🟢 Completa en local (commit + push); falta que el usuario la pruebe en el teléfono
+**Fase actual:** Fase 11 — Operación
+**Estado:** 🟡 Código listo (commit + push); falta la configuración del usuario (clave age, repo privado, secretos) y `db push` de 0011
 
 ## Siguiente paso
 
-1. Usuario: probar en el teléfono (modo avión → registrar gasto → "Por enviar" → quitar modo avión → se envía solo).
-2. Después: "Ejecuta la Fase 11" (keep-alive, backup cifrado semanal a bucket privado, checklist de seguridad).
-3. Pendiente (cuando el usuario lo pida): **rediseño completo de la UI** — ver plan abajo.
+1. Usuario: `supabase db push --remote` (aplica `0011_retention_jobs.sql`: retención diaria con pg_cron).
+2. Usuario: configuración de respaldo/keep-alive según `scripts/backup/README.md` (clave age con `rage-keygen`, repo privado `finance-backups` con README, deploy key, secretos `BACKUP_DEPLOY_KEY` y `SUPABASE_DB_URL`); pasar la clave **pública** `age1…` para ponerla en `scripts/backup/age-recipients.txt`.
+3. Ejecutar a mano Keep-alive y Backup desde Actions y verificar el archivo en `finance-backups/weekly/`.
+4. Usuario: revisar Security Advisor tras 0009–0011.
+5. Después: rediseño completo de la UI (plan abajo). Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
+
+## Fase 11 — criterios de aceptación
+
+- [x] Keep-alive diario (`keepalive.yml`, `psql` con `SUPABASE_DB_URL`, solo un `count(*)`)
+- [x] Backup semanal (`backup.yml` + `scripts/backup/backup.sh`): dump roles/esquema/datos (`public` + usuarios `auth`, sin sesiones/tokens/rate-limit), verificación de tablas, `age -R` → repo privado (últimos 12) con deploy key; nunca artifact (repo público)
+- [x] **Restauración probada** en local (`restore-local.sh`): conteos idénticos antes/después (usuarios, MFA, cuentas, categorías, movimientos, presupuestos, metas, bitácora) y login 200 con los datos restaurados
+- [x] Retención con pg_cron (migración 0011, pgTAP `08_retention`): bitácora de correos > 90 días y ventanas de rate limit viejas; 216 pgTAP
+- [x] Checklist de SEGURIDAD §9 revisado (signups 422 y `anon` 42501 verificados en producción; headers verificados); quedan Security Advisor (usuario) y primera ejecución real del backup
+- [ ] Configuración del usuario + primera ejecución en la nube
 
 ## Plan guardado: rediseño completo de la UI (opción 2, elegida por el usuario para más adelante)
 
@@ -23,17 +34,6 @@ Nueva paleta, tipografía, formas, tarjetas y navegación (no solo cambio de col
 4. **Pulido y verificación:** contraste AA, modo oscuro, capturas en 390/768/1280/1920, 175 tests + 8 E2E (axe).
 
 No cambia: funcionalidad, datos, colores propios de cada categoría (están en la BD), reglas de CLAUDE.md (≥ 44 px, AA, mobile-first).
-
-## Fase 10 — criterios de aceptación
-
-- [x] Cola offline (IndexedDB, sin dependencias): solo movimientos NUEVOS manuales; id generado en el dispositivo (reenviar nunca duplica: 23505 = ya llegó); se envía al volver la conexión, al abrir y al volver a la app; rechazos del servidor quedan marcados para que el usuario decida; aviso "Sin conexión"/"N por enviar", sección "Por enviar" en Movimientos; cerrar sesión avisa si hay pendientes (borra la cola)
-- [x] Aviso de nueva versión fuera de React: el SW se registra en `main.tsx` antes de cargar la app; si el bundle falla al cargar, pantalla "No se pudo cargar la app" (DOM puro) con Reintentar → "Actualizar a la nueva versión" (cierra el problema abierto de la Fase 3)
-- [x] Modo oscuro verificado con axe en 14 pantallas
-- [x] Accesibilidad: axe WCAG 2.1 AA sin violaciones serias/críticas en claro y oscuro; objetivos ≥ 44 px (enlaces dentro de frases exentos); sin scroll horizontal
-- [x] E2E Playwright (Pixel 7, build de producción con CSP vía `vite preview`, Supabase local): login + TOTP, gasto en 4 toques, offline → envío al reconectar sin duplicar, a11y claro/oscuro, cerrar sesión limpia; job `e2e` en CI
-- [x] Categoría obligatoria en gastos/ingresos; moneda fija en importados ₡/$ (pedido del usuario al cerrar la Fase 9)
-- [x] Pedidos del usuario tras probar: (1) sin conexión, "Sin conexión a internet" en vez del spinner (`LoadingBlock`/`ErrorBlock` + Inicio sin saldos en cero); (2) diseño de escritorio/tablet: Inicio en 2 columnas, Movimientos con filtros laterales, formulario de movimiento en 2 columnas, listas → cuadrícula de tarjetas (`src/lib/layout.ts`), formularios simples centrados, detalles de meta/préstamo en 2 columnas, Ajustes/Gmail en cuadrícula; (3) eliminar varios movimientos a la vez (modo Seleccionar, pagos de préstamo excluidos); (4) animaciones: entrada de pantalla, listas escalonadas, barras que se llenan, diálogos, botones, barra inferior, cambio de tema — todo desactivado con `prefers-reduced-motion`
-- [x] 173 tests unitarios/componentes, 8 E2E (incluye 768/1280/1920 sin scroll horizontal y borrado múltiple)
 
 ## Fase 0 — checklist
 
@@ -105,3 +105,4 @@ No cambia: funcionalidad, datos, colores propios de cada categoría (están en l
 - 2026-11-07 — Fase 7 ✅: préstamos Debo/Me deben, cuota francesa y amortización con BigInt (tests contra casos publicados), pagos con capital/interés/cargos, `record/update/delete_loan_payment()` con movimiento vinculado, fecha de devolución (`due_date`) y aviso de vencido; edición de pagos y aportes; barra inferior oculta al escribir. Migraciones 0005–0007.
 - 2026-11-07 — Fase 8 ✅: Resumen (KPIs, tendencia 6 meses con Recharts lazy, ranking, tabla con estado, CSV), vistas `v_daily_summary`/`v_category_spend`, test de aceptación de totales, barrido de 26 rutas en 4 anchos; últimos movimientos filtrados por moneda.
 - 2026-11-07 — Fase 9 ✅: Edge Function `ingest-receipt` (HMAC, idempotencia, rate limit), Apps Script con parsers BAC (SINPE recibido/enviado, pago de servicios, tarjeta), "Por revisar", reglas de comercio, Ajustes → Gmail, compras en otra moneda (0010); migraciones 0009–0010; validado por el usuario con correos reales.
+- 2026-11-08 — Fase 10 ✅: cola offline (IndexedDB), aviso de versión fuera de React (+ arreglo de "Actualizar" sin efecto), E2E Playwright + axe en CI, diseño de escritorio/tablet, borrado múltiple, animaciones, estilo más llamativo (Impeccable) y fondo decorativo.

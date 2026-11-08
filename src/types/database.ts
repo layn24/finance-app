@@ -420,6 +420,9 @@ isOneToOne: false
 "record_loan_payment":
 { Args: { "p_account_id"?: string,"p_category_id"?: string,"p_fees_minor"?: number,"p_interest_minor": number,"p_loan_id": string,"p_note"?: string,"p_paid_at": string,"p_principal_minor": number }; Returns: string
                            },
+"run_retention":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "seed_default_categories":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

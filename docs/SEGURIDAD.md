@@ -95,32 +95,37 @@ Añadir también `<meta name="robots" content="noindex,nofollow">` y `robots.txt
 
 ## 6. Repositorio y CI
 
-- Repo **privado**; _secret scanning_, _push protection_, Dependabot (npm + GitHub Actions).
+- Repo **público** desde 2026-11-06 (decisión del usuario): no hay secretos en el código; _secret scanning_, _push protection_, Dependabot (npm + GitHub Actions). Por ser público, nada sensible puede quedar como artifact de Actions.
 - CI: `pnpm install --frozen-lockfile`, lint, typecheck, test, build, `pnpm audit --audit-level=high`, **gitleaks**, tests pgTAP de RLS.
 - Acciones de terceros fijadas por SHA.
 - Rama `main` protegida; deploy a producción solo desde `main`.
 
 ## 7. Backups
 
-- Workflow semanal: `supabase db dump` (o `pg_dump` con la _connection string_ en GitHub Secrets) → `age -r <clave_pública>` → artifact con retención de 30 días.
+- Workflow semanal (`backup.yml`): `supabase db dump` (roles, esquema, datos de `public` + usuarios de `auth`, **sin** sesiones ni tokens) con la _connection string_ en GitHub Secrets → `age -R scripts/backup/age-recipients.txt` → repo **privado** `finance-backups` (últimos 12) vía deploy key con escritura solo en ese repo. Nunca como artifact (el repo es público).
 - Clave privada `age` **solo en tu computadora** (y una copia offline).
-- Probar restauración en un proyecto local (`supabase start`) al menos una vez.
+- Restauración probada en local (`scripts/backup/restore-local.sh`): conteos idénticos y login con MFA funcionando. Guía: `scripts/backup/README.md`.
+- Keep-alive diario (`keepalive.yml`) para que Supabase Free no pause el proyecto.
 
 ## 8. Privacidad y tus datos
 
-- Exportar todos los datos (CSV/JSON) desde Ajustes.
-- Botón "Eliminar todos mis datos" (con doble confirmación + TOTP).
+- Exportar todos los datos (CSV/JSON) desde Ajustes. _Pendiente: hoy hay CSV por mes en Resumen; el respaldo semanal cubre la copia completa._
+- Botón "Eliminar todos mis datos" (con doble confirmación + TOTP). _Pendiente._
 - No se guardan cuerpos de correos, ni números completos de tarjeta (solo últimos 4).
-- Retención de `email_ingest_log`: 90 días (job programado con `pg_cron`).
+- Retención de `email_ingest_log`: 90 días (job diario `finanzas-retention` con `pg_cron`, migración 0011).
 
 ## 9. Checklist antes de usar con datos reales
 
-- [ ] Signups desactivados
-- [ ] MFA obligatorio funcionando
-- [ ] Tests RLS pasan (usuario B no ve datos de A; `anon` no ve nada)
-- [ ] Security Advisor de Supabase sin alertas
-- [ ] Headers verificados en https://securityheaders.com
-- [ ] `service_role` no aparece en el bundle (`grep` sobre `dist/`)
-- [ ] Ingesta: firma inválida → 401, replay → 401, duplicado → no inserta
-- [ ] Backup generado y restauración probada
-- [ ] Cerrar sesión borra caché local
+Revisado en la Fase 11 (2026-11-08):
+
+- [x] Signups desactivados — verificado en producción: `signup` responde 422 `signup_disabled`
+- [x] MFA obligatorio funcionando — aal2 en todas las políticas; E2E con TOTP
+- [x] Tests RLS pasan (usuario B no ve datos de A; `anon` no ve nada) — 216 pgTAP; en producción `anon` recibe 42501
+- [ ] Security Advisor de Supabase sin alertas — revisar en el panel tras las migraciones 0009–0011
+- [x] Headers verificados — CSP, HSTS (preload), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP
+- [x] `service_role` no aparece en el bundle — chequeo en CI
+- [x] Ingesta: firma inválida → 401, replay → 401, duplicado → no inserta — tests Deno + E2E local
+- [ ] Backup generado y restauración probada — restauración probada en local; falta la primera ejecución en la nube (configuración del usuario)
+- [x] Cerrar sesión borra caché local — E2E `logout.spec.ts`
+
+Pendientes conocidos fuera del checklist: exportación completa y "Eliminar todos mis datos" (§8), modo privado y desbloqueo con WebAuthn (§3).

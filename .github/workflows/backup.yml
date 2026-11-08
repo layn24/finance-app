@@ -1,0 +1,69 @@
+name: Backup
+
+# Weekly encrypted backup (docs/SEGURIDAD.md §7). The repo is public, so the backup never
+# becomes an artifact here: it is encrypted with age and pushed to a PRIVATE repo.
+on:
+  schedule:
+    - cron: '23 9 * * 0' # Sundays 09:23 UTC (03:23 in Costa Rica)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  BACKUP_REPO: layn24/finance-backups
+  KEEP: 12 # weekly backups kept in the private repo
+
+jobs:
+  backup:
+    name: Dump, encrypt and store
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Third-party actions pinned by commit SHA (docs/SEGURIDAD.md §6).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
+        with:
+          version: 3.0.0
+
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Dump and encrypt
+        id: dump
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing secret SUPABASE_DB_URL (scripts/backup/README.md)"
+            exit 1
+          fi
+          file="$(scripts/backup/backup.sh "$RUNNER_TEMP/out" "$SUPABASE_DB_URL" | tail -n 1)"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.BACKUP_REPO }}
+          ssh-key: ${{ secrets.BACKUP_DEPLOY_KEY }}
+          path: backups-repo
+
+      - name: Store (keep the last ${{ env.KEEP }})
+        working-directory: backups-repo
+        env:
+          FILE: ${{ steps.dump.outputs.file }}
+        run: |
+          mkdir -p weekly
+          cp "$FILE" weekly/
+          ls -1 weekly/*.age | sort | head -n -"$KEEP" | xargs -r git rm -q --
+          git add weekly
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Backup $(date -u +%Y-%m-%d)"
+          git push -q
+          echo "Stored $(basename "$FILE") ($(du -h "$FILE" | cut -f1)) in $BACKUP_REPO" >> "$GITHUB_STEP_SUMMARY"

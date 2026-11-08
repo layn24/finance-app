@@ -1,0 +1,29 @@
+name: Keep-alive
+
+# Supabase Free pauses a project after ~7 days without activity. A tiny daily query keeps it
+# awake (the weekly backup alone would be too close to the limit).
+on:
+  schedule:
+    - cron: '17 14 * * *' # every day 14:17 UTC (08:17 in Costa Rica)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Query the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: select count(*) from categories
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Missing secret SUPABASE_DB_URL (scripts/backup/README.md)"
+            exit 1
+          fi
+          # Only a count leaves the database; nothing is printed but "ok".
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tAc 'select count(*) from public.categories' >/dev/null
+          echo ok
