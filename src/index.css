@@ -36,6 +36,11 @@
   --sidebar-active: rgb(255 255 255 / 0.1);
   --sidebar-highlight: #5eead4;
   --sidebar-highlight-foreground: #042f2e;
+  /* App backdrop: two soft light sources from the palette (teal + the chart violet) and a
+     faint dot grid. Cards stay opaque on top, so text contrast never depends on it. */
+  --backdrop-a: rgb(20 184 166 / 0.3);
+  --backdrop-b: rgb(98 80 214 / 0.16);
+  --backdrop-dot: rgb(15 118 110 / 0.16);
   /* Chart series — validated as a pair (dataviz validate_palette, light surface #fff). */
   --chart-spend: #0d9488;
   --chart-budget: #6250d6;
@@ -75,6 +80,9 @@
   --sidebar-active: rgb(255 255 255 / 0.08);
   --sidebar-highlight: #5eead4;
   --sidebar-highlight-foreground: #042f2e;
+  --backdrop-a: rgb(45 212 191 / 0.16);
+  --backdrop-b: rgb(144 133 233 / 0.13);
+  --backdrop-dot: rgb(255 255 255 / 0.07);
   /* Same hues stepped for the dark surface #131c20 (validated). */
   --chart-spend: #1aa595;
   --chart-budget: #9085e9;
@@ -287,5 +295,36 @@
       background-color 0.3s ease,
       color 0.3s ease,
       border-color 0.3s ease !important;
+  }
+}
+
+/* Decorative layer behind every screen of the app (AppLayout). Fixed, never interactive. */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(42rem 26rem at 88% -6%, var(--backdrop-a), transparent 70%),
+    radial-gradient(30rem 22rem at -4% 4%, var(--backdrop-b), transparent 70%);
+}
+.app-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, var(--backdrop-dot) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, #000, transparent 45%);
+}
+@media (min-width: 1024px) {
+  .app-backdrop {
+    left: 16rem; /* starts after the sidebar */
+    background:
+      radial-gradient(60rem 34rem at 92% -8%, var(--backdrop-a), transparent 70%),
+      radial-gradient(44rem 30rem at 0% 0%, var(--backdrop-b), transparent 70%),
+      radial-gradient(50rem 30rem at 60% 110%, var(--backdrop-a), transparent 70%);
+  }
+  .app-backdrop::before {
+    mask-image: linear-gradient(to bottom, #000, transparent 60%);
   }
 }
