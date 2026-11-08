@@ -70,14 +70,14 @@ export function GoalFormPage() {
   if ((id && goals.isPending) || accounts.isPending)
     return (
       <>
-        <PageHeader title={title} back={back} />
+        <PageHeader narrow title={title} back={back} />
         <LoadingBlock />
       </>
     )
   if ((id && goals.isError) || accounts.isError)
     return (
       <>
-        <PageHeader title={title} back={back} />
+        <PageHeader narrow title={title} back={back} />
         <ErrorBlock
           onRetry={() => {
             void goals.refetch()
@@ -90,7 +90,7 @@ export function GoalFormPage() {
   if (id && !goal)
     return (
       <>
-        <PageHeader title={title} back={back} />
+        <PageHeader narrow title={title} back={back} />
         <p className="text-muted-foreground">La meta no existe.</p>
       </>
     )
@@ -176,11 +176,11 @@ function GoalForm({
 
   return (
     <>
-      <PageHeader title={title} back={back} />
+      <PageHeader narrow title={title} back={back} />
       <form
         onSubmit={handleSubmit((v) => persist(v, goal?.archived ?? false))}
         noValidate
-        className="flex max-w-lg flex-col gap-4"
+        className="mx-auto flex w-full max-w-2xl flex-col gap-4"
       >
         <Card>
           <CardContent className="flex flex-col gap-4 pt-5">

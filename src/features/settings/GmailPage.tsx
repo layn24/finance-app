@@ -33,13 +33,15 @@ export function GmailPage() {
   return (
     <>
       <PageHeader title="Gmail" back="/ajustes" />
-      <div className="flex max-w-2xl flex-col gap-4">
-        <StatusCard
-          log={log.data}
-          pending={log.isPending}
-          failed={log.isError}
-          onRetry={() => void log.refetch()}
-        />
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+        <div className="lg:row-span-2">
+          <StatusCard
+            log={log.data}
+            pending={log.isPending}
+            failed={log.isError}
+            onRetry={() => void log.refetch()}
+          />
+        </div>
         <SecretCard />
         <SetupCard />
       </div>

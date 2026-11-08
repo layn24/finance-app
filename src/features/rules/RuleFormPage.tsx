@@ -37,14 +37,14 @@ export function RuleFormPage() {
   if (rules.isPending || categories.isPending || accounts.isPending)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/reglas" />
+        <PageHeader narrow title={title} back="/ajustes/reglas" />
         <LoadingBlock />
       </>
     )
   if (rules.isError || categories.isError || accounts.isError)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/reglas" />
+        <PageHeader narrow title={title} back="/ajustes/reglas" />
         <ErrorBlock onRetry={() => void rules.refetch()} />
       </>
     )
@@ -52,7 +52,7 @@ export function RuleFormPage() {
   if (id && !rule)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/reglas" />
+        <PageHeader narrow title={title} back="/ajustes/reglas" />
         <p className="text-muted-foreground">La regla no existe.</p>
       </>
     )
@@ -121,8 +121,8 @@ function RuleForm({
   const income = categories.filter((c) => c.kind === 'income')
   return (
     <>
-      <PageHeader title={title} back="/ajustes/reglas" />
-      <form onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-4">
+      <PageHeader narrow title={title} back="/ajustes/reglas" />
+      <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <Card>
           <CardContent className="flex flex-col gap-4 pt-5">
             <div className="flex flex-col gap-2">

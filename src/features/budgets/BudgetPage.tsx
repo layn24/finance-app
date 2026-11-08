@@ -11,6 +11,7 @@ import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { addMonths, formatMonth, monthKey, parseMonthParam } from '@/lib/dates'
 import { formatMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { LIST_GRID, LIST_ITEM } from '@/lib/layout'
 import { useBudgetProgress, useCopyPreviousMonth, usePreviousMonthKeys } from './api'
 import { BudgetBar, BudgetStateBadge } from './BudgetBar'
 import { budgetStatus, limitOf, summarizeBudgets } from './status'
@@ -70,8 +71,8 @@ export function BudgetPage() {
           </Button>
         }
       />
-      <div className="flex max-w-3xl flex-col gap-4">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2 md:max-w-md">
           <Button variant="ghost" size="icon" aria-label="Mes anterior" onClick={() => go(-1)}>
             <ChevronLeft aria-hidden />
           </Button>
@@ -106,7 +107,7 @@ export function BudgetPage() {
           </EmptyBlock>
         ) : (
           <>
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
               {totals.map((t) => {
                 const status = budgetStatus(t.spent, t.limit)
                 return (
@@ -133,7 +134,7 @@ export function BudgetPage() {
               })}
             </div>
 
-            <Card className="divide-y overflow-hidden">
+            <Card className={LIST_GRID}>
               {rows.map((r) => {
                 const category = categoryMap.get(r.category_id)
                 const limit = limitOf(r)
@@ -144,7 +145,7 @@ export function BudgetPage() {
                   <Link
                     key={r.budget_id}
                     to={`/presupuesto/${r.budget_id}?mes=${monthParam(month)}`}
-                    className="flex flex-col gap-2 px-4 py-3 hover:bg-secondary"
+                    className={cn('flex flex-col gap-2 px-4 py-3 hover:bg-secondary', LIST_ITEM)}
                   >
                     <div className="flex items-center gap-3">
                       <CategoryIcon icon={category?.icon} color={category?.color} />

@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card'
 import { formatDate, toLocalDateKey } from '@/lib/dates'
 import { CURRENCIES, formatMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { CARD_GRID, KPI_GRID, TABS_WIDTH } from '@/lib/layout'
 import {
   directionParam,
   effectiveInstallment,
@@ -44,7 +45,11 @@ export function LoansPage() {
   )
 
   const tabs = (
-    <div role="tablist" aria-label="Tipo de préstamo" className="grid grid-cols-2 gap-2">
+    <div
+      role="tablist"
+      aria-label="Tipo de préstamo"
+      className={cn('grid grid-cols-2 gap-2', TABS_WIDTH)}
+    >
       {TABS.map((t) => (
         <button
           key={t.value}
@@ -96,7 +101,7 @@ export function LoansPage() {
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {tabs}
         {ofKind.length === 0 ? (
           <EmptyBlock
@@ -117,7 +122,7 @@ export function LoansPage() {
         ) : (
           <>
             {totals.length > 0 && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className={KPI_GRID}>
                 {totals.map((t) => (
                   <Card key={t.currency} className="p-4">
                     <p className="text-sm text-muted-foreground">
@@ -135,7 +140,7 @@ export function LoansPage() {
                 ))}
               </div>
             )}
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className={CARD_GRID}>
               {active.map((l) => (
                 <LoanCard key={l.loan_id} loan={l} />
               ))}
@@ -145,7 +150,7 @@ export function LoansPage() {
                 <h2 id="closed-loans" className="px-1 text-sm font-medium text-muted-foreground">
                   Pagados o cancelados
                 </h2>
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className={CARD_GRID}>
                   {closed.map((l) => (
                     <LoanCard key={l.loan_id} loan={l} />
                   ))}
@@ -175,7 +180,7 @@ function LoanCard({ loan }: { loan: LoanBalance }) {
       to={`/prestamos/${loan.loan_id}`}
       className="block min-w-0 rounded-[18px] focus-visible:outline-2"
     >
-      <Card className="flex h-full flex-col gap-3 p-4 hover:bg-secondary/60">
+      <Card className="flex h-full flex-col gap-3 p-4 transition-[transform,box-shadow,background-color] hover:bg-secondary/60 hover:shadow-md motion-safe:hover:-translate-y-0.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col">
             <span className="truncate font-medium">{loan.counterparty}</span>

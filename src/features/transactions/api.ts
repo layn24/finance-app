@@ -23,7 +23,7 @@ export type TxInput = Pick<
 >
 
 const COLUMNS =
-  'id, kind, account_id, to_account_id, category_id, amount_minor, to_amount_minor, currency, occurred_at, merchant, note, source, status' as const
+  'id, kind, account_id, to_account_id, category_id, amount_minor, to_amount_minor, currency, occurred_at, merchant, note, source, status, loan_payment_id' as const
 export type TxRow = Pick<
   Transaction,
   | 'id'
@@ -39,7 +39,10 @@ export type TxRow = Pick<
   | 'note'
   | 'source'
   | 'status'
->
+> & {
+  /** Set when the movement belongs to a loan payment (managed from Préstamos). */
+  loan_payment_id?: string | null
+}
 
 export const PAGE_SIZE = 50
 
@@ -186,6 +189,21 @@ export function useDeleteTransaction() {
     mutationFn: async (id: string) => {
       const { error } = await supabase.from('transactions').delete().eq('id', id)
       if (error) throw error
+    },
+    onSuccess: invalidate,
+  })
+}
+
+/** Deletes several movements at once (in chunks, to keep URLs short). RLS limits it to own rows. */
+export function useDeleteTransactions() {
+  const invalidate = useInvalidateTransactions()
+  return useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (let i = 0; i < ids.length; i += 100) {
+        const chunk = ids.slice(i, i + 100).filter(isUuid)
+        const { error } = await supabase.from('transactions').delete().in('id', chunk)
+        if (error) throw error
+      }
     },
     onSuccess: invalidate,
   })

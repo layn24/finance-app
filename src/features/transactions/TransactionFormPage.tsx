@@ -302,7 +302,12 @@ function TransactionForm({
           </Button>
         }
       />
-      <form id="tx-form" onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-4">
+      <form
+        id="tx-form"
+        onSubmit={onSubmit}
+        noValidate
+        className="flex max-w-lg flex-col gap-4 lg:grid lg:max-w-none lg:grid-cols-2 lg:grid-rows-[repeat(7,auto)_1fr] lg:items-start lg:gap-x-8"
+      >
         <Controller
           control={control}
           name="kind"
@@ -310,7 +315,7 @@ function TransactionForm({
             <div
               role="radiogroup"
               aria-label="Tipo de movimiento"
-              className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1"
+              className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary p-1 lg:col-start-1"
             >
               {KINDS.map((k) => (
                 <button
@@ -344,7 +349,7 @@ function TransactionForm({
         {original && (
           <p
             role="status"
-            className="flex gap-2 rounded-xl border border-sky-300 bg-sky-50 p-3 text-sm text-sky-950 dark:border-sky-500/50 dark:bg-sky-950/40 dark:text-sky-100"
+            className="flex gap-2 rounded-xl border border-sky-300 lg:col-start-1 bg-sky-50 p-3 text-sm text-sky-950 dark:border-sky-500/50 dark:bg-sky-950/40 dark:text-sky-100"
           >
             <Globe className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
@@ -354,7 +359,7 @@ function TransactionForm({
           </p>
         )}
 
-        <Card>
+        <Card className="lg:col-start-1">
           <CardContent className="flex flex-col gap-2 pt-5">
             <div className="flex items-baseline justify-center gap-1">
               <span className="text-3xl font-semibold text-muted-foreground" aria-hidden>
@@ -476,7 +481,10 @@ function TransactionForm({
         </Card>
 
         {kind !== 'transfer' && (
-          <section aria-labelledby="tx-cat-label" className="flex flex-col gap-2">
+          <section
+            aria-labelledby="tx-cat-label"
+            className="flex flex-col gap-2 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1 lg:row-end-[-1]"
+          >
             <h2 id="tx-cat-label" className="px-1 text-sm font-medium">
               Categoría
             </h2>
@@ -539,7 +547,7 @@ function TransactionForm({
           </section>
         )}
 
-        <Card>
+        <Card className="lg:col-start-1">
           <CardContent className="flex flex-col gap-4 pt-5">
             {kind === 'transfer' && (
               <div className="flex flex-col gap-2">
@@ -623,13 +631,18 @@ function TransactionForm({
         {serverError && (
           <p
             role="alert"
-            className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            className="rounded-xl bg-destructive/10 px-3 py-2 text-sm text-destructive lg:col-start-1"
           >
             {serverError}
           </p>
         )}
 
-        <Button type="submit" size="lg" disabled={save.isPending || missingCurrency !== null}>
+        <Button
+          type="submit"
+          size="lg"
+          className="lg:col-start-1"
+          disabled={save.isPending || missingCurrency !== null}
+        >
           {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}
           {pending ? 'Confirmar' : 'Guardar'}
         </Button>
@@ -638,7 +651,7 @@ function TransactionForm({
           <Button
             type="button"
             variant="outline"
-            className="text-destructive"
+            className="text-destructive lg:col-start-1"
             onClick={() => setConfirmDelete(true)}
           >
             <Trash2 aria-hidden /> Eliminar movimiento

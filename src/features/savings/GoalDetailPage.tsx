@@ -89,60 +89,62 @@ export function GoalDetailPage() {
           </Button>
         }
       />
-      <div className="flex max-w-lg flex-col gap-4">
-        <Card>
-          <CardContent className="flex flex-col gap-3 pt-5">
-            <div className="flex items-center gap-3">
-              <CategoryIcon icon={goal.icon ?? 'piggy-bank'} color={goal.color} />
-              <div className="flex flex-col">
-                <span className="tabular text-2xl font-semibold">
-                  {formatMoney(saved, goal.currency)}
-                </span>
-                <span className="tabular text-sm text-muted-foreground">
-                  de {formatMoney(goal.target_minor, goal.currency)} · {plan.pct} %
-                </span>
+      <div className="flex max-w-lg flex-col gap-4 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <Card>
+            <CardContent className="flex flex-col gap-3 pt-5">
+              <div className="flex items-center gap-3">
+                <CategoryIcon icon={goal.icon ?? 'piggy-bank'} color={goal.color} />
+                <div className="flex flex-col">
+                  <span className="tabular text-2xl font-semibold">
+                    {formatMoney(saved, goal.currency)}
+                  </span>
+                  <span className="tabular text-sm text-muted-foreground">
+                    de {formatMoney(goal.target_minor, goal.currency)} · {plan.pct} %
+                  </span>
+                </div>
               </div>
-            </div>
-            <GoalBar plan={plan} label={`Avance de ${goal.name}`} />
-            <GoalPlanLine plan={plan} currency={goal.currency} />
-            <dl className="grid grid-cols-2 gap-2 border-t pt-3 text-sm">
-              <dt className="text-muted-foreground">Fecha objetivo</dt>
-              <dd className="text-right">
-                {goal.target_date ? formatDate(`${goal.target_date}T12:00:00Z`) : 'Sin fecha'}
-              </dd>
-              <dt className="text-muted-foreground">Cuenta</dt>
-              <dd className="truncate text-right">{account?.name ?? 'Ninguna'}</dd>
-            </dl>
-          </CardContent>
-        </Card>
+              <GoalBar plan={plan} label={`Avance de ${goal.name}`} />
+              <GoalPlanLine plan={plan} currency={goal.currency} />
+              <dl className="grid grid-cols-2 gap-2 border-t pt-3 text-sm">
+                <dt className="text-muted-foreground">Fecha objetivo</dt>
+                <dd className="text-right">
+                  {goal.target_date ? formatDate(`${goal.target_date}T12:00:00Z`) : 'Sin fecha'}
+                </dd>
+                <dt className="text-muted-foreground">Cuenta</dt>
+                <dd className="truncate text-right">{account?.name ?? 'Ninguna'}</dd>
+              </dl>
+            </CardContent>
+          </Card>
 
-        {form ? (
-          <MovementForm
-            key={form.movement?.id ?? form.mode}
-            goal={goal}
-            saved={saved}
-            today={today}
-            mode={form.mode}
-            movement={form.movement}
-            onDone={() => setForm(null)}
-          />
-        ) : (
-          !goal.archived && (
-            <div className="grid grid-cols-2 gap-2">
-              <Button size="lg" onClick={() => setForm({ mode: 'deposit' })}>
-                <Plus aria-hidden /> Aportar
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                onClick={() => setForm({ mode: 'withdraw' })}
-                disabled={saved <= 0}
-              >
-                <Minus aria-hidden /> Retirar
-              </Button>
-            </div>
-          )
-        )}
+          {form ? (
+            <MovementForm
+              key={form.movement?.id ?? form.mode}
+              goal={goal}
+              saved={saved}
+              today={today}
+              mode={form.mode}
+              movement={form.movement}
+              onDone={() => setForm(null)}
+            />
+          ) : (
+            !goal.archived && (
+              <div className="grid grid-cols-2 gap-2">
+                <Button size="lg" onClick={() => setForm({ mode: 'deposit' })}>
+                  <Plus aria-hidden /> Aportar
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() => setForm({ mode: 'withdraw' })}
+                  disabled={saved <= 0}
+                >
+                  <Minus aria-hidden /> Retirar
+                </Button>
+              </div>
+            )
+          )}
+        </div>
 
         <section aria-labelledby="movements-title" className="flex flex-col gap-2">
           <h2 id="movements-title" className="px-1 text-sm font-medium text-muted-foreground">

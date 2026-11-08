@@ -19,7 +19,11 @@ export function applyTheme(pref: ThemePreference = getThemePreference()): void {
 export function setThemePreference(pref: ThemePreference): void {
   if (pref === 'system') localStorage.removeItem(STORAGE_KEY)
   else localStorage.setItem(STORAGE_KEY, pref)
+  // Cross-fade colors only during a user-initiated switch (index.css, reduced-motion aware).
+  const root = document.documentElement
+  root.classList.add('theme-transition')
   applyTheme(pref)
+  window.setTimeout(() => root.classList.remove('theme-transition'), 350)
 }
 
 /** Applies the theme now and follows OS changes while the preference is "system". */

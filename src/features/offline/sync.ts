@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect } from 'react'
 
 import type { TxInput } from '@/features/transactions/api'
 import { queryClient } from '@/lib/queryClient'
@@ -71,23 +71,7 @@ async function doFlush(): Promise<number> {
   return sent
 }
 
-// --- Connection state ---
-const subscribeOnline = (l: () => void) => {
-  window.addEventListener('online', l)
-  window.addEventListener('offline', l)
-  return () => {
-    window.removeEventListener('online', l)
-    window.removeEventListener('offline', l)
-  }
-}
-
-export function useOnline(): boolean {
-  return useSyncExternalStore(
-    subscribeOnline,
-    () => navigator.onLine,
-    () => true,
-  )
-}
+export { useOnline } from '@/hooks/useOnline'
 
 /** Mounted inside the unlocked app: sends the queue on start, on reconnect and on return. */
 export function useOfflineSync(): void {

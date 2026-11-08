@@ -50,14 +50,14 @@ export function BudgetFormPage() {
   if (progress.isPending || categories.isPending)
     return (
       <>
-        <PageHeader title={title} back={back} />
+        <PageHeader narrow title={title} back={back} />
         <LoadingBlock />
       </>
     )
   if (progress.isError || categories.isError)
     return (
       <>
-        <PageHeader title={title} back={back} />
+        <PageHeader narrow title={title} back={back} />
         <ErrorBlock
           onRetry={() => {
             void progress.refetch()
@@ -70,7 +70,7 @@ export function BudgetFormPage() {
   if (id && !budget)
     return (
       <>
-        <PageHeader title={title} back={back} />
+        <PageHeader narrow title={title} back={back} />
         <p className="text-muted-foreground">El presupuesto no existe en este mes.</p>
       </>
     )
@@ -153,8 +153,8 @@ function BudgetForm({ title, back, month, budget, existing, categories }: FormPr
 
   return (
     <>
-      <PageHeader title={title} back={back} />
-      <form onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-4">
+      <PageHeader narrow title={title} back={back} />
+      <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <p className="text-sm text-muted-foreground">{formatMonth(month)}</p>
         <Card>
           <CardContent className="flex flex-col gap-4 pt-5">

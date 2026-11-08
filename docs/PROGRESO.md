@@ -20,7 +20,8 @@
 - [x] Accesibilidad: axe WCAG 2.1 AA sin violaciones serias/críticas en claro y oscuro; objetivos ≥ 44 px (enlaces dentro de frases exentos); sin scroll horizontal
 - [x] E2E Playwright (Pixel 7, build de producción con CSP vía `vite preview`, Supabase local): login + TOTP, gasto en 4 toques, offline → envío al reconectar sin duplicar, a11y claro/oscuro, cerrar sesión limpia; job `e2e` en CI
 - [x] Categoría obligatoria en gastos/ingresos; moneda fija en importados ₡/$ (pedido del usuario al cerrar la Fase 9)
-- [x] 170 tests unitarios/componentes, 6 E2E
+- [x] Pedidos del usuario tras probar: (1) sin conexión, "Sin conexión a internet" en vez del spinner (`LoadingBlock`/`ErrorBlock` + Inicio sin saldos en cero); (2) diseño de escritorio/tablet: Inicio en 2 columnas, Movimientos con filtros laterales, formulario de movimiento en 2 columnas, listas → cuadrícula de tarjetas (`src/lib/layout.ts`), formularios simples centrados, detalles de meta/préstamo en 2 columnas, Ajustes/Gmail en cuadrícula; (3) eliminar varios movimientos a la vez (modo Seleccionar, pagos de préstamo excluidos); (4) animaciones: entrada de pantalla, listas escalonadas, barras que se llenan, diálogos, botones, barra inferior, cambio de tema — todo desactivado con `prefers-reduced-motion`
+- [x] 173 tests unitarios/componentes, 8 E2E (incluye 768/1280/1920 sin scroll horizontal y borrado múltiple)
 
 ## Fase 0 — checklist
 
@@ -69,6 +70,8 @@
 - **FK compuestas:** las FK no pasan por RLS; con `(user_id, x_id) → (user_id, id)` una fila no puede apuntar a datos de otro usuario (ni sondear si un id existe). `on delete set null (col)` requiere PG15+.
 - **TRUNCATE** ignora RLS y Supabase lo concede por defecto → se revoca.
 - **Cola offline acotada:** solo movimientos nuevos manuales (editar, importados y "Por revisar" requieren conexión: deben descartar su correo o confirmar en el servidor). Sin caché de datos en disco (SEGURIDAD §3): abrir la app sin señal muestra la app pero no datos; la cola se borra al cerrar sesión.
+- **Animaciones solo con CSS** (tw-animate-css + keyframes propios; sin librería): `animation-fill-mode: backwards` en la entrada de pantalla — con `both` el `transform` final rompía `position: fixed` (barra de selección fuera de pantalla).
+- **Borrado múltiple sin pagos de préstamo:** esos movimientos se gestionan desde Préstamos para no descuadrar el saldo del préstamo.
 - **E2E:** `@playwright/test` + `@axe-core/playwright` (dev, justificados: E2E del stack y auditoría AA automática). En Windows el `webServer` de Playwright se cae al compilar: localmente `pnpm build` (con `VITE_*` locales) + `pnpm preview --port 4173` y luego `pnpm e2e` (reusa el servidor).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 

@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { formatDate, toLocalDateKey } from '@/lib/dates'
 import { CURRENCIES, formatMoney } from '@/lib/money'
+import { CARD_GRID, KPI_GRID } from '@/lib/layout'
 import { useSavingsGoals, type GoalProgress } from './api'
 import { GoalBar, GoalPlanLine } from './GoalProgress'
 import { goalPlan } from './plan'
@@ -55,7 +56,7 @@ export function SavingsPage() {
   return (
     <>
       {header}
-      <div className="flex max-w-3xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {goals.data.length === 0 ? (
           <EmptyBlock icon={PiggyBank} title="Aún no tienes metas de ahorro">
             <p className="text-sm text-muted-foreground">
@@ -68,7 +69,7 @@ export function SavingsPage() {
         ) : (
           <>
             {totals.length > 0 && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className={KPI_GRID}>
                 {totals.map((t) => (
                   <Card key={t.currency} className="p-4">
                     <p className="text-sm text-muted-foreground">Ahorrado ({t.currency})</p>
@@ -79,7 +80,7 @@ export function SavingsPage() {
                 ))}
               </div>
             )}
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className={CARD_GRID}>
               {active.map((g) => (
                 <GoalCard key={g.goal_id} goal={g} />
               ))}
@@ -89,7 +90,7 @@ export function SavingsPage() {
                 <h2 id="archived-goals" className="px-1 text-sm font-medium text-muted-foreground">
                   Archivadas
                 </h2>
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className={CARD_GRID}>
                   {archived.map((g) => (
                     <GoalCard key={g.goal_id} goal={g} />
                   ))}
@@ -111,7 +112,7 @@ function GoalCard({ goal }: { goal: GoalProgress }) {
       to={`/ahorros/${goal.goal_id}`}
       className="block min-w-0 rounded-[18px] focus-visible:outline-2"
     >
-      <Card className="flex h-full flex-col gap-3 p-4 hover:bg-secondary/60">
+      <Card className="flex h-full flex-col gap-3 p-4 transition-[transform,box-shadow,background-color] hover:bg-secondary/60 hover:shadow-md motion-safe:hover:-translate-y-0.5">
         <div className="flex items-center gap-3">
           <CategoryIcon icon={goal.icon ?? 'piggy-bank'} color={goal.color} />
           <div className="flex min-w-0 flex-1 flex-col">

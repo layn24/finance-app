@@ -9,6 +9,8 @@ import { Card } from '@/components/ui/card'
 import { useAccounts } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
+import { LIST_GRID, LIST_ITEM } from '@/lib/layout'
+import { cn } from '@/lib/utils'
 import { useRules } from './api'
 
 export function RulesPage() {
@@ -55,8 +57,8 @@ export function RulesPage() {
   return (
     <>
       {header}
-      <div className="flex max-w-2xl flex-col gap-3">
-        <p className="text-sm text-muted-foreground">
+      <div className="flex flex-col gap-3">
+        <p className="max-w-3xl text-sm text-muted-foreground">
           Cuando un comprobante de Gmail trae un comercio que contiene el texto de una regla, se le
           asigna su categoría (y cuenta). Si la regla es de confianza, se confirma solo.
         </p>
@@ -70,7 +72,7 @@ export function RulesPage() {
             </Button>
           </EmptyBlock>
         ) : (
-          <Card className="divide-y overflow-hidden">
+          <Card className={LIST_GRID}>
             {rules.data.map((r) => {
               const c = r.category_id ? categoryMap.get(r.category_id) : undefined
               const a = r.account_id ? accountMap.get(r.account_id) : undefined
@@ -78,7 +80,10 @@ export function RulesPage() {
                 <Link
                   key={r.id}
                   to={`/ajustes/reglas/${r.id}`}
-                  className="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-secondary"
+                  className={cn(
+                    'flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-secondary',
+                    LIST_ITEM,
+                  )}
                 >
                   <CategoryIcon icon={c?.icon} color={c?.color} />
                   <span className="flex min-w-0 flex-1 flex-col">

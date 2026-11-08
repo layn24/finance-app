@@ -45,14 +45,14 @@ export function CategoryFormPage() {
   if (id && categories.isPending)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/categorias" />
+        <PageHeader narrow title={title} back="/ajustes/categorias" />
         <LoadingBlock />
       </>
     )
   if (id && categories.isError)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/categorias" />
+        <PageHeader narrow title={title} back="/ajustes/categorias" />
         <ErrorBlock onRetry={() => void categories.refetch()} />
       </>
     )
@@ -60,7 +60,7 @@ export function CategoryFormPage() {
   if (id && !category)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/categorias" />
+        <PageHeader narrow title={title} back="/ajustes/categorias" />
         <p className="text-muted-foreground">La categoría no existe.</p>
       </>
     )
@@ -122,11 +122,11 @@ function CategoryForm({
 
   return (
     <>
-      <PageHeader title={title} back={back} />
+      <PageHeader narrow title={title} back={back} />
       <form
         onSubmit={handleSubmit((v) => persist(v, category?.archived ?? false))}
         noValidate
-        className="flex max-w-lg flex-col gap-4"
+        className="mx-auto flex w-full max-w-2xl flex-col gap-4"
       >
         <Card>
           <CardContent className="flex flex-col gap-4 pt-5">

@@ -86,14 +86,14 @@ export function LoanFormPage() {
   if (id && loans.isPending)
     return (
       <>
-        <PageHeader title={title} back={`/prestamos/${id}`} />
+        <PageHeader narrow title={title} back={`/prestamos/${id}`} />
         <LoadingBlock />
       </>
     )
   if (id && loans.isError)
     return (
       <>
-        <PageHeader title={title} back={`/prestamos/${id}`} />
+        <PageHeader narrow title={title} back={`/prestamos/${id}`} />
         <ErrorBlock onRetry={() => void loans.refetch()} />
       </>
     )
@@ -101,7 +101,7 @@ export function LoanFormPage() {
   if (id && !loan)
     return (
       <>
-        <PageHeader title={title} back="/prestamos" />
+        <PageHeader narrow title={title} back="/prestamos" />
         <p className="text-muted-foreground">El préstamo no existe.</p>
       </>
     )
@@ -249,8 +249,8 @@ function LoanForm({
 
   return (
     <>
-      <PageHeader title={title} back={back} />
-      <form onSubmit={onSubmit} noValidate className="flex max-w-lg flex-col gap-4">
+      <PageHeader narrow title={title} back={back} />
+      <form onSubmit={onSubmit} noValidate className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <Card>
           <CardContent className="flex flex-col gap-4 pt-5">
             {!loan && (

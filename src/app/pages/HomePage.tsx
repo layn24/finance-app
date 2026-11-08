@@ -11,6 +11,7 @@ import {
 import { useMemo, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
+import { OfflineBlock } from '@/components/QueryState'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { accountKindMeta, useAccountBalances, useAccounts } from '@/features/accounts/api'
@@ -24,6 +25,7 @@ import { goalPlan } from '@/features/savings/plan'
 import { useReviewCount } from '@/features/review/api'
 import { useRecentTransactions } from '@/features/summary/api'
 import { TransactionRow } from '@/features/transactions/TransactionRow'
+import { useOnline } from '@/hooks/useOnline'
 import { monthKey, toLocalDateKey } from '@/lib/dates'
 import { CURRENCIES, formatMoney, type Currency } from '@/lib/money'
 import { supabase } from '@/lib/supabase'
@@ -50,6 +52,7 @@ export function HomePage() {
   const balances = useAccountBalances()
   const month = monthKey()
   const summary = useMonthSummary(month)
+  const online = useOnline()
 
   const needsAccounts = accounts.data?.length === 0
   const needsCategories = categories.data?.length === 0
@@ -78,82 +81,97 @@ export function HomePage() {
           <SetupCard needsAccounts={needsAccounts} needsCategories={needsCategories} />
         )}
 
-        {currencies.map((currency) => {
-          const row = summary.data?.find((r) => r.currency === currency)
-          const income = Number(row?.income_minor ?? 0)
-          const expense = Number(row?.expense_minor ?? 0)
-          return (
-            <div key={currency} className="grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-4">
-              <Card className="col-span-2">
-                <CardHeader>
-                  <CardDescription>Balance del mes ({currency})</CardDescription>
-                  <CardTitle
-                    className={cn('tabular text-3xl', income - expense < 0 && 'text-expense')}
-                  >
-                    {formatMoney(income - expense, currency)}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardDescription className="flex items-center gap-1">
-                    <ArrowUpRight className="size-4 text-income" aria-hidden /> Ingresos
-                  </CardDescription>
-                  <CardTitle className="tabular text-lg text-income sm:text-xl">
-                    {formatMoney(income, currency)}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardDescription className="flex items-center gap-1">
-                    <ArrowDownRight className="size-4 text-expense" aria-hidden /> Gastos
-                  </CardDescription>
-                  <CardTitle className="tabular text-lg text-expense sm:text-xl">
-                    {formatMoney(expense, currency)}
-                  </CardTitle>
-                </CardHeader>
-              </Card>
-            </div>
-          )
-        })}
+        {!online && !summary.data && <OfflineBlock />}
 
-        <BudgetSummaryCard month={month} />
-        <RecentCard month={month} />
-        <SavingsSummaryCard />
+        {summary.data &&
+          currencies.map((currency) => {
+            const row = summary.data?.find((r) => r.currency === currency)
+            const income = Number(row?.income_minor ?? 0)
+            const expense = Number(row?.expense_minor ?? 0)
+            return (
+              <div
+                key={currency}
+                className="stagger grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-4"
+              >
+                <Card className="col-span-2">
+                  <CardHeader>
+                    <CardDescription>Balance del mes ({currency})</CardDescription>
+                    <CardTitle
+                      className={cn('tabular text-3xl', income - expense < 0 && 'text-expense')}
+                    >
+                      {formatMoney(income - expense, currency)}
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardDescription className="flex items-center gap-1">
+                      <ArrowUpRight className="size-4 text-income" aria-hidden /> Ingresos
+                    </CardDescription>
+                    <CardTitle className="tabular text-lg text-income sm:text-xl">
+                      {formatMoney(income, currency)}
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+                <Card>
+                  <CardHeader>
+                    <CardDescription className="flex items-center gap-1">
+                      <ArrowDownRight className="size-4 text-expense" aria-hidden /> Gastos
+                    </CardDescription>
+                    <CardTitle className="tabular text-lg text-expense sm:text-xl">
+                      {formatMoney(expense, currency)}
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+              </div>
+            )
+          })}
 
-        {active.length > 0 && (
-          <Card>
-            <CardHeader className="flex-row items-center justify-between pb-2">
-              <CardTitle>Cuentas</CardTitle>
-              <Button asChild variant="link" className="px-0">
-                <Link to="/ajustes/cuentas">Ver todas</Link>
-              </Button>
-            </CardHeader>
-            <div className="divide-y border-t">
-              {active.map((a) => {
-                const Icon = accountKindMeta(a.kind).icon
-                const balance = balances.data?.get(a.id)
-                return (
-                  <Link
-                    key={a.id}
-                    to={`/movimientos?cuenta=${a.id}`}
-                    className="flex min-h-14 items-center gap-3 px-5 py-2 hover:bg-secondary"
-                  >
-                    <Icon className="size-5 text-muted-foreground" aria-hidden />
-                    <span className="flex-1 truncate">{a.name}</span>
-                    {balance !== undefined && (
-                      <span className={cn('tabular font-medium', balance < 0 && 'text-expense')}>
-                        {formatMoney(balance, a.currency)}
-                      </span>
-                    )}
-                    <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-                  </Link>
-                )
-              })}
-            </div>
-          </Card>
-        )}
+        {/* Phone: one column (budget, recent, savings, accounts). Desktop: recent on the left,
+            the rest on the right. `contents` lets `order` work on the phone layout. */}
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+          <div className="stagger contents lg:flex lg:flex-col lg:gap-4">
+            <RecentCard month={month} className="order-2" />
+          </div>
+          <div className="stagger contents lg:flex lg:flex-col lg:gap-4">
+            <BudgetSummaryCard month={month} className="order-1" />
+            <SavingsSummaryCard className="order-3" />
+            {active.length > 0 && (
+              <Card className="order-4">
+                <CardHeader className="flex-row items-center justify-between pb-2">
+                  <CardTitle>Cuentas</CardTitle>
+                  <Button asChild variant="link" className="px-0">
+                    <Link to="/ajustes/cuentas">Ver todas</Link>
+                  </Button>
+                </CardHeader>
+                <div className="divide-y border-t">
+                  {active.map((a) => {
+                    const Icon = accountKindMeta(a.kind).icon
+                    const balance = balances.data?.get(a.id)
+                    return (
+                      <Link
+                        key={a.id}
+                        to={`/movimientos?cuenta=${a.id}`}
+                        className="flex min-h-14 items-center gap-3 px-5 py-2 hover:bg-secondary"
+                      >
+                        <Icon className="size-5 text-muted-foreground" aria-hidden />
+                        <span className="flex-1 truncate">{a.name}</span>
+                        {balance !== undefined && (
+                          <span
+                            className={cn('tabular font-medium', balance < 0 && 'text-expense')}
+                          >
+                            {formatMoney(balance, a.currency)}
+                          </span>
+                        )}
+                        <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+                      </Link>
+                    )
+                  })}
+                </div>
+              </Card>
+            )}
+          </div>
+        </div>
       </div>
     </>
   )
@@ -210,12 +228,12 @@ function SetupCard({
   )
 }
 
-function BudgetSummaryCard({ month }: { month: string }) {
+function BudgetSummaryCard({ month, className }: { month: string; className?: string }) {
   const progress = useBudgetProgress(month)
   if (!progress.data) return null
   const totals = summarizeBudgets(progress.data)
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader className="flex-row items-center justify-between pb-2">
         <CardTitle>Presupuesto del mes</CardTitle>
         <Button asChild variant="link" className="px-0">
@@ -248,13 +266,13 @@ function BudgetSummaryCard({ month }: { month: string }) {
   )
 }
 
-function SavingsSummaryCard() {
+function SavingsSummaryCard({ className }: { className?: string }) {
   const goals = useSavingsGoals()
   if (!goals.data) return null
   const active = goals.data.filter((g) => !g.archived)
   const today = toLocalDateKey(new Date())
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader className="flex-row items-center justify-between pb-2">
         <CardTitle>Ahorros</CardTitle>
         <Button asChild variant="link" className="px-0">
@@ -294,7 +312,7 @@ function SavingsSummaryCard() {
   )
 }
 
-function RecentCard({ month }: { month: string }) {
+function RecentCard({ month, className }: { month: string; className?: string }) {
   const recent = useRecentTransactions(month)
   const accounts = useAccounts()
   const categories = useCategories()
@@ -308,7 +326,7 @@ function RecentCard({ month }: { month: string }) {
   )
   if (!recent.data || recent.data.length === 0) return null
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader className="flex-row items-center justify-between pb-2">
         <CardTitle>Últimos movimientos</CardTitle>
         <Button asChild variant="link" className="px-0">

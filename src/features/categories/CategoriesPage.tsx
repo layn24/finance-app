@@ -6,6 +6,7 @@ import { EmptyBlock, ErrorBlock, LoadingBlock } from '@/components/QueryState'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
+import { LIST_GRID, LIST_ITEM, TABS_WIDTH } from '@/lib/layout'
 import { useCategories, useSeedCategories, type Category, type CategoryKind } from './api'
 import { CategoryIcon } from './CategoryIcon'
 
@@ -85,8 +86,12 @@ export function CategoriesPage() {
   return (
     <>
       {header}
-      <div className="flex max-w-2xl flex-col gap-4">
-        <div role="tablist" aria-label="Tipo de categoría" className="grid grid-cols-2 gap-2">
+      <div className="flex flex-col gap-4">
+        <div
+          role="tablist"
+          aria-label="Tipo de categoría"
+          className={cn('grid grid-cols-2 gap-2', TABS_WIDTH)}
+        >
           {TABS.map((t) => (
             <button
               key={t.value}
@@ -122,12 +127,12 @@ export function CategoriesPage() {
 function CategoryList({ categories }: { categories: Category[] }) {
   if (categories.length === 0) return null
   return (
-    <Card className="divide-y overflow-hidden">
+    <Card className={LIST_GRID}>
       {categories.map((c) => (
         <Link
           key={c.id}
           to={`/ajustes/categorias/${c.id}`}
-          className="flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-secondary"
+          className={cn('flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-secondary', LIST_ITEM)}
         >
           <CategoryIcon icon={c.icon} color={c.color} />
           <span className="flex-1 truncate font-medium">{c.name}</span>

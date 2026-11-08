@@ -13,13 +13,25 @@ function Tab({ item }: { item: NavItem }) {
       end={item.to === '/'}
       className={({ isActive }) =>
         cn(
-          'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium',
+          'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors',
           isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
         )
       }
     >
-      <Icon className="size-6" aria-hidden />
-      <span>{item.label}</span>
+      {({ isActive }) => (
+        <>
+          {/* Active tab: the icon sits on a pill that grows in. */}
+          <span
+            className={cn(
+              'flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-300',
+              isActive ? 'bg-accent motion-safe:scale-100' : 'motion-safe:scale-90',
+            )}
+          >
+            <Icon className="size-6" aria-hidden />
+          </span>
+          <span>{item.label}</span>
+        </>
+      )}
     </NavLink>
   )
 }
@@ -41,7 +53,7 @@ export function BottomNav() {
           <Link
             to="/nuevo"
             aria-label="Nuevo movimiento"
-            className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background hover:bg-primary/90"
+            className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-[transform,background-color] hover:bg-primary/90 motion-safe:hover:scale-105 motion-safe:active:scale-95"
           >
             <Plus className="size-7" aria-hidden />
           </Link>

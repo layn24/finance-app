@@ -94,117 +94,124 @@ export function LoanDetailPage() {
           </Button>
         }
       />
-      <div className="flex max-w-lg flex-col gap-4">
-        <Card>
-          <CardContent className="flex flex-col gap-3 pt-5">
-            <p className="text-sm text-muted-foreground">
-              {loan.direction === 'borrowed' ? 'Debes' : 'Te deben'} · {LOAN_STATE_LABEL[state]}
-            </p>
-            <p
-              className={cn(
-                'tabular text-3xl font-semibold',
-                state === 'active' &&
-                  (loan.direction === 'borrowed' ? 'text-expense' : 'text-income'),
-              )}
-            >
-              {formatMoney(outstanding, loan.currency)}
-            </p>
-            <div
-              role="progressbar"
-              aria-label="Capital pagado"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.min(paidPct, 100)}
-              aria-valuetext={`${paidPct} % pagado`}
-              className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
-            >
-              <div
-                className={cn('h-full rounded-full', state === 'paid' ? 'bg-income' : 'bg-primary')}
-                style={{ width: `${Math.min(paidPct, 100)}%` }}
-              />
-            </div>
-            {state === 'paid' ? (
-              <p className="flex items-center gap-1.5 text-sm font-medium text-income">
-                <CircleCheck className="size-4" aria-hidden /> ¡Préstamo pagado!
+      <div className="flex max-w-lg flex-col gap-4 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <Card>
+            <CardContent className="flex flex-col gap-3 pt-5">
+              <p className="text-sm text-muted-foreground">
+                {loan.direction === 'borrowed' ? 'Debes' : 'Te deben'} · {LOAN_STATE_LABEL[state]}
               </p>
-            ) : next ? (
               <p
                 className={cn(
-                  'flex items-start gap-1.5 text-sm',
-                  next.date < today ? 'font-medium text-amber-700 dark:text-amber-400' : '',
+                  'tabular text-3xl font-semibold',
+                  state === 'active' &&
+                    (loan.direction === 'borrowed' ? 'text-expense' : 'text-income'),
                 )}
               >
-                <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />
-                {nextDueLabel(next, loan.direction, next.date < today)}
-                {fmtDay(next.date)}
+                {formatMoney(outstanding, loan.currency)}
               </p>
-            ) : null}
-            <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm">
-              <dt className="text-muted-foreground">
-                {loan.direction === 'lent' ? 'Lo prestaste el' : 'Fecha del préstamo'}
-              </dt>
-              <dd className="text-right">{fmtDay(loan.start_date)}</dd>
-              {loan.due_date && (
-                <>
-                  <dt className="text-muted-foreground">
-                    {loan.direction === 'lent' ? 'Te lo devuelven el' : 'Fecha límite'}
-                  </dt>
-                  <dd className="text-right">{fmtDay(loan.due_date)}</dd>
-                </>
-              )}
-              <dt className="text-muted-foreground">Monto prestado</dt>
-              <dd className="tabular text-right">
-                {formatMoney(loan.principal_minor, loan.currency)}
-              </dd>
-              <dt className="text-muted-foreground">
-                {loan.direction === 'lent' ? 'Ya te devolvieron' : 'Capital pagado'}
-              </dt>
-              <dd className="tabular text-right">
-                {formatMoney(loan.paid_principal_minor ?? 0, loan.currency)} ({paidPct} %)
-              </dd>
-              {(loan.annual_rate_bps > 0 || (loan.paid_interest_minor ?? 0) > 0) && (
-                <>
-                  <dt className="text-muted-foreground">Intereses pagados</dt>
-                  <dd className="tabular text-right">
-                    {formatMoney(loan.paid_interest_minor ?? 0, loan.currency)}
-                  </dd>
-                  <dt className="text-muted-foreground">Tasa anual</dt>
-                  <dd className="tabular text-right">
-                    {minorToInput(loan.annual_rate_bps, 'CRC')} %
-                  </dd>
-                </>
-              )}
-              {loan.term_months && (
-                <>
-                  <dt className="text-muted-foreground">Plazo</dt>
-                  <dd className="text-right">{loan.term_months} meses</dd>
-                </>
-              )}
-              {installment !== null && (
-                <>
-                  <dt className="text-muted-foreground">Cuota</dt>
-                  <dd className="tabular text-right">{formatMoney(installment, loan.currency)}</dd>
-                </>
-              )}
-            </dl>
-            {loan.note && <p className="text-sm text-muted-foreground">{loan.note}</p>}
-          </CardContent>
-        </Card>
+              <div
+                role="progressbar"
+                aria-label="Capital pagado"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(paidPct, 100)}
+                aria-valuetext={`${paidPct} % pagado`}
+                className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+              >
+                <div
+                  className={cn(
+                    'h-full rounded-full',
+                    state === 'paid' ? 'bg-income' : 'bg-primary',
+                  )}
+                  style={{ width: `${Math.min(paidPct, 100)}%` }}
+                />
+              </div>
+              {state === 'paid' ? (
+                <p className="flex items-center gap-1.5 text-sm font-medium text-income">
+                  <CircleCheck className="size-4" aria-hidden /> ¡Préstamo pagado!
+                </p>
+              ) : next ? (
+                <p
+                  className={cn(
+                    'flex items-start gap-1.5 text-sm',
+                    next.date < today ? 'font-medium text-amber-700 dark:text-amber-400' : '',
+                  )}
+                >
+                  <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />
+                  {nextDueLabel(next, loan.direction, next.date < today)}
+                  {fmtDay(next.date)}
+                </p>
+              ) : null}
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2 border-t pt-3 text-sm">
+                <dt className="text-muted-foreground">
+                  {loan.direction === 'lent' ? 'Lo prestaste el' : 'Fecha del préstamo'}
+                </dt>
+                <dd className="text-right">{fmtDay(loan.start_date)}</dd>
+                {loan.due_date && (
+                  <>
+                    <dt className="text-muted-foreground">
+                      {loan.direction === 'lent' ? 'Te lo devuelven el' : 'Fecha límite'}
+                    </dt>
+                    <dd className="text-right">{fmtDay(loan.due_date)}</dd>
+                  </>
+                )}
+                <dt className="text-muted-foreground">Monto prestado</dt>
+                <dd className="tabular text-right">
+                  {formatMoney(loan.principal_minor, loan.currency)}
+                </dd>
+                <dt className="text-muted-foreground">
+                  {loan.direction === 'lent' ? 'Ya te devolvieron' : 'Capital pagado'}
+                </dt>
+                <dd className="tabular text-right">
+                  {formatMoney(loan.paid_principal_minor ?? 0, loan.currency)} ({paidPct} %)
+                </dd>
+                {(loan.annual_rate_bps > 0 || (loan.paid_interest_minor ?? 0) > 0) && (
+                  <>
+                    <dt className="text-muted-foreground">Intereses pagados</dt>
+                    <dd className="tabular text-right">
+                      {formatMoney(loan.paid_interest_minor ?? 0, loan.currency)}
+                    </dd>
+                    <dt className="text-muted-foreground">Tasa anual</dt>
+                    <dd className="tabular text-right">
+                      {minorToInput(loan.annual_rate_bps, 'CRC')} %
+                    </dd>
+                  </>
+                )}
+                {loan.term_months && (
+                  <>
+                    <dt className="text-muted-foreground">Plazo</dt>
+                    <dd className="text-right">{loan.term_months} meses</dd>
+                  </>
+                )}
+                {installment !== null && (
+                  <>
+                    <dt className="text-muted-foreground">Cuota</dt>
+                    <dd className="tabular text-right">
+                      {formatMoney(installment, loan.currency)}
+                    </dd>
+                  </>
+                )}
+              </dl>
+              {loan.note && <p className="text-sm text-muted-foreground">{loan.note}</p>}
+            </CardContent>
+          </Card>
 
-        {form ? (
-          <PaymentForm
-            key={form.payment?.id ?? 'new'}
-            loan={loan}
-            today={today}
-            payment={form.payment}
-            onDone={() => setForm(null)}
-          />
-        ) : state === 'active' ? (
-          <Button size="lg" onClick={() => setForm({})}>
-            <Plus aria-hidden />{' '}
-            {loan.direction === 'lent' ? 'Registrar devolución' : 'Registrar pago'}
-          </Button>
-        ) : null}
+          {form ? (
+            <PaymentForm
+              key={form.payment?.id ?? 'new'}
+              loan={loan}
+              today={today}
+              payment={form.payment}
+              onDone={() => setForm(null)}
+            />
+          ) : state === 'active' ? (
+            <Button size="lg" onClick={() => setForm({})}>
+              <Plus aria-hidden />{' '}
+              {loan.direction === 'lent' ? 'Registrar devolución' : 'Registrar pago'}
+            </Button>
+          ) : null}
+        </div>
 
         <section aria-labelledby="payments-title" className="flex flex-col gap-2">
           <h2 id="payments-title" className="px-1 text-sm font-medium text-muted-foreground">
@@ -225,7 +232,11 @@ export function LoanDetailPage() {
           )}
         </section>
 
-        {loan.term_months && <AmortizationTable loan={loan} installment={installment} />}
+        {loan.term_months && (
+          <div className="lg:col-span-2">
+            <AmortizationTable loan={loan} installment={installment} />
+          </div>
+        )}
       </div>
     </>
   )

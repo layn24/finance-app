@@ -64,6 +64,39 @@ test('offline: a new expense waits on the device and is sent when the signal ret
   await expect(page.getByText('SODA SIN SENAL')).toHaveCount(1) // sent once, no duplicate
 })
 
+test('tablet and desktop widths (768, 1280, 1920): no horizontal scroll', async ({ page }) => {
+  const problems: string[] = []
+  for (const width of [768, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const path of ROUTES) {
+      await open(page, path)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      if (overflow > 0) problems.push(`${width}px ${path}: horizontal scroll (${overflow}px)`)
+    }
+  }
+  expect(problems).toEqual([])
+})
+
+test('bulk delete: select two movements and delete them', async ({ page }) => {
+  for (const name of ['BORRAR UNO', 'BORRAR DOS']) {
+    await open(page, '/nuevo')
+    await page.getByLabel('Monto en CRC').fill('100')
+    await page.getByRole('radio', { name: 'Supermercado' }).click()
+    await page.getByLabel(/Comercio/).fill(name)
+    await page.getByRole('button', { name: 'Guardar' }).first().click()
+    await expect(page).toHaveURL(/\/movimientos$/)
+  }
+  await page.getByRole('button', { name: 'Seleccionar' }).click()
+  await page.getByRole('checkbox', { name: /BORRAR UNO/ }).click()
+  await page.getByRole('checkbox', { name: /BORRAR DOS/ }).click()
+  await page.getByRole('toolbar').getByRole('button', { name: 'Eliminar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click()
+  await expect(page.getByText('BORRAR UNO')).toBeHidden()
+  await expect(page.getByText('BORRAR DOS')).toBeHidden()
+})
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`accessibility (axe, WCAG 2.1 AA), touch targets and overflow — ${scheme}`, async ({
     page,

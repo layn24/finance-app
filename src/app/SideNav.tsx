@@ -27,14 +27,17 @@ export function SideNav() {
             end={to === '/'}
             className={({ isActive }) =>
               cn(
-                'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium',
+                'group flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors duration-200',
                 isActive
                   ? 'bg-accent text-accent-foreground'
                   : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
               )
             }
           >
-            <Icon className="size-5" aria-hidden />
+            <Icon
+              className="size-5 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+              aria-hidden
+            />
             {label}
           </NavLink>
         ))}

@@ -7,6 +7,7 @@ import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/app/pages/PageHeader'
 import { CURRENCIES, formatMoney, type Currency } from '@/lib/money'
 import { cn } from '@/lib/utils'
+import { KPI_GRID, LIST_GRID, LIST_ITEM } from '@/lib/layout'
 import { accountKindMeta, useAccountBalances, useAccounts, type Account } from './api'
 
 export function AccountsPage() {
@@ -52,7 +53,7 @@ export function AccountsPage() {
   return (
     <>
       {header}
-      <div className="flex max-w-2xl flex-col gap-4">
+      <div className="flex flex-col gap-4">
         {accounts.data.length === 0 ? (
           <EmptyBlock icon={Wallet} title="Aún no tienes cuentas">
             <p className="text-sm text-muted-foreground">
@@ -65,7 +66,7 @@ export function AccountsPage() {
         ) : (
           <>
             {totals.size > 0 && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className={KPI_GRID}>
                 {[...totals]
                   .sort(([a], [b]) => CURRENCIES.indexOf(a) - CURRENCIES.indexOf(b))
                   .map(([currency, total]) => (
@@ -108,7 +109,7 @@ function AccountList({
 }) {
   if (accounts.length === 0) return null
   return (
-    <Card className="divide-y overflow-hidden">
+    <Card className={LIST_GRID}>
       {accounts.map((a) => {
         const { icon: Icon, label } = accountKindMeta(a.kind)
         const balance = balances?.get(a.id)
@@ -116,7 +117,10 @@ function AccountList({
           <Link
             key={a.id}
             to={`/ajustes/cuentas/${a.id}`}
-            className="flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-secondary"
+            className={cn(
+              'flex min-h-16 items-center gap-3 px-4 py-2 hover:bg-secondary',
+              LIST_ITEM,
+            )}
           >
             <span
               className="flex size-10 shrink-0 items-center justify-center rounded-xl text-white"

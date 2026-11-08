@@ -120,3 +120,117 @@
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Motion. Short, ease-out animations that explain changes (screen enters, lists appear, bars
+ * fill, dialogs open). Everything is skipped when the OS asks for reduced motion.
+ */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Each screen slides in (AppLayout keys it by route). */
+  .page-enter {
+    animation: page-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* Lists and grids: items rise in one after another. */
+  .stagger > * {
+    animation: rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .stagger > *:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stagger > *:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stagger > *:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stagger > *:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .stagger > *:nth-child(6) {
+    animation-delay: 200ms;
+  }
+  .stagger > *:nth-child(7) {
+    animation-delay: 240ms;
+  }
+  .stagger > *:nth-child(n + 8) {
+    animation-delay: 280ms;
+  }
+
+  /* Progress bars fill from the left and glide when the value changes. */
+  [role='progressbar'] > div {
+    transform-origin: left center;
+    animation: bar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+    transition: width 0.5s ease;
+  }
+
+  dialog[open] {
+    animation: dialog-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-in 0.22s ease-out;
+  }
+
+  [data-slot='card'] {
+    transition:
+      box-shadow 0.2s ease,
+      transform 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  /* Only while switching light/dark (see lib/theme.ts): colors cross-fade. */
+  html.theme-transition,
+  html.theme-transition * {
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      border-color 0.3s ease !important;
+  }
+}

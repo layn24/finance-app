@@ -73,14 +73,14 @@ export function AccountFormPage() {
   if (id && accounts.isPending)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/cuentas" />
+        <PageHeader narrow title={title} back="/ajustes/cuentas" />
         <LoadingBlock />
       </>
     )
   if (id && accounts.isError)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/cuentas" />
+        <PageHeader narrow title={title} back="/ajustes/cuentas" />
         <ErrorBlock onRetry={() => void accounts.refetch()} />
       </>
     )
@@ -88,7 +88,7 @@ export function AccountFormPage() {
   if (id && !account)
     return (
       <>
-        <PageHeader title={title} back="/ajustes/cuentas" />
+        <PageHeader narrow title={title} back="/ajustes/cuentas" />
         <p className="text-muted-foreground">La cuenta no existe.</p>
       </>
     )
@@ -143,11 +143,11 @@ function AccountForm({ account, title }: { account?: Account; title: string }) {
 
   return (
     <>
-      <PageHeader title={title} back="/ajustes/cuentas" />
+      <PageHeader narrow title={title} back="/ajustes/cuentas" />
       <form
         onSubmit={handleSubmit((v) => persist(v, account?.archived ?? false))}
         noValidate
-        className="flex max-w-lg flex-col gap-4"
+        className="mx-auto flex w-full max-w-2xl flex-col gap-4"
       >
         <Card>
           <CardContent className="flex flex-col gap-4 pt-5">
