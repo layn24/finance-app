@@ -33,7 +33,7 @@ export function PageHeader({ title, srPrefix, actions, back, narrow }: Props) {
             </Link>
           </Button>
         )}
-        <h1 className="truncate text-[1.75rem] leading-tight font-extrabold lg:text-3xl">
+        <h1 className="truncate text-[1.75rem] leading-tight font-extrabold outline-none lg:text-3xl">
           {srPrefix && <span className="sr-only">{srPrefix}, </span>}
           {title}
         </h1>

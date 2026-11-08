@@ -32,6 +32,27 @@ describe('AppLayout', () => {
     newLinks.forEach((link) => expect(link).toHaveAttribute('href', '/nuevo'))
   })
 
+  it('moves focus to the new screen title after navigating (not on first load)', async () => {
+    const router = renderAt('/')
+    const home = await screen.findByRole('heading', { name: /^Inicio/, level: 1 })
+    expect(home).not.toHaveFocus()
+
+    await router.navigate('/mas')
+    const more = await screen.findByRole('heading', { name: 'Más', level: 1 })
+    await vi.waitFor(() => expect(more).toHaveFocus())
+  })
+
+  it('starts a newly opened screen at the top', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    const router = renderAt('/')
+    await screen.findByRole('heading', { name: /^Inicio/, level: 1 })
+    scrollTo.mockClear()
+    await router.navigate('/mas')
+    await screen.findByRole('heading', { name: 'Más', level: 1 })
+    await vi.waitFor(() => expect(scrollTo).toHaveBeenCalledWith(0, 0))
+    scrollTo.mockRestore()
+  })
+
   it('shows a Spanish not-found page for unknown routes', () => {
     renderAt('/no-existe')
     expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument()

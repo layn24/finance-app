@@ -69,7 +69,7 @@ export function SummaryPage() {
         else next.delete(key)
         return next
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     )
   const go = (n: number) => setParam('mes', addMonths(month, n).slice(0, 7))
 

@@ -42,7 +42,8 @@ export function BudgetPage() {
     [progress.data],
   )
   const totals = summarizeBudgets(rows)
-  const go = (n: number) => setParams({ mes: monthParam(addMonths(month, n)) }, { replace: true })
+  const go = (n: number) =>
+    setParams({ mes: monthParam(addMonths(month, n)) }, { replace: true, preventScrollReset: true })
   const newLink = `/presupuesto/nuevo?mes=${monthParam(month)}`
 
   const current = new Set(rows.map((r) => `${r.category_id}:${r.currency}`))

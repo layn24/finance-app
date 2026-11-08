@@ -56,7 +56,7 @@ export function LoansPage() {
           type="button"
           role="tab"
           aria-selected={direction === t.value}
-          onClick={() => setParams({ tipo: t.param }, { replace: true })}
+          onClick={() => setParams({ tipo: t.param }, { replace: true, preventScrollReset: true })}
           className={cn(
             'min-h-11 rounded-xl border text-sm font-medium',
             direction === t.value

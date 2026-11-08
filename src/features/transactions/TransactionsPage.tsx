@@ -65,7 +65,7 @@ export function TransactionsPage() {
         else next.delete(key)
         return next
       },
-      { replace: true },
+      { replace: true, preventScrollReset: true },
     )
 
   // Debounce typing into the URL (which drives the query).
@@ -189,7 +189,7 @@ export function TransactionsPage() {
           className="self-start"
           onClick={() => {
             setSearch('')
-            setParams({}, { replace: true })
+            setParams({}, { replace: true, preventScrollReset: true })
           }}
         >
           <X aria-hidden /> Limpiar filtros
