@@ -4,25 +4,14 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-08
-**Fase actual:** Fase 11 — Operación
-**Estado:** 🟢 Keep-alive y backup funcionando en la nube (primer backup cifrado OK el 2026-11-08); faltan `db push` de 0011 y Security Advisor
+**Fase actual:** Fases del plan terminadas (0–11 ✅). Siguiente: rediseño de la UI
+**Estado:** 🟢 App en producción; keep-alive diario y backup semanal cifrado funcionando
 
 ## Siguiente paso
 
-1. Usuario: verificar `finanzas-AAAA-MM-DD.tar.gz.age` en `finance-backups/weekly/`.
-2. Usuario: `supabase db push --remote` (aplica `0011_retention_jobs.sql`: retención diaria con pg_cron), si no se hizo.
-3. Usuario: revisar Security Advisor tras 0009–0011. Con eso se cierra la Fase 11.
-4. Opcional: probar `restore-local.sh` con el `.age` real descargado de `finance-backups`.
-5. Después: rediseño completo de la UI (plan abajo). Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
-
-## Fase 11 — criterios de aceptación
-
-- [x] Keep-alive diario (`keepalive.yml`, `psql` con `SUPABASE_DB_URL`, solo un `count(*)`)
-- [x] Backup semanal (`backup.yml` + `scripts/backup/backup.sh`): dump roles/esquema/datos (`public` + usuarios `auth`, sin sesiones/tokens/rate-limit), verificación de tablas, `age -R` → repo privado (últimos 12) con deploy key; nunca artifact (repo público)
-- [x] **Restauración probada** en local (`restore-local.sh`): conteos idénticos antes/después (usuarios, MFA, cuentas, categorías, movimientos, presupuestos, metas, bitácora) y login 200 con los datos restaurados
-- [x] Retención con pg_cron (migración 0011, pgTAP `08_retention`): bitácora de correos > 90 días y ventanas de rate limit viejas; 216 pgTAP
-- [x] Checklist de SEGURIDAD §9 revisado (signups 422 y `anon` 42501 verificados en producción; headers verificados); quedan Security Advisor (usuario) y primera ejecución real del backup
-- [x] Configuración del usuario + primera ejecución en la nube (keep-alive ✓, backup ✓); falta `db push` 0011 + Security Advisor
+1. Rediseño completo de la UI (plan abajo): empezar con `/impeccable init` (PRODUCT.md con el usuario).
+2. Opcional: probar `restore-local.sh` con un `.age` real descargado de `finance-backups`.
+3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
 
 ## Plan guardado: rediseño completo de la UI (opción 2, elegida por el usuario para más adelante)
 
@@ -109,3 +98,4 @@ No cambia: funcionalidad, datos, colores propios de cada categoría (están en l
 - 2026-11-07 — Fase 8 ✅: Resumen (KPIs, tendencia 6 meses con Recharts lazy, ranking, tabla con estado, CSV), vistas `v_daily_summary`/`v_category_spend`, test de aceptación de totales, barrido de 26 rutas en 4 anchos; últimos movimientos filtrados por moneda.
 - 2026-11-07 — Fase 9 ✅: Edge Function `ingest-receipt` (HMAC, idempotencia, rate limit), Apps Script con parsers BAC (SINPE recibido/enviado, pago de servicios, tarjeta), "Por revisar", reglas de comercio, Ajustes → Gmail, compras en otra moneda (0010); migraciones 0009–0010; validado por el usuario con correos reales.
 - 2026-11-08 — Fase 10 ✅: cola offline (IndexedDB), aviso de versión fuera de React (+ arreglo de "Actualizar" sin efecto), E2E Playwright + axe en CI, diseño de escritorio/tablet, borrado múltiple, animaciones, estilo más llamativo (Impeccable) y fondo decorativo.
+- 2026-11-08 — Fase 11 ✅: keep-alive diario, backup semanal cifrado (age) al repo privado `finance-backups` (primer backup en la nube OK), restauración probada en local, retención con pg_cron (0011 en la nube). Security Advisor: solo _Leaked Password Protection_ (requiere Pro) e info de `ingest_rate_limit` sin políticas (intencional: solo service_role).
