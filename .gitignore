@@ -25,3 +25,7 @@ e2e/.auth
 .github/hooks/
 .claude/settings.json
 .impeccable/
+
+# age keys (private) — never commit
+*-key.txt
+finanzas-backup-key.txt

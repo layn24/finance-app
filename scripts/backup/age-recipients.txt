@@ -1,3 +1,4 @@
 # Public age key(s) that can decrypt the backups (one per line, starting with age1...).
 # The matching PRIVATE key lives only on the owner's computer + an offline copy.
 # Generate: rage-keygen -o finanzas-backup-key.txt   (or age-keygen) — paste the "Public key" here.
+age1fz6eahg0ucp25ak26yqjw87xlq9ev65kqc0qu25snthxdrw2lens4xlkm5

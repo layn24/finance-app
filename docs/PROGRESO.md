@@ -10,7 +10,7 @@
 ## Siguiente paso
 
 1. Usuario: `supabase db push --remote` (aplica `0011_retention_jobs.sql`: retención diaria con pg_cron).
-2. Usuario: configuración de respaldo/keep-alive según `scripts/backup/README.md` (clave age con `rage-keygen`, repo privado `finance-backups` con README, deploy key, secretos `BACKUP_DEPLOY_KEY` y `SUPABASE_DB_URL`); pasar la clave **pública** `age1…` para ponerla en `scripts/backup/age-recipients.txt`.
+2. Usuario: configuración de respaldo/keep-alive según `scripts/backup/README.md` (repo privado `finance-backups` con README, deploy key, secretos `BACKUP_DEPLOY_KEY` y `SUPABASE_DB_URL`). ✅ Clave age generada y su clave pública ya está en `age-recipients.txt`. **Mover `finanzas-backup-key.txt` fuera del repo** (gestor de contraseñas + copia offline); quedó en `.gitignore` como protección.
 3. Ejecutar a mano Keep-alive y Backup desde Actions y verificar el archivo en `finance-backups/weekly/`.
 4. Usuario: revisar Security Advisor tras 0009–0011.
 5. Después: rediseño completo de la UI (plan abajo). Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
