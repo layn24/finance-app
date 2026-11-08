@@ -11,6 +11,18 @@
 
 1. Usuario: probar en el teléfono (modo avión → registrar gasto → "Por enviar" → quitar modo avión → se envía solo).
 2. Después: "Ejecuta la Fase 11" (keep-alive, backup cifrado semanal a bucket privado, checklist de seguridad).
+3. Pendiente (cuando el usuario lo pida): **rediseño completo de la UI** — ver plan abajo.
+
+## Plan guardado: rediseño completo de la UI (opción 2, elegida por el usuario para más adelante)
+
+Nueva paleta, tipografía, formas, tarjetas y navegación (no solo cambio de colores). Estimado: 3–4 sesiones. Usar el skill Impeccable.
+
+1. **Dirección:** `/impeccable init` (PRODUCT.md con el usuario) → 2–3 direcciones visuales para escoger (variantes en vivo sobre la app real).
+2. **Sistema de diseño:** paleta claro/oscuro (variables en `src/index.css`), tipografía (posible reemplazo de Inter), radios, sombras, componentes base (botón, campos, tarjetas, pestañas, diálogos); limpiar ~26 hex y ~47 clases de color fijas en 10 archivos; revalidar paleta de gráficas (dataviz).
+3. **Pantallas:** ~30 rutas en teléfono/tablet/escritorio (`src/lib/layout.ts` ayuda); `/impeccable document` → DESIGN.md.
+4. **Pulido y verificación:** contraste AA, modo oscuro, capturas en 390/768/1280/1920, 175 tests + 8 E2E (axe).
+
+No cambia: funcionalidad, datos, colores propios de cada categoría (están en la BD), reglas de CLAUDE.md (≥ 44 px, AA, mobile-first).
 
 ## Fase 10 — criterios de aceptación
 
