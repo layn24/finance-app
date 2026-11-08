@@ -5,15 +5,13 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 9 — Importación desde Gmail
-**Estado:** 🟡 Apps Script probado por el usuario en DRY_RUN; parsers de BAC listos; compras en otra moneda hechas en local (falta `db push` de 0010 + redeploy de la función)
+**Estado:** 🟢 Desplegada completa (0010 en la nube, función redeployada, Code.gs actualizado por el usuario); falta validar con correos reales en `DRY_RUN = false`
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push --remote` (aplica `0010_foreign_currency_receipts.sql`); luego push del código.
-2. Usuario: `supabase secrets set INGEST_HMAC_SECRET=… OWNER_USER_ID=…` (si falta) y `supabase functions deploy ingest-receipt` (redeploy: esquema de otra moneda).
-3. Usuario: pegar el `Code.gs` nuevo, asignar últimos 4 dígitos a cada cuenta (IBAN o tarjeta), `DRY_RUN = false`.
-4. Pendiente: ejemplo real en otra moneda (el formato de la línea `Monto:` se supuso). Parser `bac-transferencia-enviada-v1` hecho (SINPE/transferencia enviada, USD y CRC).
-5. Después: "Ejecuta la Fase 10" (PWA, offline y pulido).
+1. Usuario: asignar últimos 4 dígitos a cada cuenta (IBAN o tarjeta) y `DRY_RUN = false`; revisar que los comprobantes reales lleguen bien a "Por revisar".
+2. Pendiente: ejemplo real de un correo en otra moneda (el formato de la línea `Monto:` se supuso).
+3. Cuando el usuario confirme que funciona: cerrar la Fase 9 → "Ejecuta la Fase 10" (PWA, offline y pulido).
 
 ## Fase 9 — criterios de aceptación
 
@@ -25,7 +23,8 @@
 - [x] Migración 0009: `subject_hint`, `dismissed_at` (único UPDATE permitido al cliente, por columna), pgTAP `07_email_ingest`; 146 tests unitarios/componentes + 204 pgTAP
 - [x] Parsers BAC (`bac-sinpe-recibir-v1`, `bac-pago-servicio-v1`, `bac-tarjeta-v1`): fecha/hora de CR del texto, moneda en palabras o al final, `CRC … // USD …`, últimos 4 de IBAN/tarjeta; `run` registra cuántos hilos encontró y avisa si falta la etiqueta exacta
 - [x] Compras en otra moneda (migración 0010): no crean movimiento; quedan en la bitácora con monto original + comercio + fecha + últimos 4 → "Por revisar → Compras en otra moneda" → formulario precargado (cuenta por tarjeta, nota «Compra en EUR …»), el usuario escribe lo cobrado en ₡/$ y el correo se descarta solo. Verificado end-to-end en local; 156 vitest, 15 Deno, 210 pgTAP
-- [ ] Configuración en la nube completa (0010 + redeploy) y `DRY_RUN = false`
+- [x] Configuración en la nube completa (0010 + redeploy); parser `bac-transferencia-enviada-v1`
+- [ ] Validación con correos reales (`DRY_RUN = false`)
 
 ## Fase 0 — checklist
 
