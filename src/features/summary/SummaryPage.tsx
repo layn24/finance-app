@@ -242,7 +242,7 @@ function KpiRow({ month, today, currency, budgetRows, daily }: KpiProps) {
             </p>
             <Link
               to={`/presupuesto?mes=${month.slice(0, 7)}`}
-              className="text-sm font-medium text-primary underline"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
             >
               Crear presupuesto
             </Link>

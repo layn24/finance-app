@@ -264,10 +264,17 @@ function TransactionForm({
     try {
       const input = toTxInput(values, refs, { original: tx })
       // Saving a pending import from Gmail confirms it.
-      await save.mutateAsync({
+      const { queued } = await save.mutateAsync({
         id: tx?.id,
         input: pending ? { ...input, status: 'confirmed' } : input,
+        // Only brand-new manual movements can wait offline (imports must dismiss their email).
+        allowQueue: !tx && !ingest,
       })
+      if (queued) {
+        setLastAccountId(values.accountId)
+        navigate('/movimientos')
+        return
+      }
       setLastAccountId(values.accountId)
       if (ingest) {
         // The movement is saved; if this fails the email just stays in "Por revisar".

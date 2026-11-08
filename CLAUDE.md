@@ -36,6 +36,7 @@ React 19 + Vite + TypeScript (strict) · Tailwind v4 + shadcn/ui + lucide-react 
 - `pnpm dev` · `pnpm build` · `pnpm test` · `pnpm lint` · `pnpm typecheck`
 - `supabase start` · `supabase db reset` · `supabase test db` · `supabase gen types typescript --local > src/types/database.ts`
 - `supabase functions serve ingest-receipt`
+- `pnpm e2e` (Playwright, viewport Android; requiere `supabase start`)
 
 ## Herramientas
 

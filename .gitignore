@@ -17,3 +17,6 @@ playwright-report
 # Claude Code local settings
 .claude/settings.local.json
 .playwright-mcp
+
+# E2E test users (local stack only)
+e2e/.auth

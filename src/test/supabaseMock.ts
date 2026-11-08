@@ -85,7 +85,9 @@ export const supabaseMock = {
   rpc: vi.fn(async () => ({ data: 0, error: null })),
   auth: {
     getSession: vi.fn(async () => ({
-      data: { session: fakeAuth.session ? { user: { email: 'yo@example.com' } } : null },
+      data: {
+        session: fakeAuth.session ? { user: { id: 'user-1', email: 'yo@example.com' } } : null,
+      },
       error: null,
     })),
     onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: vi.fn() } } })),

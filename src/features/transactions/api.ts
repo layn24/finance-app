@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { accountKeys } from '@/features/accounts/api'
+import { isNetworkError, queueTransaction } from '@/features/offline/sync'
 import { supabase } from '@/lib/supabase'
 import type { Enums, Tables, TablesInsert } from '@/types/database'
 
@@ -143,13 +144,39 @@ function useInvalidateTransactions() {
 export function useSaveTransaction() {
   const invalidate = useInvalidateTransactions()
   return useMutation({
-    mutationFn: async ({ id, input }: { id?: string; input: TxInput }) => {
-      const { error } = id
-        ? await supabase.from('transactions').update(input).eq('id', id)
-        : await supabase.from('transactions').insert(input)
+    // Run even when offline: new movements go to the device queue, the rest show an error
+    // (the default 'online' mode would leave the button spinning until reconnecting).
+    networkMode: 'always',
+    mutationFn: async ({
+      id,
+      input,
+      allowQueue = false,
+    }: {
+      id?: string
+      input: TxInput
+      /** New manual movement: keep it on the device if there is no connection. */
+      allowQueue?: boolean
+    }): Promise<{ queued: boolean }> => {
+      if (id) {
+        const { error } = await supabase.from('transactions').update(input).eq('id', id)
+        if (error) throw error
+        return { queued: false }
+      }
+      // The id is generated here so a retry from the queue can never duplicate it.
+      const newId = crypto.randomUUID()
+      if (allowQueue && !navigator.onLine) {
+        await queueTransaction(newId, input)
+        return { queued: true }
+      }
+      const { error } = await supabase.from('transactions').insert({ ...input, id: newId })
+      if (error && allowQueue && isNetworkError(error)) {
+        await queueTransaction(newId, input)
+        return { queued: true }
+      }
       if (error) throw error
+      return { queued: false }
     },
-    onSuccess: invalidate,
+    onSuccess: (result) => (result.queued ? undefined : invalidate()),
   })
 }
 

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { useAccounts } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
+import { QueuedSection } from '@/features/offline/QueuedSection'
 import { formatDayHeading, toLocalDateKey } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { sanitizeSearch, useTransactions, type TxFilters, type TxKind, type TxRow } from './api'
@@ -101,6 +102,7 @@ export function TransactionsPage() {
         }
       />
       <div className="flex max-w-3xl flex-col gap-3">
+        <QueuedSection />
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground"

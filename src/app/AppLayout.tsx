@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router'
 
+import { OfflineBanner } from '@/features/offline/OfflineBanner'
 import { BottomNav } from './BottomNav'
 import { ReloadPrompt } from './ReloadPrompt'
 import { SideNav } from './SideNav'
@@ -10,6 +11,7 @@ export function AppLayout() {
       <SideNav />
       <main className="w-full min-w-0 flex-1 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28 md:px-6 lg:px-8 lg:pb-10">
         <div className="mx-auto w-full max-w-screen-xl">
+          <OfflineBanner />
           <Outlet />
         </div>
       </main>

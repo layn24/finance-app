@@ -3,28 +3,24 @@
 > Claude Code lee este archivo al iniciar cada sesión y lo actualiza al terminar tareas. Ver reglas en `CLAUDE.md` → "Continuidad entre sesiones".
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
-**Última actualización:** 2026-11-07
-**Fase actual:** Fase 9 — Importación desde Gmail
-**Estado:** 🟢 Desplegada completa (0010 en la nube, función redeployada, Code.gs actualizado por el usuario); falta validar con correos reales en `DRY_RUN = false`
+**Última actualización:** 2026-11-08
+**Fase actual:** Fase 10 — PWA, offline y pulido
+**Estado:** 🟢 Completa en local (commit + push); falta que el usuario la pruebe en el teléfono
 
 ## Siguiente paso
 
-1. Usuario: asignar últimos 4 dígitos a cada cuenta (IBAN o tarjeta) y `DRY_RUN = false`; revisar que los comprobantes reales lleguen bien a "Por revisar".
-2. Pendiente: ejemplo real de un correo en otra moneda (el formato de la línea `Monto:` se supuso).
-3. Cuando el usuario confirme que funciona: cerrar la Fase 9 → "Ejecuta la Fase 10" (PWA, offline y pulido).
+1. Usuario: probar en el teléfono (modo avión → registrar gasto → "Por enviar" → quitar modo avión → se envía solo).
+2. Después: "Ejecuta la Fase 11" (keep-alive, backup cifrado semanal a bucket privado, checklist de seguridad).
 
-## Fase 9 — criterios de aceptación
+## Fase 10 — criterios de aceptación
 
-- [x] Edge Function `ingest-receipt` (Deno): HMAC-SHA256 en tiempo constante, ventana ±300 s, cuerpo ≤ 4 KB, zod estricto (solo los campos de SEGURIDAD §4), idempotencia por `message_id_hash`, reglas de comercio + últimos 4 dígitos → cuenta/categoría, rate limit 60/10 min (`ingest_rate_hit()`, solo service_role), `verify_jwt = false` solo en esta función
-- [x] **Aceptación verificada end-to-end** (función real en Supabase local): mismo correo → 409 sin duplicar; firma inválida → 401; timestamp viejo → 401; correo desconocido → "Por revisar" con dominio + asunto (≤ 80), sin cuerpo; payload con `body` → 400
-- [x] 14 tests Deno (incluye vector RFC 4231) + job `functions` en CI (deno lint/check/test)
-- [x] `Code.gs`: parsers testeables (17 tests en Node: montos sin floats, últimos 4, comercio, ingreso/gasto, payload sin cuerpo ni datos personales), `subject_hint`, `DRY_RUN`, códigos 201/202/409 = ok
-- [x] Pantallas: "Por revisar" (confirmar en 1 toque si hay cuenta, completar, descartar; correos no reconocidos: registrar/descartar), reglas de comercio, Ajustes → Gmail (estado, últimos comprobantes, rotar secreto); aviso en Inicio; "Confirmar" en el formulario para importados
-- [x] Migración 0009: `subject_hint`, `dismissed_at` (único UPDATE permitido al cliente, por columna), pgTAP `07_email_ingest`; 146 tests unitarios/componentes + 204 pgTAP
-- [x] Parsers BAC (`bac-sinpe-recibir-v1`, `bac-pago-servicio-v1`, `bac-tarjeta-v1`): fecha/hora de CR del texto, moneda en palabras o al final, `CRC … // USD …`, últimos 4 de IBAN/tarjeta; `run` registra cuántos hilos encontró y avisa si falta la etiqueta exacta
-- [x] Compras en otra moneda (migración 0010): no crean movimiento; quedan en la bitácora con monto original + comercio + fecha + últimos 4 → "Por revisar → Compras en otra moneda" → formulario precargado (cuenta por tarjeta, nota «Compra en EUR …»), el usuario escribe lo cobrado en ₡/$ y el correo se descarta solo. Verificado end-to-end en local; 156 vitest, 15 Deno, 210 pgTAP
-- [x] Configuración en la nube completa (0010 + redeploy); parser `bac-transferencia-enviada-v1`
-- [ ] Validación con correos reales (`DRY_RUN = false`)
+- [x] Cola offline (IndexedDB, sin dependencias): solo movimientos NUEVOS manuales; id generado en el dispositivo (reenviar nunca duplica: 23505 = ya llegó); se envía al volver la conexión, al abrir y al volver a la app; rechazos del servidor quedan marcados para que el usuario decida; aviso "Sin conexión"/"N por enviar", sección "Por enviar" en Movimientos; cerrar sesión avisa si hay pendientes (borra la cola)
+- [x] Aviso de nueva versión fuera de React: el SW se registra en `main.tsx` antes de cargar la app; si el bundle falla al cargar, pantalla "No se pudo cargar la app" (DOM puro) con Reintentar → "Actualizar a la nueva versión" (cierra el problema abierto de la Fase 3)
+- [x] Modo oscuro verificado con axe en 14 pantallas
+- [x] Accesibilidad: axe WCAG 2.1 AA sin violaciones serias/críticas en claro y oscuro; objetivos ≥ 44 px (enlaces dentro de frases exentos); sin scroll horizontal
+- [x] E2E Playwright (Pixel 7, build de producción con CSP vía `vite preview`, Supabase local): login + TOTP, gasto en 4 toques, offline → envío al reconectar sin duplicar, a11y claro/oscuro, cerrar sesión limpia; job `e2e` en CI
+- [x] Categoría obligatoria en gastos/ingresos; moneda fija en importados ₡/$ (pedido del usuario al cerrar la Fase 9)
+- [x] 170 tests unitarios/componentes, 6 E2E
 
 ## Fase 0 — checklist
 
@@ -72,12 +68,13 @@
 - **Repo público:** no hay secretos en el código (la seguridad depende de RLS + MFA, no de ocultar el código). Consecuencias: nunca subir correos reales ni datos de prueba reales; en la Fase 11 los backups NO pueden ir como artifacts de Actions (en repos públicos cualquiera puede descargarlos) → usar un bucket privado.
 - **FK compuestas:** las FK no pasan por RLS; con `(user_id, x_id) → (user_id, id)` una fila no puede apuntar a datos de otro usuario (ni sondear si un id existe). `on delete set null (col)` requiere PG15+.
 - **TRUNCATE** ignora RLS y Supabase lo concede por defecto → se revoca.
+- **Cola offline acotada:** solo movimientos nuevos manuales (editar, importados y "Por revisar" requieren conexión: deben descartar su correo o confirmar en el servidor). Sin caché de datos en disco (SEGURIDAD §3): abrir la app sin señal muestra la app pero no datos; la cola se borra al cerrar sesión.
+- **E2E:** `@playwright/test` + `@axe-core/playwright` (dev, justificados: E2E del stack y auditoría AA automática). En Windows el `webServer` de Playwright se cae al compilar: localmente `pnpm build` (con `VITE_*` locales) + `pnpm preview --port 4173` y luego `pnpm e2e` (reusa el servidor).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
 
 - Recordatorio: si el usuario dejó el bloqueo en "Nunca" para pruebas, volver a 5 min antes de usar la app con normalidad.
-- Si un build sale roto al cargar (p. ej. faltan env vars), el aviso "Nueva versión" no llega a mostrarse porque se monta dentro de la app; la versión nueva solo entra al cerrar todas las pestañas. Mejorar en Fase 10 (registrar el SW antes de montar la app).
 
 ## Historial
 
@@ -90,3 +87,4 @@
 - 2026-11-07 — Fase 6 ✅: metas de ahorro (objetivo, fecha, cuenta), aportes/retiros con saldo nunca negativo (triggers), aporte mensual sugerido, `v_savings_progress`; tarjeta en Inicio; búsqueda de actualizaciones de la PWA al volver a la app.
 - 2026-11-07 — Fase 7 ✅: préstamos Debo/Me deben, cuota francesa y amortización con BigInt (tests contra casos publicados), pagos con capital/interés/cargos, `record/update/delete_loan_payment()` con movimiento vinculado, fecha de devolución (`due_date`) y aviso de vencido; edición de pagos y aportes; barra inferior oculta al escribir. Migraciones 0005–0007.
 - 2026-11-07 — Fase 8 ✅: Resumen (KPIs, tendencia 6 meses con Recharts lazy, ranking, tabla con estado, CSV), vistas `v_daily_summary`/`v_category_spend`, test de aceptación de totales, barrido de 26 rutas en 4 anchos; últimos movimientos filtrados por moneda.
+- 2026-11-07 — Fase 9 ✅: Edge Function `ingest-receipt` (HMAC, idempotencia, rate limit), Apps Script con parsers BAC (SINPE recibido/enviado, pago de servicios, tarjeta), "Por revisar", reglas de comercio, Ajustes → Gmail, compras en otra moneda (0010); migraciones 0009–0010; validado por el usuario con correos reales.

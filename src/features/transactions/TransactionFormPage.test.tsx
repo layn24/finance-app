@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 
 import { fakeTables, writes } from '@/test/supabaseMock'
+import { refreshQueue, resetQueueForTests } from '@/features/offline/queue'
 import { TransactionFormPage } from './TransactionFormPage'
 
 vi.mock('@/lib/supabase', async () => ({
@@ -56,6 +57,8 @@ function renderNew(path = '/nuevo') {
 }
 
 beforeEach(() => {
+  resetQueueForTests()
+  Object.defineProperty(navigator, 'onLine', { value: true, configurable: true })
   localStorage.clear()
   writes.length = 0
   fakeTables.transactions = []
@@ -94,6 +97,22 @@ describe('TransactionFormPage', () => {
       },
     })
     expect(localStorage.getItem('tx.lastAccountId')).toBe('a-crc')
+  })
+
+  it('without connection, a new expense is kept on the device instead of failing', async () => {
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
+    const router = renderNew()
+    await userEvent.type(await screen.findByLabelText('Monto en CRC'), '2 500')
+    await userEvent.click(screen.getByRole('radio', { name: 'Supermercado' }))
+    await userEvent.click(saveButton())
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/movimientos'))
+    expect(writes).toHaveLength(0)
+    const queued = await refreshQueue()
+    expect(queued).toHaveLength(1)
+    expect(queued[0]).toMatchObject({
+      userId: 'user-1',
+      input: { amount_minor: 250000, account_id: 'a-crc', category_id: 'c-super' },
+    })
   })
 
   it('shows income categories only for income and validates the amount', async () => {
