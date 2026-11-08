@@ -24,3 +24,4 @@ e2e/.auth
 # Local AI tooling (Impeccable hook for Copilot, Claude Code plugin settings)
 .github/hooks/
 .claude/settings.json
+.impeccable/
