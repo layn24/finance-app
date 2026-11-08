@@ -152,3 +152,139 @@ describe('buildPayload', () => {
     )
   })
 })
+
+describe('BAC Credomatic parsers (synthetic samples, same format as the real emails)', () => {
+  const emailDate = new Date('2026-11-07T08:00:00-06:00')
+  const bac = (body: string) => ({
+    getFrom: () => 'BAC Credomatic <notificacion@notificacionesbaccredomatic.cr>',
+    getHeader: () => '<id-ejemplo@baccredomatic.cr>',
+    getId: () => 'gmail-id',
+    getPlainBody: () => body,
+    getSubject: () => 'Notificación de Transferencia',
+    getDate: () => emailDate,
+  })
+  const pick = (p: Record<string, unknown>) => ({
+    parser_id: p.parser_id,
+    amount_minor: p.amount_minor,
+    currency: p.currency,
+    merchant: p.merchant,
+    occurred_at: p.occurred_at,
+    card_last4: p.card_last4,
+    kind: p.kind,
+  })
+
+  const SINPE_USD = `Notificación de Transferencia SINPE (recibir)
+
+Hola NOMBRE APELLIDO APELLIDO :
+
+BAC le comunica que la transferencia SINPE en tiempo real con el número de referencia 2026010100000000000000001, se acreditó en la cuenta IBAN CR0001XXXXXXXXXXXX1111 por un monto de 12.50 Dolares, por concepto de Cumple _______.Día y hora 06/11/2026 12:50:06 p.m.
+
+Muchas gracias.`
+
+  const SINPE_CRC = `Notificación de Transferencia SINPE (recibir)
+
+Hola Estimado Cliente NOMBRE APELLIDO APELLIDO :
+
+BAC Credomatic le comunica que recibió una transferencia SINPE con el número de referencia 2026010100000000000000002 a su cuenta IBAN CR0001XXXXXXXXXXXX2222 por un monto de 12,345.00 Colones por concepto 000123456789012, la cual se aplicó correctamente el día 5/11/2026 a las 3:08 PM.
+
+Muchas gracias.`
+
+  const SERVICE = `Comprobante
+de Pago de Servicios
+
+Estimado(a) Cliente:
+
+Se ha realizado un pago de servicio de Liberty Móvil (Movistar) desde Banca Móvil .
+
+A continuación le adjuntamos el comprobante de pago:
+
+Alias:    Telefono Ejemplo
+Descripción:    80000000_
+Número Movistar:    80000000
+Fecha de Pago:    2026-11-06 20:32:30.012
+Número de Autorización:    000000001
+Forma de Pago:    ******************2222
+Monto:    3,210.55 CRC
+Periodo:    202610
+Monto:    3210.55
+Nombre:    NOMBRE APELLIDO APELLIDO
+Por favor verifique su transacción en el histórico transaccional de nuestra Banca en Línea.`
+
+  const CARD = (amount: string, type = 'COMPRA') => `Hola NOMBRE APELLIDO APELLIDO
+A continuación le detallamos la transacción realizada:
+Comercio:    PAYPAL *TIENDAEJEMPLO
+Ciudad y país:    Redmond, Pais no Definido
+Fecha:    Nov 4, 2026, 15:53
+MASTER:    ************3333
+Autorización:    000001
+Referencia:    000000000001
+Tipo de Transacción:    ${type}
+Monto:    ${amount}`
+
+  it('SINPE received in dollars: amount, concept, local time and IBAN last 4', () => {
+    expect(pick(gs.buildPayload(bac(SINPE_USD)))).toEqual({
+      parser_id: 'bac-sinpe-recibir-v1',
+      amount_minor: 1250,
+      currency: 'USD',
+      merchant: 'SINPE · Cumple',
+      occurred_at: '2026-11-06T18:50:06.000Z',
+      card_last4: '1111',
+      kind: 'income',
+    })
+  })
+
+  it('SINPE received in colones: numeric concept is ignored, PM time', () => {
+    expect(pick(gs.buildPayload(bac(SINPE_CRC)))).toEqual({
+      parser_id: 'bac-sinpe-recibir-v1',
+      amount_minor: 1234500,
+      currency: 'CRC',
+      merchant: 'SINPE recibido',
+      occurred_at: '2026-11-05T21:08:00.000Z',
+      card_last4: '2222',
+      kind: 'income',
+    })
+  })
+
+  it('service payment: provider as merchant, trailing currency, payment account', () => {
+    expect(pick(gs.buildPayload(bac(SERVICE)))).toEqual({
+      parser_id: 'bac-pago-servicio-v1',
+      amount_minor: 321055,
+      currency: 'CRC',
+      merchant: 'Liberty Móvil (Movistar)',
+      occurred_at: '2026-11-07T02:32:30.000Z',
+      card_last4: '2222',
+      kind: 'expense',
+    })
+  })
+
+  it('card purchase: picks the non-zero currency of "CRC … // USD …"', () => {
+    expect(pick(gs.buildPayload(bac(CARD('CRC .00 // USD 16.94'))))).toEqual({
+      parser_id: 'bac-tarjeta-v1',
+      amount_minor: 1694,
+      currency: 'USD',
+      merchant: 'PAYPAL *TIENDAEJEMPLO',
+      occurred_at: '2026-11-04T21:53:00.000Z',
+      card_last4: '3333',
+      kind: 'expense',
+    })
+    expect(pick(gs.buildPayload(bac(CARD('CRC 8,500.00 // USD .00'))))).toMatchObject({
+      amount_minor: 850000,
+      currency: 'CRC',
+    })
+    expect(gs.buildPayload(bac(CARD('CRC .00 // USD 5.00', 'DEVOLUCION'))).kind).toBe('income')
+  })
+
+  it('never sends names, references, phone numbers or the IBAN', () => {
+    for (const body of [SINPE_USD, SINPE_CRC, SERVICE, CARD('CRC .00 // USD 16.94')]) {
+      const s = JSON.stringify(gs.buildPayload(bac(body)))
+      for (const leak of ['NOMBRE', 'APELLIDO', '2026010100000', 'CR0001', '80000000', 'Ejemplo', '000000000001']) {
+        expect(s).not.toContain(leak)
+      }
+    }
+  })
+
+  it('an unknown BAC email still falls back to "Por revisar"', () => {
+    const p = gs.buildPayload(bac('Le informamos sobre cambios en nuestros términos.'))
+    expect(p).toMatchObject({ unparsed: true, sender_domain: 'notificacionesbaccredomatic.cr' })
+  })
+})

@@ -76,12 +76,168 @@ function detectKind(text) {
     : 'expense';
 }
 
+// --- Fechas: los bancos escriben hora de Costa Rica (UTC-6, sin horario de verano) ---
+
+function crIso(y, mo, d, h, mi, s) {
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || s > 59) return null;
+  return new Date(Date.UTC(y, mo - 1, d, h + 6, mi, s)).toISOString();
+}
+
+function to24(h, ampm) {
+  if (!ampm) return h;
+  return (h % 12) + (/^p/i.test(ampm) ? 12 : 0);
+}
+
+const AMPM = '(?:\\s*([ap])\\.?\\s?m\\b\\.?)?';
+
+/** "06/11/2026 12:50:06 p.m.", "5/11/2026 a las 3:08 PM" (día/mes/año). */
+function parseDmyTime(text) {
+  const m = String(text).match(
+    new RegExp('(\\d{1,2})/(\\d{1,2})/(\\d{4})\\D{1,12}?(\\d{1,2}):(\\d{2})(?::(\\d{2}))?' + AMPM, 'i'),
+  );
+  if (!m) return null;
+  return crIso(+m[3], +m[2], +m[1], to24(+m[4], m[7]), +m[5], +(m[6] || 0));
+}
+
+/** "2026-11-06 20:32:30.012" después de una etiqueta (p. ej. "Fecha de Pago:"). */
+function parseIsoLocal(text, label) {
+  const m = String(text).match(
+    new RegExp(label + '\\s*:\\s*(\\d{4})-(\\d{2})-(\\d{2})[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?', 'i'),
+  );
+  return m ? crIso(+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] || 0)) : null;
+}
+
+const MONTHS = {
+  jan: 1, ene: 1, feb: 2, mar: 3, apr: 4, abr: 4, may: 5, jun: 6, jul: 7,
+  aug: 8, ago: 8, sep: 9, set: 9, oct: 10, nov: 11, dec: 12, dic: 12,
+};
+
+/** "Fecha: Nov 4, 2026, 15:53" (mes en inglés o español). */
+function parseMonthNameDate(text) {
+  const m = String(text).match(
+    new RegExp('Fecha\\s*:\\s*([a-z]{3})[a-z]*\\.?\\s+(\\d{1,2}),?\\s+(\\d{4}),?\\s+(\\d{1,2}):(\\d{2})' + AMPM, 'i'),
+  );
+  const mo = m && MONTHS[m[1].toLowerCase()];
+  return mo ? crIso(+m[3], mo, +m[2], to24(+m[4], m[6]), +m[5], 0) : null;
+}
+
+// --- BAC Credomatic ---
+
+const BAC_FROM = /baccredomatic/i;
+
+/** "por un monto de 9,400.00 Colones" / "4.00 Dolares". */
+function extractWordAmount(text) {
+  const m = String(text).match(/monto\s+de\s+([0-9][0-9.,]*)\s+(d[oó]lares|colones)/i);
+  const amount = m && toMinor(m[1]);
+  return amount ? { amount_minor: amount, currency: /^c/i.test(m[2]) ? 'CRC' : 'USD' } : null;
+}
+
+/** "Monto: 2,656.01 CRC" (moneda después del número). */
+function extractTrailingCurrency(text) {
+  const m = String(text).match(/Monto\s*:\s*([0-9][0-9.,]*)\s*(CRC|USD)\b/i);
+  const amount = m && toMinor(m[1]);
+  return amount ? { amount_minor: amount, currency: m[2].toUpperCase() } : null;
+}
+
+/** "Monto: CRC .00 // USD 16.94" → la moneda que no está en cero. */
+function extractDualAmount(text) {
+  const m = String(text).match(/Monto\s*:\s*CRC\s*([0-9.,]*)\s*\/\/\s*USD\s*([0-9.,]*)/i);
+  if (!m) return extractAmount(text);
+  const crc = toMinor(m[1]);
+  if (crc) return { amount_minor: crc, currency: 'CRC' };
+  const usd = toMinor(m[2]);
+  return usd ? { amount_minor: usd, currency: 'USD' } : null;
+}
+
+/** Últimos 4 de una cuenta IBAN, enmascarada o no: "CR3901XXXXXXXXXXXX1234" → "1234". */
+function extractIbanLast4(text) {
+  const m = String(text).match(/IBAN\s+CR[0-9X*]+?(\d{4})\b/i);
+  return m ? m[1] : null;
+}
+
+/** "Forma de Pago: ****1234", "MASTER: ****1234", "VISA: ****1234". */
+function extractLabeledLast4(text, label) {
+  const m = String(text).match(new RegExp(label + '\\s*:\\s*[*xX•]+\\s*(\\d{4})\\b', 'i'));
+  return m ? m[1] : extractCardLast4(text);
+}
+
 /**
  * Parsers por remitente. Se prueban en orden; el primero que devuelve campos gana.
  * Agrega uno por banco/tienda con ejemplos ANONIMIZADOS (ver Code.test.ts).
  * Cada parser recibe (texto plano, fecha del correo) y devuelve los campos o null.
  */
 const PARSERS = [
+  {
+    // "Notificación de Transferencia SINPE (recibir)" — dos redacciones conocidas.
+    id: 'bac-sinpe-recibir-v1',
+    match: function (from) {
+      return BAC_FROM.test(from);
+    },
+    parse: function (text, date) {
+      if (!/SINPE/i.test(text) || !/(se\s+acredit[oó]|recibi[oó]\s+una\s+transferencia|\(recibir\))/i.test(text)) {
+        return null;
+      }
+      const amount = extractWordAmount(text);
+      if (!amount) return null;
+      const concept = ((text.match(
+        /por\s+concepto(?:\s+de)?\s+(.+?)(?:\s*[.,]\s*(?:D[ií]a\s+y\s+hora|la\s+cual)|[\r\n]|$)/i,
+      ) || [])[1] || '')
+        .replace(/_+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return {
+        amount_minor: amount.amount_minor,
+        currency: amount.currency,
+        // Concepto solo si es texto (los numéricos son referencias, no sirven para reglas).
+        merchant: /[a-záéíóúñ]{2}/i.test(concept) ? ('SINPE · ' + concept).slice(0, 120) : 'SINPE recibido',
+        occurred_at: parseDmyTime(text) || date.toISOString(),
+        card_last4: extractIbanLast4(text),
+        kind: 'income',
+      };
+    },
+  },
+  {
+    // "Comprobante de Pago de Servicios" (Banca Móvil / en Línea).
+    id: 'bac-pago-servicio-v1',
+    match: function (from) {
+      return BAC_FROM.test(from);
+    },
+    parse: function (text, date) {
+      if (!/pago\s+de\s+servicio/i.test(text)) return null;
+      const amount = extractTrailingCurrency(text) || extractAmount(text);
+      if (!amount) return null;
+      const service = (text.match(/pago\s+de\s+servicio\s+de\s+(.+?)\s+desde\b/i) || [])[1];
+      return {
+        amount_minor: amount.amount_minor,
+        currency: amount.currency,
+        merchant: service ? service.replace(/\s+/g, ' ').trim().slice(0, 120) : 'Pago de servicio',
+        occurred_at: parseIsoLocal(text, 'Fecha\\s+de\\s+Pago') || date.toISOString(),
+        card_last4: extractLabeledLast4(text, 'Forma\\s+de\\s+Pago'),
+        kind: 'expense',
+      };
+    },
+  },
+  {
+    // Compra con tarjeta: "Comercio:", "Tipo de Transacción: COMPRA", "Monto: CRC … // USD …".
+    id: 'bac-tarjeta-v1',
+    match: function (from) {
+      return BAC_FROM.test(from);
+    },
+    parse: function (text, date) {
+      const type = (text.match(/Tipo\s+de\s+Transacci[oó]n\s*:\s*([^\n\r]+)/i) || [])[1];
+      if (!type || !/Comercio\s*:/i.test(text)) return null;
+      const amount = extractDualAmount(text);
+      if (!amount) return null;
+      return {
+        amount_minor: amount.amount_minor,
+        currency: amount.currency,
+        merchant: extractMerchant(text),
+        occurred_at: parseMonthNameDate(text) || parseDmyTime(text) || date.toISOString(),
+        card_last4: extractLabeledLast4(text, '(?:MASTER(?:CARD)?|VISA|AMEX|Tarjeta)'),
+        kind: /devoluci|revers/i.test(type) ? 'income' : 'expense',
+      };
+    },
+  },
   {
     id: 'generic-amount-v1',
     match: function (_from) {
