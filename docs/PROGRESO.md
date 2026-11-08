@@ -9,7 +9,7 @@
 
 ## Siguiente paso
 
-1. Rediseño completo de la UI (plan abajo): empezar con `/impeccable init` (PRODUCT.md con el usuario).
+1. Rediseño completo de la UI (plan abajo): ✅ `PRODUCT.md` creado con el usuario (`/impeccable init`). Siguiente: 2–3 direcciones visuales (new-work de Impeccable) para escoger.
 2. Opcional: probar `restore-local.sh` con un `.age` real descargado de `finance-backups`.
 3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
 

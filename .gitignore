@@ -24,7 +24,8 @@ e2e/.auth
 # Local AI tooling (Impeccable hook for Copilot, Claude Code plugin settings)
 .github/hooks/
 .claude/settings.json
-.impeccable/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
 
 # age keys (private) — never commit
 *-key.txt
