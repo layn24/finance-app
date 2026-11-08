@@ -208,6 +208,8 @@ function TransactionForm({
   const [serverError, setServerError] = useState<string | null>(null)
   const today = toLocalDateKey(new Date())
   const pending = tx?.status === 'pending_review'
+  // A CRC/USD receipt from the bank fixes the currency (foreign purchases arrive without a tx).
+  const lockedCurrency: Currency | null = tx?.source === 'email' ? tx.currency : null
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const refs = useMemo(() => accounts.map((a) => ({ id: a.id, currency: a.currency })), [accounts])
@@ -232,13 +234,16 @@ function TransactionForm({
   const to = accounts.find((a) => a.id === toAccountId)
   const crossCurrency = kind === 'transfer' && from && to && from.currency !== to.currency
   const currency: Currency = from?.currency ?? 'CRC'
-  const [missingCurrency, setMissingCurrency] = useState<Currency | null>(null)
+  const [missingCurrency, setMissingCurrency] = useState<Currency | null>(() =>
+    lockedCurrency && !accounts.some((a) => a.currency === lockedCurrency) ? lockedCurrency : null,
+  )
   /** Currency shown to the user: the chosen one, even when it has no account yet. */
   const shownCurrency = missingCurrency ?? currency
   const currencyName = (c: Currency) => (c === 'CRC' ? 'colones' : 'dólares')
 
   /** The currency comes from the account: switching currency switches account. */
   const chooseCurrency = (c: Currency) => {
+    if (lockedCurrency && c !== lockedCurrency) return
     if (c === currency) return setMissingCurrency(null)
     const next = pickAccount(accounts, c)
     if (!next) return setMissingCurrency(c)
@@ -376,18 +381,21 @@ function TransactionForm({
               >
                 {CURRENCIES.map((c) => {
                   const selected = shownCurrency === c
+                  const locked = lockedCurrency !== null && c !== lockedCurrency
                   return (
                     <button
                       key={c}
                       type="button"
                       role="radio"
                       aria-checked={selected}
+                      disabled={locked}
+                      aria-describedby={lockedCurrency ? 'tx-currency-lock' : undefined}
                       onClick={() => chooseCurrency(c)}
                       className={cn(
-                        'min-h-11 rounded-lg text-sm font-medium',
+                        'min-h-11 rounded-lg text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50',
                         selected
                           ? 'bg-card text-foreground shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground',
+                          : 'text-muted-foreground enabled:hover:text-foreground',
                       )}
                     >
                       {c === 'CRC' ? '₡ Colones' : '$ Dólares'}
@@ -395,6 +403,12 @@ function TransactionForm({
                   )
                 })}
               </div>
+
+              {lockedCurrency && (
+                <p id="tx-currency-lock" className="text-sm text-muted-foreground">
+                  La moneda viene del comprobante del banco y no se puede cambiar.
+                </p>
+              )}
 
               {missingCurrency ? (
                 <div
@@ -419,14 +433,16 @@ function TransactionForm({
                         Agregar cuenta en {currencyName(missingCurrency)}
                       </Link>
                     </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setMissingCurrency(null)}
-                    >
-                      Seguir en {currencyName(currency)}
-                    </Button>
+                    {!lockedCurrency && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setMissingCurrency(null)}
+                      >
+                        Seguir en {currencyName(currency)}
+                      </Button>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -483,6 +499,8 @@ function TransactionForm({
                   <div
                     role="radiogroup"
                     aria-labelledby="tx-cat-label"
+                    aria-invalid={Boolean(errors.categoryId)}
+                    aria-describedby={errors.categoryId ? 'tx-cat-err' : undefined}
                     className="grid grid-cols-3 gap-2 sm:grid-cols-4"
                   >
                     {kindCategories.map((c) => {
@@ -510,6 +528,7 @@ function TransactionForm({
                 )}
               />
             )}
+            <FieldError id="tx-cat-err" message={errors.categoryId?.message} />
           </section>
         )}
 

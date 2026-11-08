@@ -45,7 +45,11 @@ beforeEach(() => {
   fakeTables.categories = [
     { id: 'c1', name: 'Supermercado', kind: 'expense', icon: 'shopping-cart', color: '#16A34A' },
   ]
-  fakeTables.transactions = [tx('t1', 'AUTOMERCADO', 'a1'), tx('t2', 'SODA LA ESQUINA', null)]
+  fakeTables.transactions = [
+    tx('t1', 'AUTOMERCADO', 'a1'),
+    tx('t2', 'SODA LA ESQUINA', null),
+    { ...tx('t3', 'TIENDA SIN CATEGORIA', 'a1'), category_id: null },
+  ]
   fakeTables.email_ingest_log = [
     {
       id: 7,
@@ -61,7 +65,7 @@ beforeEach(() => {
 describe('ReviewPage', () => {
   it('lists imported movements and unrecognized emails (domain + subject only)', async () => {
     renderReview()
-    expect(await screen.findByText('Importados de Gmail (2)')).toBeInTheDocument()
+    expect(await screen.findByText('Importados de Gmail (3)')).toBeInTheDocument()
     expect(screen.getByText('Correos no reconocidos (1)')).toBeInTheDocument()
     expect(screen.getByText('Gracias por su compra')).toBeInTheDocument()
     expect(screen.getByText(/tienda\.example/)).toBeInTheDocument()
@@ -75,11 +79,14 @@ describe('ReviewPage', () => {
       op: 'update',
       payload: { status: 'confirmed' },
     })
-    expect(screen.getByText('Falta elegirla')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Completar' })).toHaveAttribute(
-      'href',
-      '/movimientos/t2',
-    )
+    // Missing account or missing category → "Completar" instead of one-tap confirm
+    expect(screen.getAllByText('Falta elegirla')).toHaveLength(2)
+    expect(
+      screen.queryByRole('button', { name: 'Confirmar TIENDA SIN CATEGORIA' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getAllByRole('link', { name: 'Completar' }).map((a) => a.getAttribute('href')),
+    ).toEqual(['/movimientos/t2', '/movimientos/t3'])
   })
 
   it('discards a movement and dismisses an unrecognized email', async () => {

@@ -50,6 +50,8 @@ export function makeTxSchema(accounts: AccountRef[], today: string) {
           path: ['amount'],
           message: 'Ingresa un monto mayor que cero.',
         })
+      if (v.kind !== 'transfer' && !v.categoryId)
+        ctx.addIssue({ code: 'custom', path: ['categoryId'], message: 'Elige una categoría.' })
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date))
         ctx.addIssue({ code: 'custom', path: ['date'], message: 'Fecha no válida.' })
       else if (v.date > today)

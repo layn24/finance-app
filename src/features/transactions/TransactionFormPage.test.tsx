@@ -148,6 +148,7 @@ describe('TransactionFormPage', () => {
     renderNew()
     await userEvent.click(await screen.findByRole('radio', { name: '$ Dólares' }))
     await userEvent.type(screen.getByLabelText('Monto en USD'), '15,99')
+    await userEvent.click(screen.getByRole('radio', { name: 'Supermercado' }))
     await userEvent.click(saveButton())
     await vi.waitFor(() => expect(writes).toHaveLength(1))
     expect(writes[0]?.payload).toMatchObject({
@@ -229,15 +230,78 @@ describe('TransactionFormPage', () => {
     const router = renderNew('/movimientos/00000000-0000-4000-8000-000000000002')
     await screen.findByLabelText('Monto en USD')
     expect(screen.getByLabelText('Cuenta')).toHaveValue('a-usd')
+    // The bank's currency is fixed for imported receipts
+    expect(screen.getByRole('radio', { name: '₡ Colones' })).toBeDisabled()
+    expect(screen.getByText(/viene del comprobante del banco/)).toBeInTheDocument()
     const [confirm] = screen.getAllByRole('button', { name: 'Confirmar' })
+    // Without a category it cannot be completed
+    await userEvent.click(confirm as HTMLElement)
+    expect(await screen.findByText('Elige una categoría.')).toBeInTheDocument()
+    expect(writes).toHaveLength(0)
+    await userEvent.click(screen.getByRole('radio', { name: 'Supermercado' }))
     await userEvent.click(confirm as HTMLElement)
     await vi.waitFor(() => expect(writes).toHaveLength(1))
     expect(writes[0]).toMatchObject({
       table: 'transactions',
       op: 'update',
-      payload: { account_id: 'a-usd', currency: 'USD', amount_minor: 1599, status: 'confirmed' },
+      payload: {
+        account_id: 'a-usd',
+        category_id: 'c-super',
+        currency: 'USD',
+        amount_minor: 1599,
+        status: 'confirmed',
+      },
     })
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/revisar'))
+  })
+
+  it('an imported receipt in a currency without accounts cannot switch currency or be saved', async () => {
+    fakeTables.accounts = [account('a-crc', 'BAC', 'CRC')]
+    fakeTables.transactions = [
+      {
+        id: '00000000-0000-4000-8000-000000000003',
+        kind: 'expense',
+        account_id: null,
+        to_account_id: null,
+        category_id: 'c-super',
+        amount_minor: 1599,
+        to_amount_minor: null,
+        currency: 'USD',
+        occurred_at: '2026-11-05T15:00:00.000Z',
+        merchant: 'NETFLIX.COM',
+        note: null,
+        source: 'email',
+        status: 'pending_review',
+      },
+    ]
+    renderNew('/movimientos/00000000-0000-4000-8000-000000000003')
+    expect(await screen.findByText('No tienes cuentas en dólares')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Seguir en/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: '₡ Colones' })).toBeDisabled()
+    for (const b of screen.getAllByRole('button', { name: 'Confirmar' })) expect(b).toBeDisabled()
+  })
+
+  it('a foreign-currency purchase can be recorded in either currency', async () => {
+    fakeTables.email_ingest_log = [
+      {
+        id: 42,
+        received_at: '2026-11-04T22:00:00Z',
+        sender_domain: 'baccredomatic.cr',
+        subject_hint: null,
+        original_amount_minor: 2500,
+        original_currency: 'EUR',
+        merchant: 'TIENDA EJEMPLO',
+        occurred_at: '2026-11-04T21:53:00Z',
+        card_last4: null,
+        result: 'unparsed',
+        dismissed_at: null,
+      },
+    ]
+    renderNew('/nuevo?correo=42')
+    await screen.findByText(/Compra en otra moneda/)
+    expect(screen.getByRole('radio', { name: '₡ Colones' })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: '$ Dólares' })).toBeEnabled()
+    expect(screen.queryByText(/viene del comprobante del banco/)).not.toBeInTheDocument()
   })
 
   it('registers a foreign-currency purchase from "Por revisar" and dismisses the email', async () => {
