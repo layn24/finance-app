@@ -168,13 +168,13 @@ function extractLabeledLast4(text, label) {
  */
 const PARSERS = [
   {
-    // "Notificación de Transferencia SINPE (recibir)" — dos redacciones conocidas.
+    // SINPE recibido: "se acreditó en la cuenta IBAN…" o "recibió una transferencia SINPE…".
     id: 'bac-sinpe-recibir-v1',
     match: function (from) {
       return BAC_FROM.test(from);
     },
     parse: function (text, date) {
-      if (!/SINPE/i.test(text) || !/(se\s+acredit[oó]|recibi[oó]\s+una\s+transferencia|\(recibir\))/i.test(text)) {
+      if (!/SINPE/i.test(text) || !/(se\s+acredit[oó]|recibi[oó]\s+una\s+transferencia)/i.test(text)) {
         return null;
       }
       const amount = extractWordAmount(text);

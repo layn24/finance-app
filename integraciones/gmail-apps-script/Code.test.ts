@@ -173,17 +173,13 @@ describe('BAC Credomatic parsers (synthetic samples, same format as the real ema
     kind: p.kind,
   })
 
-  const SINPE_USD = `Notificación de Transferencia SINPE (recibir)
-
-Hola NOMBRE APELLIDO APELLIDO :
+  const SINPE_USD = `Hola NOMBRE APELLIDO APELLIDO :
 
 BAC le comunica que la transferencia SINPE en tiempo real con el número de referencia 2026010100000000000000001, se acreditó en la cuenta IBAN CR0001XXXXXXXXXXXX1111 por un monto de 12.50 Dolares, por concepto de Cumple _______.Día y hora 06/11/2026 12:50:06 p.m.
 
 Muchas gracias.`
 
-  const SINPE_CRC = `Notificación de Transferencia SINPE (recibir)
-
-Hola Estimado Cliente NOMBRE APELLIDO APELLIDO :
+  const SINPE_CRC = `Hola Estimado Cliente NOMBRE APELLIDO APELLIDO :
 
 BAC Credomatic le comunica que recibió una transferencia SINPE con el número de referencia 2026010100000000000000002 a su cuenta IBAN CR0001XXXXXXXXXXXX2222 por un monto de 12,345.00 Colones por concepto 000123456789012, la cual se aplicó correctamente el día 5/11/2026 a las 3:08 PM.
 
