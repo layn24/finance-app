@@ -19,9 +19,9 @@ export function budgetStatus(spentMinor: number, limitMinor: number): BudgetStat
 }
 
 export const STATE_LABEL: Record<BudgetState, string> = {
-  ok: 'En rango',
-  warning: 'Alerta',
-  over: 'Excedido',
+  ok: 'Vas bien',
+  warning: 'Cerca del límite',
+  over: 'Te pasaste',
 }
 
 export interface BudgetRowLike {

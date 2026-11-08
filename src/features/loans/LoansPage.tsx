@@ -130,7 +130,7 @@ export function LoansPage() {
                     </p>
                     <p
                       className={cn(
-                        'tabular text-xl font-bold tracking-tight',
+                        'numeral text-xl font-extrabold',
                         direction === 'borrowed' ? 'text-expense' : 'text-income',
                       )}
                     >

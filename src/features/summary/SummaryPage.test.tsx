@@ -82,8 +82,8 @@ describe('SummaryPage', () => {
     await screen.findByText('Presupuesto del mes')
     expect(norm(tile('Presupuesto del mes')?.textContent)).toContain('₡150 000,00')
     expect(norm(tile('Consumido')?.textContent)).toContain('₡114 000,00')
-    // ₡114 000 of ₡150 000 = 76 % → still "En rango" (alert starts at 80 %)
-    expect(norm(tile('Consumido')?.textContent)).toContain('En rango · 76 %')
+    // ₡114 000 of ₡150 000 = 76 % → still "Vas bien" (alert starts at 80 %)
+    expect(norm(tile('Consumido')?.textContent)).toContain('Vas bien · 76 %')
     // ₡36 000 left over Nov 7–30 (24 days) → ₡1 500 per day
     expect(norm(tile('Disponible')?.textContent)).toContain('₡36 000,00')
     expect(norm(tile('Disponible')?.textContent)).toContain('≈ ₡1 500,00 por día · 24 días')
@@ -112,8 +112,8 @@ describe('SummaryPage', () => {
       .getAllByRole('row')
       .slice(1)
       .map((r) => norm(r.textContent))
-    expect(rows[0]).toMatch(/Restaurantes.*Excedido · 124 %/)
-    expect(rows[1]).toMatch(/Supermercado.*En rango · 52 %/)
+    expect(rows[0]).toMatch(/Restaurantes.*Te pasaste · 124 %/)
+    expect(rows[1]).toMatch(/Supermercado.*Vas bien · 52 %/)
   })
 
   it('scopes the latest movements to the selected currency', async () => {

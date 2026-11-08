@@ -50,8 +50,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f6f7f9',
-        theme_color: '#0F766E',
+        background_color: '#f3f4f2',
+        theme_color: '#f3f4f2',
         categories: ['finance', 'productivity'],
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },

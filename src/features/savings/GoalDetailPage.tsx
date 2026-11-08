@@ -96,7 +96,7 @@ export function GoalDetailPage() {
               <div className="flex items-center gap-3">
                 <CategoryIcon icon={goal.icon ?? 'piggy-bank'} color={goal.color} />
                 <div className="flex flex-col">
-                  <span className="tabular text-2xl font-semibold">
+                  <span className="numeral text-2xl font-extrabold">
                     {formatMoney(saved, goal.currency)}
                   </span>
                   <span className="tabular text-sm text-muted-foreground">

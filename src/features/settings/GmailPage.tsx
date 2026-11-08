@@ -234,7 +234,7 @@ function SetupCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="size-5 text-primary" aria-hidden /> Cómo funciona
+          <KeyRound className="size-5 text-muted-foreground" aria-hidden /> Cómo funciona
         </CardTitle>
       </CardHeader>
       <CardContent>

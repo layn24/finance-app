@@ -3,7 +3,7 @@ import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const SWATCHES = [
-  '#0F766E',
+  '#1C6E41',
   '#16A34A',
   '#2563EB',
   '#0891B2',

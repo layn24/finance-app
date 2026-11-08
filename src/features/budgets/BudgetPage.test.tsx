@@ -31,7 +31,7 @@ beforeEach(() => {
     { id: 'c3', name: 'Transporte', kind: 'expense', icon: 'bus', color: '#2563EB' },
   ]
   fakeTables['v_budget_progress'] = [
-    // 52 % → En rango
+    // 52 % → Vas bien
     {
       budget_id: 'b1',
       category_id: 'c1',
@@ -42,7 +42,7 @@ beforeEach(() => {
       spent_minor: 5200000,
       rollover: false,
     },
-    // 124 % → Excedido
+    // 124 % → Te pasaste
     {
       budget_id: 'b2',
       category_id: 'c2',
@@ -53,7 +53,7 @@ beforeEach(() => {
       spent_minor: 6200000,
       rollover: false,
     },
-    // 85 % of (budget + carry) → Alerta
+    // 85 % of (budget + carry) → Cerca del límite
     {
       budget_id: 'b3',
       category_id: 'c3',
@@ -74,11 +74,11 @@ describe('BudgetPage', () => {
     const links = await screen.findAllByRole('link', { name: /de ₡/ })
     // The % is joined with a non-breaking space; compare with normal spaces.
     expect(links.map((l) => norm(within(l).getByText(/·\s\d+\s%/).textContent))).toEqual([
-      'Excedido · 124 %',
-      'Alerta · 85 %',
-      'En rango · 52 %',
+      'Te pasaste · 124 %',
+      'Cerca del límite · 85 %',
+      'Vas bien · 52 %',
     ])
-    expect(norm(links[0]?.textContent ?? null)).toContain('Excedido por ₡12 000,00')
+    expect(norm(links[0]?.textContent ?? null)).toContain('Te pasaste por ₡12 000,00')
     expect(norm(links[1]?.textContent ?? null)).toContain('incluye ₡10 000,00 del mes anterior')
   })
 
@@ -86,9 +86,11 @@ describe('BudgetPage', () => {
     renderPage()
     // limit 100 000 + 50 000 + 20 000 = 170 000; spent 52 000 + 62 000 + 17 000 = 131 000
     expect(norm(await screen.findByText(/^Gastado/).then((e) => e.textContent))).toBe(
-      'Gastado ₡131 000,00 de ₡170 000,00',
+      'Gastado ₡131 000 · 77 %',
     )
-    expect(screen.getByText('₡39 000,00')).toBeInTheDocument()
+    // The billete: what's left (170 000 − 131 000) and the limit.
+    expect(norm(screen.getByText(/^₡39 000$/).textContent)).toBe('₡39 000')
+    expect(norm(screen.getByText(/^de ₡170 000/).textContent)).toMatch(/^de ₡170 000/)
     expect(screen.getByRole('heading', { name: /noviembre/i })).toBeInTheDocument()
   })
 

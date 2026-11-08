@@ -76,7 +76,7 @@ export function SavingsPage() {
                     className="border-transparent bg-accent p-4 text-accent-foreground"
                   >
                     <p className="text-sm font-medium">Ahorrado ({t.currency})</p>
-                    <p className="tabular text-xl font-bold tracking-tight">
+                    <p className="numeral text-xl font-extrabold">
                       {formatMoney(t.saved, t.currency)}
                     </p>
                   </Card>

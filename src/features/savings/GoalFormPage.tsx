@@ -142,7 +142,7 @@ function GoalForm({
           targetDate: '',
           accountId: '',
           icon: 'piggy-bank',
-          color: '#0F766E',
+          color: '#1C6E41',
         },
   })
   const currency = useWatch({ control, name: 'currency' })

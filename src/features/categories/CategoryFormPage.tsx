@@ -98,7 +98,7 @@ function CategoryForm({
           icon: category.icon ?? 'ellipsis',
           color: category.color,
         }
-      : { name: '', kind: defaultKind, icon: 'shopping-cart', color: '#0F766E' },
+      : { name: '', kind: defaultKind, icon: 'shopping-cart', color: '#1C6E41' },
   })
   const kind = useWatch({ control, name: 'kind' })
   const back = listPath(category?.kind ?? kind)

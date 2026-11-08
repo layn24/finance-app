@@ -77,7 +77,7 @@ export function AccountsPage() {
                       <p className="text-sm font-medium">Total {currency}</p>
                       <p
                         className={cn(
-                          'tabular text-xl font-bold tracking-tight',
+                          'numeral text-xl font-extrabold',
                           total < 0 && 'text-expense',
                         )}
                       >
@@ -130,7 +130,7 @@ function AccountList({
           >
             <span
               className="flex size-10 shrink-0 items-center justify-center rounded-xl text-white"
-              style={{ backgroundColor: a.color ?? '#0F766E' }}
+              style={{ backgroundColor: a.color ?? '#1C6E41' }}
             >
               <Icon className="size-5" aria-hidden />
             </span>

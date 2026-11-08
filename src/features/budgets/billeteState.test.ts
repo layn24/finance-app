@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { billeteState, monthProgress } from './billeteState'
+import { billeteState, monthProgress, monthProgressFor } from './billeteState'
 
 describe('billeteState', () => {
   it('is "over" once spending passes the limit', () => {
@@ -32,5 +32,18 @@ describe('monthProgress', () => {
     // 2026-11-08 03:00 UTC is still 7 November in Costa Rica (UTC-6).
     expect(monthProgress(new Date('2026-11-08T03:00:00Z'))).toEqual({ day: 7, days: 30 })
     expect(monthProgress(new Date('2026-02-15T18:00:00Z'))).toEqual({ day: 15, days: 28 })
+  })
+})
+
+describe('monthProgressFor', () => {
+  const now = new Date('2026-11-08T18:00:00Z')
+  it('uses today for the current month', () => {
+    expect(monthProgressFor('2026-11-01', now)).toEqual({ day: 8, days: 30, when: 'current' })
+  })
+  it('counts a past month as complete', () => {
+    expect(monthProgressFor('2026-10-01', now)).toEqual({ day: 31, days: 31, when: 'past' })
+  })
+  it('puts a future month at its first day', () => {
+    expect(monthProgressFor('2027-02-01', now)).toEqual({ day: 1, days: 28, when: 'future' })
   })
 })

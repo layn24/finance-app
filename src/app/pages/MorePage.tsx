@@ -17,7 +17,7 @@ export function MorePage() {
             to={to}
             className="flex min-h-14 items-center gap-3 px-4 hover:bg-secondary"
           >
-            <Icon className="size-5 text-primary" aria-hidden />
+            <Icon className="size-5 text-foreground" aria-hidden />
             <span className="flex-1 font-medium">{label}</span>
             <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
           </Link>

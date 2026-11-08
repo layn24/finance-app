@@ -32,6 +32,22 @@ export function billeteState({ limit, spent, day, days }: Input): BilleteState {
   return 'ok'
 }
 
+export interface MonthProgress {
+  day: number
+  days: number
+  when: 'past' | 'current' | 'future'
+}
+
+/** Progress through a given month (YYYY-MM-01): complete if past, day 1 if future. */
+export function monthProgressFor(month: string, now: Date = new Date()): MonthProgress {
+  const today = monthProgress(now)
+  const current = toLocalDateKey(now).slice(0, 7)
+  const key = month.slice(0, 7)
+  if (key === current) return { ...today, when: 'current' }
+  const days = new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)), 0)).getUTCDate()
+  return key < current ? { day: days, days, when: 'past' } : { day: 1, days, when: 'future' }
+}
+
 /** Day of the month and month length, on the Costa Rica calendar. */
 export function monthProgress(now: Date = new Date()): { day: number; days: number } {
   const key = toLocalDateKey(now) // YYYY-MM-DD

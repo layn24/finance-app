@@ -232,7 +232,7 @@ function KpiRow({ month, today, currency, budgetRows, daily }: KpiProps) {
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Tile label="Presupuesto del mes">
         {totals ? (
-          <p className="whitespace-nowrap text-lg font-semibold sm:text-2xl">
+          <p className="numeral whitespace-nowrap text-lg font-extrabold sm:text-2xl">
             {money(totals.limit)}
           </p>
         ) : (
@@ -250,7 +250,7 @@ function KpiRow({ month, today, currency, budgetRows, daily }: KpiProps) {
         )}
       </Tile>
       <Tile label="Consumido">
-        <p className="whitespace-nowrap text-lg font-semibold sm:text-2xl">
+        <p className="numeral whitespace-nowrap text-lg font-extrabold sm:text-2xl">
           {totals ? money(totals.spent) : '—'}
         </p>
         {status && <BudgetStateBadge status={status} />}
@@ -277,7 +277,7 @@ function KpiRow({ month, today, currency, budgetRows, daily }: KpiProps) {
         )}
       </Tile>
       <Tile label="Gasto del mes">
-        <p className="whitespace-nowrap text-lg font-semibold sm:text-2xl">
+        <p className="numeral whitespace-nowrap text-lg font-extrabold sm:text-2xl">
           {money(comparison.current)}
         </p>
         <SpendDelta comparison={comparison} money={money} prevName={prevName ?? ''} />

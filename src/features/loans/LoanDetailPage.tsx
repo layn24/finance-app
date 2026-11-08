@@ -103,7 +103,7 @@ export function LoanDetailPage() {
               </p>
               <p
                 className={cn(
-                  'tabular text-3xl font-semibold',
+                  'numeral text-3xl font-extrabold',
                   state === 'active' &&
                     (loan.direction === 'borrowed' ? 'text-expense' : 'text-income'),
                 )}
@@ -487,7 +487,7 @@ function PaymentForm({ loan, today, payment, onDone }: PaymentFormProps) {
 
           {editing && linked && (
             <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
-              <Link2 className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+              <Link2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
               El movimiento vinculado se actualiza con el nuevo monto y fecha.
             </p>
           )}
@@ -608,7 +608,7 @@ function PaymentList({
                 {(linked || p.note) && (
                   <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     {linked && (
-                      <span className="inline-flex items-center gap-1 text-primary">
+                      <span className="inline-flex items-center gap-1 text-foreground">
                         <Link2 className="size-4" aria-hidden /> Movimiento vinculado
                       </span>
                     )}

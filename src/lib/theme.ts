@@ -13,7 +13,7 @@ export function applyTheme(pref: ThemePreference = getThemePreference()): void {
   document.documentElement.classList.toggle('dark', dark)
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', dark ? '#0b1215' : '#0F766E')
+    ?.setAttribute('content', dark ? '#120e0e' : '#f3f4f2')
 }
 
 export function setThemePreference(pref: ThemePreference): void {

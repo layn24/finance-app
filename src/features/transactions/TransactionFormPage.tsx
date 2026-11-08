@@ -334,7 +334,7 @@ function TransactionForm({
                         ? 'bg-expense text-expense-foreground shadow-sm'
                         : k.value === 'income'
                           ? 'bg-income text-income-foreground shadow-sm'
-                          : 'bg-primary text-primary-foreground shadow-sm'
+                          : 'bg-foreground text-background shadow-sm'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -348,7 +348,7 @@ function TransactionForm({
         {original && (
           <p
             role="status"
-            className="flex gap-2 rounded-xl border border-sky-300 lg:col-start-1 bg-sky-50 p-3 text-sm text-sky-950 dark:border-sky-500/50 dark:bg-sky-950/40 dark:text-sky-100"
+            className="flex gap-2 rounded-xl border border-filete/70 bg-accent p-3 text-sm text-accent-foreground lg:col-start-1"
           >
             <Globe className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
@@ -366,12 +366,12 @@ function TransactionForm({
             kind === 'income' &&
               'border-income/30 bg-[color-mix(in_oklab,var(--income)_6%,var(--card))]',
             kind === 'transfer' &&
-              'border-primary/30 bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))]',
+              'border-foreground/20 bg-[color-mix(in_oklab,var(--filete)_10%,var(--card))]',
           )}
         >
           <CardContent className="flex flex-col gap-2 pt-5">
             <div className="flex items-baseline justify-center gap-1">
-              <span className="text-4xl font-bold text-muted-foreground" aria-hidden>
+              <span className="numeral text-4xl font-extrabold text-muted-foreground" aria-hidden>
                 {CURRENCY_SYMBOL[shownCurrency]}
               </span>
               <Input
@@ -383,7 +383,7 @@ function TransactionForm({
                 aria-invalid={Boolean(errors.amount)}
                 aria-describedby={errors.amount ? 'tx-amount-err' : undefined}
                 className={cn(
-                  'tabular h-20 border-0 bg-transparent text-center text-5xl font-bold tracking-tight shadow-none placeholder:text-muted-foreground/60 focus-visible:outline-offset-0 focus:placeholder:text-transparent',
+                  'numeral h-20 border-0 bg-transparent text-center text-5xl font-extrabold shadow-none placeholder:text-muted-foreground/60 focus-visible:outline-offset-0 focus:placeholder:text-transparent',
                   kind === 'expense' && 'text-expense',
                   kind === 'income' && 'text-income',
                 )}

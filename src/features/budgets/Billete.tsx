@@ -3,7 +3,13 @@ import { Link } from 'react-router'
 
 import { formatMoneyHeadline as money, type Currency } from '@/lib/money'
 import { cn } from '@/lib/utils'
-import { BILLETE_LABEL, billeteState, monthProgress, type BilleteState } from './billeteState'
+import {
+  BILLETE_LABEL,
+  billeteState,
+  monthProgress,
+  monthProgressFor,
+  type BilleteState,
+} from './billeteState'
 
 const FIELD: Record<BilleteState, string> = {
   ok: 'bg-note-ok text-note-ok-foreground',
@@ -32,12 +38,18 @@ interface Props {
   /** Budget available this month (budget + carry). */
   limit: number
   spent: number
+  /** Month shown (YYYY-MM-01); defaults to the current one. */
+  month?: string
+  /** E.g. "octubre", used when the month is not the current one. */
+  monthName?: string
   now?: Date
 }
 
 /** The month as a banknote: what's left, on a field whose pigment says how it's going. */
-export function Billete({ currency, limit, spent, now }: Props) {
-  const { day, days } = monthProgress(now)
+export function Billete({ currency, limit, spent, month, monthName, now }: Props) {
+  const { day, days, when } = month
+    ? monthProgressFor(month, now)
+    : { ...monthProgress(now), when: 'current' as const }
   const state = billeteState({ limit, spent, day, days })
   const Icon = ICON[state]
   const left = limit - spent
@@ -56,7 +68,10 @@ export function Billete({ currency, limit, spent, now }: Props) {
       <p className="numeral mt-1 text-[clamp(2.75rem,13vw,3.75rem)] leading-none font-extrabold">
         {money(Math.abs(left), currency)}
       </p>
-      <p className="mt-2 font-semibold">de {money(limit, currency)} este mes</p>
+      <p className="mt-2 font-semibold">
+        de {money(limit, currency)}{' '}
+        {when === 'current' || !monthName ? 'este mes' : `en ${monthName}`}
+      </p>
       <Filete className={cn('my-4', state === 'tight' ? 'text-black/45' : 'text-filete')} />
       <div
         role="progressbar"
@@ -64,7 +79,9 @@ export function Billete({ currency, limit, spent, now }: Props) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.min(pct, 100)}
-        aria-valuetext={`${pct} % gastado, día ${day} de ${days}`}
+        aria-valuetext={
+          when === 'current' ? `${pct} % gastado, día ${day} de ${days}` : `${pct} % gastado`
+        }
         className="relative h-2.5 rounded-full bg-black/20"
       >
         <div
@@ -75,21 +92,27 @@ export function Billete({ currency, limit, spent, now }: Props) {
           style={{ width: `${Math.min(pct, 100)}%` }}
         />
         {/* Today: where spending "should" be if it kept pace with the month. */}
-        <span
-          aria-hidden
-          className={cn(
-            'absolute -top-1.5 -bottom-1.5 w-0.5 rounded-full',
-            state === 'tight' ? 'bg-note-tight-foreground' : 'bg-filete',
-          )}
-          style={{ left: `${todayPct}%` }}
-        />
+        {when === 'current' && (
+          <span
+            aria-hidden
+            className={cn(
+              'absolute -top-1.5 -bottom-1.5 w-0.5 rounded-full',
+              state === 'tight' ? 'bg-note-tight-foreground' : 'bg-filete',
+            )}
+            style={{ left: `${todayPct}%` }}
+          />
+        )}
       </div>
       <p className="mt-2.5 flex justify-between gap-3 text-sm font-semibold">
         <span className="tabular">
           Gastado {money(spent, currency)} · {pct} %
         </span>
         <span className="tabular shrink-0">
-          Día {day} de {days}
+          {when === 'current'
+            ? `Día ${day} de ${days}`
+            : when === 'past'
+              ? 'Mes cerrado'
+              : 'Aún no empieza'}
         </span>
       </p>
     </section>

@@ -75,7 +75,7 @@ export function CategoryStrips({
                 aria-valuenow={pct}
                 aria-valuetext={
                   over
-                    ? `Excedido por ${money(-left, currency)}`
+                    ? `Te pasaste por ${money(-left, currency)}`
                     : `Quedan ${money(left, currency)}`
                 }
                 className="block h-1.5 overflow-hidden rounded-full bg-secondary"

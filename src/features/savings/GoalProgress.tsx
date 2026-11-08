@@ -38,7 +38,7 @@ export function GoalPlanLine({ plan, currency }: { plan: GoalPlan; currency: Cur
     case 'on-plan':
       return (
         <p className={cn(base, 'text-foreground')}>
-          <TrendingUp className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <TrendingUp className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span>
             Aporta <strong className="tabular">{formatMoney(plan.monthly, currency)}</strong>{' '}
             {plan.months === 1 ? 'este mes' : `al mes durante ${plan.months} meses`}

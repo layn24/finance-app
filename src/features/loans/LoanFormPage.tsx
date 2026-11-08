@@ -446,7 +446,10 @@ function LoanForm({
                 {computed !== null && (
                   <div className="-mt-2 flex items-center gap-2 rounded-xl bg-secondary py-1 pr-1 pl-3 text-sm">
                     <span className="flex flex-1 items-start gap-1.5">
-                      <Calculator className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                      <Calculator
+                        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                        aria-hidden
+                      />
                       Cuota calculada (sistema francés):{' '}
                       <strong className="tabular">{formatMoney(computed, currency)}</strong>
                     </span>

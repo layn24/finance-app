@@ -126,7 +126,7 @@ function AccountForm({ account, title }: { account?: Account; title: string }) {
           currency: 'CRC',
           opening: '',
           cardLast4: '',
-          color: '#0F766E',
+          color: '#1C6E41',
         },
   })
   const kind = useWatch({ control, name: 'kind' })

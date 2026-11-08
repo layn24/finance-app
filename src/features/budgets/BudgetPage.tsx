@@ -13,6 +13,7 @@ import { formatMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { LIST_GRID, LIST_ITEM } from '@/lib/layout'
 import { useBudgetProgress, useCopyPreviousMonth, usePreviousMonthKeys } from './api'
+import { Billete } from './Billete'
 import { BudgetBar, BudgetStateBadge } from './BudgetBar'
 import { budgetStatus, limitOf, summarizeBudgets } from './status'
 
@@ -108,30 +109,16 @@ export function BudgetPage() {
         ) : (
           <>
             <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-              {totals.map((t) => {
-                const status = budgetStatus(t.spent, t.limit)
-                return (
-                  <Card key={t.currency} className="flex flex-col gap-3 p-5">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-sm text-muted-foreground">Disponible ({t.currency})</p>
-                      <BudgetStateBadge status={status} />
-                    </div>
-                    <p
-                      className={cn(
-                        'tabular text-3xl font-semibold',
-                        t.available < 0 && 'text-expense',
-                      )}
-                    >
-                      {formatMoney(t.available, t.currency)}
-                    </p>
-                    <BudgetBar status={status} label={`Presupuesto total ${t.currency}`} />
-                    <p className="tabular text-sm text-muted-foreground">
-                      Gastado {formatMoney(t.spent, t.currency)} de{' '}
-                      {formatMoney(t.limit, t.currency)}
-                    </p>
-                  </Card>
-                )
-              })}
+              {totals.map((t) => (
+                <Billete
+                  key={t.currency}
+                  currency={t.currency}
+                  limit={t.limit}
+                  spent={t.spent}
+                  month={month}
+                  monthName={formatMonth(month).split(' ')[0]?.toLowerCase()}
+                />
+              ))}
             </div>
 
             <Card className={LIST_GRID}>
@@ -171,11 +158,11 @@ export function BudgetPage() {
                     <p
                       className={cn(
                         'tabular text-sm',
-                        left < 0 ? 'text-expense' : 'text-muted-foreground',
+                        left < 0 ? 'font-semibold text-primary' : 'text-muted-foreground',
                       )}
                     >
                       {left < 0
-                        ? `Excedido por ${formatMoney(-left, r.currency)}`
+                        ? `Te pasaste por ${formatMoney(-left, r.currency)}`
                         : `Quedan ${formatMoney(left, r.currency)}`}
                       {(r.carry_minor ?? 0) > 0 &&
                         ` · incluye ${formatMoney(r.carry_minor ?? 0, r.currency)} del mes anterior`}
