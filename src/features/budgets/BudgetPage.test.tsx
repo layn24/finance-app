@@ -78,8 +78,8 @@ describe('BudgetPage', () => {
       'Cerca del límite · 85 %',
       'Vas bien · 52 %',
     ])
-    expect(norm(links[0]?.textContent ?? null)).toContain('Te pasaste por ₡12 000,00')
-    expect(norm(links[1]?.textContent ?? null)).toContain('incluye ₡10 000,00 del mes anterior')
+    expect(norm(links[0]?.textContent ?? null)).toContain('₡12 000 de más')
+    expect(norm(links[1]?.textContent ?? null)).toContain('incluye ₡10 000 del mes anterior')
   })
 
   it('totals budget + carry against spending', async () => {
@@ -89,8 +89,11 @@ describe('BudgetPage', () => {
       'Gastado ₡131 000 · 77 %',
     )
     // The billete: what's left (170 000 − 131 000) and the limit.
-    expect(norm(screen.getByText(/^₡39 000$/).textContent)).toBe('₡39 000')
-    expect(norm(screen.getByText(/^de ₡170 000/).textContent)).toMatch(/^de ₡170 000/)
+    const note = norm(
+      screen.getByRole('region', { name: /Presupuesto del mes en CRC/ }).textContent,
+    )
+    expect(note).toContain('Te quedan₡39 000')
+    expect(note).toContain('de ₡170 000')
     expect(screen.getByRole('heading', { name: /noviembre/i })).toBeInTheDocument()
   })
 

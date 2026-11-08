@@ -1,4 +1,7 @@
 import { CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react'
+import { useId } from 'react'
+
+import { useCountFrom, useGrowFrom } from '@/hooks/useChangeFrom'
 import { Link } from 'react-router'
 
 import { formatMoneyHeadline as money, type Currency } from '@/lib/money'
@@ -10,6 +13,7 @@ import {
   monthProgressFor,
   type BilleteState,
 } from './billeteState'
+import { FILETE_DOTS, FILETE_PATH, FILETE_WIDTH } from './filete'
 
 const FIELD: Record<BilleteState, string> = {
   ok: 'bg-note-ok text-note-ok-foreground',
@@ -18,18 +22,59 @@ const FIELD: Record<BilleteState, string> = {
 }
 const ICON = { ok: CircleCheck, tight: TriangleAlert, over: OctagonAlert } as const
 
-/** The hand-painted Sarchí filete: one wavy line, the billete's only ornament. */
+/**
+ * The hand-painted Sarchí filete, the billete's only ornament: an uneven thick-thin brush wave
+ * with painted dots (see filete.ts), tiled (never stretched) between two curl terminals.
+ */
 function Filete({ className }: { className?: string }) {
-  const d = Array.from({ length: 24 }, (_, i) => `T${(i + 1) * 20} 5`).join(' ')
+  // useId() may contain characters that break url(#…); keep it alphanumeric.
+  const id = `filete-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   return (
-    <svg
-      aria-hidden
-      viewBox="0 0 480 10"
-      preserveAspectRatio="none"
-      className={cn('block h-2.5 w-full', className)}
-    >
-      <path d={`M0 5 Q10 0 20 5 ${d}`} fill="none" stroke="currentColor" strokeWidth="1.5" />
-    </svg>
+    <span aria-hidden className={cn('flex h-3 items-center', className)}>
+      <svg viewBox="0 0 16 12" className="h-3 w-4 shrink-0">
+        <path
+          d="M16 7 C10 7.4 5.4 8.2 4.2 5.4 C3.3 3 5.8 1.6 7.4 3 C8.6 4.1 7.4 6 6 5.3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+      <svg className="h-3 min-w-0 flex-1">
+        <defs>
+          <pattern id={id} width={FILETE_WIDTH} height="12" patternUnits="userSpaceOnUse">
+            <path fill="currentColor" d={FILETE_PATH} />
+            {FILETE_DOTS.map((d) => (
+              <circle key={d.cx} {...d} fill="currentColor" />
+            ))}
+          </pattern>
+        </defs>
+        <rect width="100%" height="12" fill={`url(#${id})`} />
+      </svg>
+      <svg viewBox="0 0 16 12" className="h-3 w-4 shrink-0 -scale-x-100">
+        <path
+          d="M16 7 C10 7.4 5.4 8.2 4.2 5.4 C3.3 3 5.8 1.6 7.4 3 C8.6 4.1 7.4 6 6 5.3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  )
+}
+
+/** Banknote convention: the currency sign set smaller and raised before the figure. */
+function Denomination({ text }: { text: string }) {
+  const m = /^(−?)(₡|USD|US\$|\$)\s?(.*)$/u.exec(text)
+  if (!m) return <>{text}</>
+  const [, sign, symbol, figure] = m
+  return (
+    <>
+      {sign}
+      <span className="mr-1 align-[0.24em] text-[0.74em] font-medium">{symbol}</span>
+      {figure}
+    </>
   )
 }
 
@@ -53,8 +98,11 @@ export function Billete({ currency, limit, spent, month, monthName, now }: Props
   const state = billeteState({ limit, spent, day, days })
   const Icon = ICON[state]
   const left = limit - spent
+  // Signature move: after a new movement, the figure counts from what you saw last time.
+  const shownLeft = useCountFrom(`note:${currency}:${month ?? 'current'}`, left)
   const pct = limit > 0 ? Math.floor((spent * 100) / limit) : 0
   const todayPct = Math.round((day * 100) / days)
+  const barWidth = useGrowFrom(`notebar:${currency}:${month ?? 'current'}`, Math.min(pct, 100))
   return (
     <section
       aria-label={`Presupuesto del mes en ${currency}: ${BILLETE_LABEL[state]}`}
@@ -66,13 +114,15 @@ export function Billete({ currency, limit, spent, month, monthName, now }: Props
       </p>
       <p className="text-[15px] font-bold">{left < 0 ? 'Te pasaste por' : 'Te quedan'}</p>
       <p className="numeral mt-1 text-[clamp(2.75rem,13vw,3.75rem)] leading-none font-extrabold">
-        {money(Math.abs(left), currency)}
+        <Denomination text={money(Math.abs(shownLeft), currency)} />
       </p>
       <p className="mt-2 font-semibold">
         de {money(limit, currency)}{' '}
         {when === 'current' || !monthName ? 'este mes' : `en ${monthName}`}
       </p>
-      <Filete className={cn('my-4', state === 'tight' ? 'text-black/45' : 'text-filete')} />
+      <Filete
+        className={cn('my-4', state === 'tight' ? 'text-note-tight-foreground' : 'text-filete')}
+      />
       <div
         role="progressbar"
         aria-label={`Gastado del presupuesto ${currency}`}
@@ -86,10 +136,10 @@ export function Billete({ currency, limit, spent, month, monthName, now }: Props
       >
         <div
           className={cn(
-            'h-full rounded-full',
+            'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out',
             state === 'tight' ? 'bg-note-tight-foreground' : 'bg-white',
           )}
-          style={{ width: `${Math.min(pct, 100)}%` }}
+          style={{ width: `${barWidth}%` }}
         />
         {/* Today: where spending "should" be if it kept pace with the month. */}
         {when === 'current' && (
@@ -137,7 +187,7 @@ export function BilleteSinPresupuesto({
     >
       <p className="text-[15px] font-bold">Balance del mes</p>
       <p className="numeral mt-1 text-[clamp(2.75rem,13vw,3.75rem)] leading-none font-extrabold">
-        {money(balance, currency)}
+        <Denomination text={money(balance, currency)} />
       </p>
       <Filete className="my-4 text-filete" />
       <dl className="grid grid-cols-2 gap-3 text-sm font-semibold">

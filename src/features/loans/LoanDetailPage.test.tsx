@@ -63,7 +63,7 @@ afterEach(() => vi.useRealTimers())
 describe('LoanDetailPage', () => {
   it('shows the balance, the computed installment and the next due date', async () => {
     renderLoan()
-    expect(await screen.findByText('₡1 000 000,00', { selector: 'p' })).toBeInTheDocument()
+    expect(await screen.findByText('₡1 000 000', { selector: 'p' })).toBeInTheDocument()
     expect(screen.getByText('Cuota', { selector: 'dt' }).nextElementSibling).toHaveTextContent(
       '₡88 848,79',
     )
@@ -144,9 +144,9 @@ describe('LoanDetailPage', () => {
     expect(screen.getByLabelText('Monto devuelto (₡)')).toHaveValue('')
     expect(screen.getByRole('checkbox')).not.toBeChecked()
 
-    await userEvent.click(screen.getByRole('button', { name: /^Todo \(₡100\s000,00\)$/ }))
+    await userEvent.click(screen.getByRole('button', { name: /^Todo \(₡100\s000\)$/ }))
     expect(screen.getByLabelText('Monto devuelto (₡)')).toHaveValue('100000')
-    expect(norm(screen.getByText(/Te quedarán debiendo/).textContent)).toContain('₡0,00')
+    expect(norm(screen.getByText(/Te quedarán debiendo/).textContent)).toContain('₡0')
 
     await userEvent.clear(screen.getByLabelText('Monto devuelto (₡)'))
     await userEvent.type(screen.getByLabelText('Monto devuelto (₡)'), '40 000')
@@ -204,7 +204,7 @@ describe('LoanDetailPage', () => {
     const total = screen.getByLabelText('Monto devuelto (₡)')
     expect(total).toHaveValue('50000')
     // While editing, the limit is the balance plus this same payment (₡100 000 + ₡50 000)
-    expect(screen.getByRole('button', { name: /^Todo \(₡150\s000,00\)$/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Todo \(₡150\s000\)$/ })).toBeInTheDocument()
 
     await userEvent.clear(total)
     await userEvent.type(total, '45 000')

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
+import { clearLastSeen } from '@/features/budgets/lastSeen'
 import { queryClient } from '@/lib/queryClient'
 import { LockContext } from './lock-context'
 import {
@@ -28,6 +29,7 @@ export function LockGate({ children }: { children: ReactNode }) {
   const lock = useCallback(() => {
     setLockedFlag(true)
     queryClient.clear()
+    clearLastSeen()
     setLocked(true)
   }, [])
 

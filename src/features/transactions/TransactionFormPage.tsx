@@ -334,7 +334,7 @@ function TransactionForm({
                         ? 'bg-expense text-expense-foreground shadow-sm'
                         : k.value === 'income'
                           ? 'bg-income text-income-foreground shadow-sm'
-                          : 'bg-foreground text-background shadow-sm'
+                          : 'bg-filete text-sidebar-highlight-foreground shadow-sm'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -383,7 +383,8 @@ function TransactionForm({
                 aria-invalid={Boolean(errors.amount)}
                 aria-describedby={errors.amount ? 'tx-amount-err' : undefined}
                 className={cn(
-                  'numeral h-20 border-0 bg-transparent text-center text-5xl font-extrabold shadow-none placeholder:text-muted-foreground/60 focus-visible:outline-offset-0 focus:placeholder:text-transparent',
+                  // Sized to its content so the ₡ sits right against the figure.
+                  'numeral h-20 w-auto max-w-full min-w-[1.5ch] border-0 bg-transparent px-1 text-center text-5xl font-extrabold shadow-none [field-sizing:content] placeholder:text-muted-foreground/60 focus-visible:outline-offset-0 focus:placeholder:text-transparent',
                   kind === 'expense' && 'text-expense',
                   kind === 'income' && 'text-income',
                 )}
@@ -656,10 +657,11 @@ function TransactionForm({
           </p>
         )}
 
+        {/* Phone: stays above the bottom nav while scrolling, within thumb reach. */}
         <Button
           type="submit"
           size="lg"
-          className="lg:col-start-1"
+          className="sticky bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 shadow-[0_10px_24px_-10px_rgb(27_20_20/0.6)] lg:static lg:col-start-1 lg:shadow-none"
           disabled={save.isPending || missingCurrency !== null}
         >
           {save.isPending && <LoaderCircle className="animate-spin" aria-hidden />}

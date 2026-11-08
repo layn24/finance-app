@@ -5,8 +5,9 @@ import { formatMoney, type Currency } from '@/lib/money'
 import type { RankedCategory } from './summary'
 
 /**
- * Ranked horizontal bars in one hue (magnitude, not identity): largest first, value at the tip,
- * the name as text beside it. Every value is labeled, so the list itself is the table view.
+ * Ranked horizontal bars: largest first, value and name as text, so the list itself is the
+ * table view. Each bar is painted in its category's own color (the same one it wears on Inicio
+ * and in Presupuesto), so a category is recognizable across the app; length carries magnitude.
  */
 export function CategoryRanking({
   items,
@@ -36,7 +37,7 @@ export function CategoryRanking({
               <span className="h-2 w-full rounded-full bg-secondary" aria-hidden>
                 <span
                   className="block h-full rounded-r-[4px] bg-chart-spend"
-                  style={{ width: `${width}%` }}
+                  style={{ width: `${width}%`, backgroundColor: item.color ?? undefined }}
                 />
               </span>
             </span>

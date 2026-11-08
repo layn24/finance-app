@@ -163,7 +163,7 @@ function BudgetForm({ title, back, month, budget, existing, categories }: FormPr
               {options.length === 0 && !budget ? (
                 <p className="text-sm text-muted-foreground">
                   Todas tus categorías de gasto ya tienen presupuesto en este mes.{' '}
-                  <Link to="/ajustes/categorias/nueva" className="text-primary underline">
+                  <Link to="/ajustes/categorias/nueva" className="text-primary-ink underline">
                     Crear categoría
                   </Link>
                 </p>

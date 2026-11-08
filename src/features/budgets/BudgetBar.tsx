@@ -17,11 +17,23 @@ const ICON = { ok: CircleCheck, warning: TriangleAlert, over: OctagonAlert } as 
 const TEXT: Record<BudgetStatus['state'], string> = {
   ok: 'text-income',
   warning: 'text-expense',
-  over: 'text-primary',
+  over: 'text-primary-ink',
 }
 
-/** Progress bar + state with icon and text (never color alone). */
-export function BudgetBar({ status, label }: { status: BudgetStatus; label: string }) {
+/**
+ * Progress bar + state with icon and text (never color alone). With `color` (the category's
+ * own), the bar is painted in it unless the budget is over, which stays rojo carreta.
+ */
+export function BudgetBar({
+  status,
+  label,
+  color,
+}: {
+  status: BudgetStatus
+  label: string
+  color?: string | null
+}) {
+  const own = color && status.state !== 'over' ? color : undefined
   const width = Math.min(status.pct, 100)
   return (
     <div
@@ -34,8 +46,8 @@ export function BudgetBar({ status, label }: { status: BudgetStatus; label: stri
       className="h-3 w-full overflow-hidden rounded-full bg-secondary"
     >
       <div
-        className={cn('h-full rounded-full', BAR[status.state])}
-        style={{ width: `${width}%` }}
+        className={cn('h-full rounded-full', !own && BAR[status.state])}
+        style={{ width: `${width}%`, backgroundColor: own }}
       />
     </div>
   )

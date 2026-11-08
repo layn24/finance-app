@@ -77,24 +77,28 @@ afterEach(() => vi.useRealTimers())
 const tile = (label: string) => screen.getByText(label, { selector: 'p' }).closest('div')
 
 describe('SummaryPage', () => {
-  it('shows budget KPIs with the amount per remaining day', async () => {
+  it('shows the month as a billete with the amount per remaining day', async () => {
     renderSummary()
-    await screen.findByText('Presupuesto del mes')
-    expect(norm(tile('Presupuesto del mes')?.textContent)).toContain('₡150 000,00')
-    expect(norm(tile('Consumido')?.textContent)).toContain('₡114 000,00')
-    // ₡114 000 of ₡150 000 = 76 % → still "Vas bien" (alert starts at 80 %)
-    expect(norm(tile('Consumido')?.textContent)).toContain('Vas bien · 76 %')
+    const note = norm(
+      (await screen.findByRole('region', { name: /Presupuesto del mes en CRC/ })).textContent,
+    )
+    // ₡114 000 of ₡150 000 = 76 % by day 7 of 30 → ahead of the month's pace → "Vas justo".
+    expect(note).toContain('Te quedan₡36 000')
+    expect(note).toContain('de ₡150 000')
+    expect(note).toContain('Gastado ₡114 000 · 76 %')
+    expect(note).toContain('Vas justo')
     // ₡36 000 left over Nov 7–30 (24 days) → ₡1 500 per day
-    expect(norm(tile('Disponible')?.textContent)).toContain('₡36 000,00')
-    expect(norm(tile('Disponible')?.textContent)).toContain('≈ ₡1 500,00 por día · 24 días')
+    const pace = norm(tile('Para el resto del mes')?.textContent)
+    expect(pace).toContain('≈ ₡1 500 por día')
+    expect(pace).toContain('24 días por delante')
   })
 
   it('compares spending with the same day of last month (more = worse, in words)', async () => {
     renderSummary()
     await screen.findByText('Gasto del mes')
     const t = norm(tile('Gasto del mes')?.textContent)
-    expect(t).toContain('₡120 000,00')
-    expect(t).toContain('₡40 000,00 (50 %) más que al 7 de octubre')
+    expect(t).toContain('₡120 000')
+    expect(t).toContain('₡40 000 (50 %) más que al 7 de octubre')
   })
 
   it('ranks categories and lists budgets with a text status', async () => {
@@ -103,9 +107,9 @@ describe('SummaryPage', () => {
     const names = within(rankings[0] as HTMLElement)
       .getAllByRole('listitem')
       .map((li) => norm(li.textContent))
-    expect(names[0]).toMatch(/^Restaurantes₡62 000,00 · 52 %/)
-    expect(names[1]).toMatch(/^Supermercado₡52 000,00 · 43 %/)
-    expect(names[2]).toMatch(/^Sin categoría₡6 000,00 · 5 %/)
+    expect(names[0]).toMatch(/^Restaurantes₡62 000 · 52 %/)
+    expect(names[1]).toMatch(/^Supermercado₡52 000 · 43 %/)
+    expect(names[2]).toMatch(/^Sin categoría₡6 000 · 5 %/)
 
     const table = screen.getByRole('table', { name: /Presupuesto, gasto, disponible/ })
     const rows = within(table)

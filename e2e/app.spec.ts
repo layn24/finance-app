@@ -34,7 +34,7 @@ test('registers an expense in 4 taps and it shows up in Movimientos', async ({ p
   await page.getByRole('button', { name: 'Guardar' }).first().click() // 4
 
   await expect(page).toHaveURL(/\/movimientos$/)
-  await expect(page.getByText(/1\s?500,00/).first()).toBeVisible()
+  await expect(page.getByText(/₡1\s?500(?!\d)/).first()).toBeVisible()
 })
 
 test('offline: a new expense waits on the device and is sent when the signal returns', async ({
@@ -45,6 +45,8 @@ test('offline: a new expense waits on the device and is sent when the signal ret
   await open(page, '/nuevo')
   await page.getByRole('link', { name: /^Inicio/ }).click()
   await expect(page.getByRole('heading', { name: /^Inicio/, level: 1 })).toBeVisible()
+  // Wait until the month's billete has loaded before cutting the signal.
+  await expect(page.getByRole('region', { name: /(Balance|Presupuesto) del mes/ })).toBeVisible()
 
   await context.setOffline(true)
   await expect(page.getByText('Sin conexión.')).toBeVisible()

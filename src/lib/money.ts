@@ -15,22 +15,29 @@ function formatter(currency: Currency): Intl.NumberFormat {
   return f
 }
 
-/**
- * Formats an integer amount in minor units. Money is never stored as floats;
- * the only division happens here, for display.
- */
-export function formatMoney(amountMinor: number, currency: Currency): string {
-  if (!Number.isSafeInteger(amountMinor)) {
-    throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
-  }
-  return formatter(currency).format(amountMinor / MINOR_FACTOR[currency])
-}
-
 const crcWhole = new Intl.NumberFormat('es-CR', {
   style: 'currency',
   currency: 'CRC',
   maximumFractionDigits: 0,
 })
+
+/** Typographic minus (U+2212) instead of the hyphen Intl emits, so every negative matches. */
+const minus = (s: string) => s.replace(/^-/, '−')
+
+/**
+ * Formats an integer amount in minor units. Money is never stored as floats;
+ * the only division happens here, for display. Whole colones drop ",00" (céntimos only
+ * show when there are some); USD always keeps its cents.
+ */
+export function formatMoney(amountMinor: number, currency: Currency): string {
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
+  }
+  if (currency === 'CRC' && amountMinor % MINOR_FACTOR.CRC === 0) {
+    return minus(crcWhole.format(amountMinor / MINOR_FACTOR.CRC))
+  }
+  return minus(formatter(currency).format(amountMinor / MINOR_FACTOR[currency]))
+}
 
 /**
  * For headline numbers (the billete): CRC without céntimos, truncated toward zero so it never
@@ -42,7 +49,7 @@ export function formatMoneyHeadline(amountMinor: number, currency: Currency): st
     throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
   }
   const whole = Math.trunc(amountMinor / MINOR_FACTOR.CRC)
-  return crcWhole.format(whole === 0 ? 0 : whole)
+  return minus(crcWhole.format(whole === 0 ? 0 : whole))
 }
 
 /**

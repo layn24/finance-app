@@ -1,6 +1,8 @@
 import { OctagonAlert } from 'lucide-react'
 import { Link } from 'react-router'
 
+import { useGrowFrom } from '@/hooks/useChangeFrom'
+
 import { formatMoneyHeadline as money, type Currency } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { limitOf, type BudgetRowLike } from './status'
@@ -10,7 +12,6 @@ interface Row extends BudgetRowLike {
 }
 
 interface Category {
-  id: string
   name: string
   color: string | null
 }
@@ -21,11 +22,14 @@ export function CategoryStrips({
   currency,
   categories,
   max = 5,
+  memoryKey,
 }: {
   rows: Row[]
   currency: Currency
   categories: Map<string, Category>
   max?: number
+  /** When set (Inicio), bars grow from the width seen last time after a new movement. */
+  memoryKey?: string
 }) {
   const items = rows
     .filter((r) => r.currency === currency)
@@ -50,21 +54,29 @@ export function CategoryStrips({
               to={`/movimientos?categoria=${r.category_id}`}
               className="flex min-h-16 flex-col justify-center gap-2 rounded-2xl bg-card px-4 py-3 transition-colors hover:bg-secondary"
             >
-              <span className="flex items-center gap-3">
+              {/* Narrow screens: the amount wraps under the name instead of truncating it. */}
+              <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span
                   aria-hidden
                   className="size-3.5 shrink-0 rounded-[5px]"
                   style={{ backgroundColor: color }}
                 />
-                <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
+                <span className="min-w-[6.5rem] flex-1 truncate font-semibold">{name}</span>
                 <span
                   className={cn(
-                    'tabular inline-flex shrink-0 items-center gap-1 font-bold',
-                    over && 'text-primary',
+                    'tabular ml-auto inline-flex shrink-0 items-center gap-1 font-bold',
+                    over && 'text-primary-ink',
                   )}
                 >
                   {over && <OctagonAlert className="size-4" aria-hidden />}
-                  {over ? `Te pasaste ${money(-left, currency)}` : money(left, currency)}
+                  {over ? (
+                    `Te pasaste ${money(-left, currency)}`
+                  ) : (
+                    <>
+                      <span className="sr-only">Quedan </span>
+                      {money(left, currency)}
+                    </>
+                  )}
                 </span>
               </span>
               <span
@@ -80,9 +92,11 @@ export function CategoryStrips({
                 }
                 className="block h-1.5 overflow-hidden rounded-full bg-secondary"
               >
-                <span
-                  className={cn('block h-full rounded-full', over && 'bg-primary')}
-                  style={{ width: `${pct}%`, backgroundColor: over ? undefined : color }}
+                <StripFill
+                  memory={memoryKey ? `strip:${memoryKey}:${currency}:${r.category_id}` : null}
+                  pct={pct}
+                  color={over ? undefined : color}
+                  className={cn(over && 'bg-primary')}
                 />
               </span>
             </Link>
@@ -90,5 +104,28 @@ export function CategoryStrips({
         )
       })}
     </ul>
+  )
+}
+
+function StripFill({
+  memory,
+  pct,
+  color,
+  className,
+}: {
+  memory: string | null
+  pct: number
+  color: string | undefined
+  className?: string
+}) {
+  const width = useGrowFrom(memory, pct)
+  return (
+    <span
+      className={cn(
+        'block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-700 motion-safe:ease-out',
+        className,
+      )}
+      style={{ width: `${width}%`, backgroundColor: color }}
+    />
   )
 }

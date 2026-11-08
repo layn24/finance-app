@@ -250,11 +250,11 @@ function SetupCard() {
           </li>
           <li>
             Aquí aparecen en{' '}
-            <Link to="/revisar" className="text-primary underline">
+            <Link to="/revisar" className="text-primary-ink underline">
               Por revisar
             </Link>
             . Las{' '}
-            <Link to="/ajustes/reglas" className="text-primary underline">
+            <Link to="/ajustes/reglas" className="text-primary-ink underline">
               reglas de comercio
             </Link>{' '}
             les ponen categoría (y pueden confirmarlos solos).

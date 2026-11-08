@@ -16,13 +16,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useAccounts } from '@/features/accounts/api'
 import { useBudgetProgress } from '@/features/budgets/api'
+import { Billete } from '@/features/budgets/Billete'
 import { BudgetBar, BudgetStateBadge } from '@/features/budgets/BudgetBar'
+import { CategoryStrips } from '@/features/budgets/CategoryStrips'
 import { budgetStatus, limitOf, summarizeBudgets } from '@/features/budgets/status'
 import { useCategories } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { TransactionRow } from '@/features/transactions/TransactionRow'
 import { addMonths, formatMonth, monthKey, parseMonthParam, toLocalDateKey } from '@/lib/dates'
-import { CURRENCIES, formatMoney, type Currency } from '@/lib/money'
+import { CURRENCIES, formatMoney, formatMoneyHeadline, type Currency } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import {
   fetchMonthTransactions,
@@ -210,78 +212,67 @@ interface KpiProps {
   daily: { day: string; expense_minor: number | null }[]
 }
 
-function Tile({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <Card className="flex flex-col gap-1 p-4">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      {children}
-    </Card>
-  )
-}
-
 function KpiRow({ month, today, currency, budgetRows, daily }: KpiProps) {
   const totals = summarizeBudgets(budgetRows)[0]
   const comparison = compareToPreviousMonth(daily, month, today)
   const days = remainingDays(month, today)
   const daily$ = totals ? perDay(totals.available, days) : null
-  const status = totals ? budgetStatus(totals.spent, totals.limit) : null
   const money = (n: number) => formatMoney(n, currency)
+  const monthName = formatMonth(month).split(' ')[0]?.toLowerCase()
   const prevName = formatMonth(addMonths(month, -1)).split(' ')[0]?.toLowerCase()
 
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Tile label="Presupuesto del mes">
-        {totals ? (
-          <p className="numeral whitespace-nowrap text-lg font-extrabold sm:text-2xl">
-            {money(totals.limit)}
-          </p>
-        ) : (
-          <>
-            <p className="whitespace-nowrap text-lg font-semibold sm:text-2xl text-muted-foreground">
-              —
-            </p>
-            <Link
-              to={`/presupuesto?mes=${month.slice(0, 7)}`}
-              className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline"
-            >
-              Crear presupuesto
-            </Link>
-          </>
-        )}
-      </Tile>
-      <Tile label="Consumido">
-        <p className="numeral whitespace-nowrap text-lg font-extrabold sm:text-2xl">
-          {totals ? money(totals.spent) : '—'}
-        </p>
-        {status && <BudgetStateBadge status={status} />}
-      </Tile>
-      <Tile label="Disponible">
-        <p
-          className={cn(
-            'whitespace-nowrap text-lg font-semibold sm:text-2xl',
-            totals && totals.available < 0 && 'text-expense',
-          )}
-        >
-          {totals ? money(totals.available) : '—'}
-        </p>
+    <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-4">
+      {totals ? (
+        <Billete
+          currency={currency}
+          limit={totals.limit}
+          spent={totals.spent}
+          month={month}
+          monthName={monthName}
+        />
+      ) : (
+        <Card className="flex flex-col gap-1 p-5">
+          <p className="font-semibold">Sin presupuesto en {currency} este mes</p>
+          <Link
+            to={`/presupuesto?mes=${month.slice(0, 7)}`}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary-ink underline"
+          >
+            Crear presupuesto
+          </Link>
+        </Card>
+      )}
+      {/* The billete's companions: pace for the rest of the month and the month-on-month
+          comparison, in one quiet card instead of a row of same-size stat tiles. */}
+      <Card className="flex flex-col divide-y p-0">
         {totals && (
-          <p className="text-sm text-muted-foreground">
-            {totals.available < 0
-              ? 'Te pasaste del presupuesto'
-              : daily$ !== null
-                ? `≈ ${money(daily$)} por día · ${days} ${days === 1 ? 'día' : 'días'}`
-                : days === 0
-                  ? 'Mes cerrado'
-                  : 'Nada disponible'}
-          </p>
+          <div className="flex flex-col gap-1 p-5">
+            <p className="text-sm text-muted-foreground">Para el resto del mes</p>
+            {totals.available < 0 ? (
+              <p className="font-semibold text-primary-ink">Te pasaste del presupuesto</p>
+            ) : daily$ !== null ? (
+              <>
+                <p className="numeral text-2xl font-extrabold">
+                  ≈ {formatMoneyHeadline(daily$, currency)}{' '}
+                  <span className="text-base font-semibold">por día</span>
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {days} {days === 1 ? 'día' : 'días'} por delante
+                </p>
+              </>
+            ) : (
+              <p className="font-semibold">{days === 0 ? 'Mes cerrado' : 'Nada disponible'}</p>
+            )}
+          </div>
         )}
-      </Tile>
-      <Tile label="Gasto del mes">
-        <p className="numeral whitespace-nowrap text-lg font-extrabold sm:text-2xl">
-          {money(comparison.current)}
-        </p>
-        <SpendDelta comparison={comparison} money={money} prevName={prevName ?? ''} />
-      </Tile>
+        <div className="flex flex-col gap-1 p-5">
+          <p className="text-sm text-muted-foreground">Gasto del mes</p>
+          <p className="numeral text-2xl font-extrabold whitespace-nowrap">
+            {money(comparison.current)}
+          </p>
+          <SpendDelta comparison={comparison} money={money} prevName={prevName ?? ''} />
+        </div>
+      </Card>
     </div>
   )
 }
@@ -329,7 +320,10 @@ function BudgetTable({
 }: {
   month: string
   currency: Currency
-  rows: Parameters<typeof summarizeBudgets>[0] & { category_id: string; budget_id: string }[]
+  rows: (Parameters<typeof summarizeBudgets>[0][number] & {
+    category_id: string
+    budget_id: string
+  })[]
   categoryMap: Map<string, { name: string; icon: string | null; color: string | null }>
 }) {
   const money = (n: number) => formatMoney(n, currency)
@@ -352,67 +346,85 @@ function BudgetTable({
             Este mes no tiene presupuesto en {currency}.
           </p>
         ) : (
-          <div className="-mx-5 overflow-x-auto px-5">
-            <table className="tabular w-full min-w-[36rem] text-sm">
-              <caption className="sr-only">
-                Presupuesto, gasto, disponible y estado por categoría
-              </caption>
-              <thead className="text-left text-muted-foreground">
-                <tr>
-                  <th scope="col" className="py-2 pr-3 font-medium">
-                    Categoría
-                  </th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">
-                    Presupuesto
-                  </th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">
-                    Gastado
-                  </th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">
-                    Disponible
-                  </th>
-                  <th scope="col" className="w-40 py-2 font-medium">
-                    Estado
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((r) => {
-                  const c = categoryMap.get(r.category_id)
-                  const limit = limitOf(r)
-                  const spent = r.spent_minor ?? 0
-                  const status = budgetStatus(spent, limit)
-                  return (
-                    <tr key={r.budget_id} className="border-t">
-                      <th scope="row" className="py-2 pr-3 text-left font-normal">
-                        <span className="flex items-center gap-2">
-                          <CategoryIcon
-                            icon={c?.icon}
-                            color={c?.color}
-                            className="size-7 rounded-lg"
-                          />
-                          <span className="truncate font-medium">{c?.name ?? 'Categoría'}</span>
-                        </span>
-                      </th>
-                      <td className="py-2 pr-3 text-right">{money(limit)}</td>
-                      <td className="py-2 pr-3 text-right">{money(spent)}</td>
-                      <td
-                        className={cn('py-2 pr-3 text-right', limit - spent < 0 && 'text-expense')}
-                      >
-                        {money(limit - spent)}
-                      </td>
-                      <td className="py-2">
-                        <div className="flex flex-col gap-1">
-                          <BudgetStateBadge status={status} />
-                          <BudgetBar status={status} label={`Presupuesto de ${c?.name ?? ''}`} />
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <>
+            {/* Phone: banknote strips (a 5-column table does not fit 390 px). */}
+            <div className="sm:hidden">
+              <CategoryStrips
+                rows={rows}
+                currency={currency}
+                categories={categoryMap}
+                max={rows.length}
+              />
+            </div>
+            <div className="-mx-5 hidden overflow-x-auto px-5 sm:block">
+              <table className="tabular w-full min-w-[36rem] text-sm">
+                <caption className="sr-only">
+                  Presupuesto, gasto, disponible y estado por categoría
+                </caption>
+                <thead className="text-left text-muted-foreground">
+                  <tr>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Categoría
+                    </th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">
+                      Presupuesto
+                    </th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">
+                      Gastado
+                    </th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">
+                      Disponible
+                    </th>
+                    <th scope="col" className="w-40 py-2 font-medium">
+                      Estado
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((r) => {
+                    const c = categoryMap.get(r.category_id)
+                    const limit = limitOf(r)
+                    const spent = r.spent_minor ?? 0
+                    const status = budgetStatus(spent, limit)
+                    return (
+                      <tr key={r.budget_id} className="border-t">
+                        <th scope="row" className="py-2 pr-3 text-left font-normal">
+                          <span className="flex items-center gap-2">
+                            <CategoryIcon
+                              icon={c?.icon}
+                              color={c?.color}
+                              className="size-7 rounded-lg"
+                            />
+                            <span className="truncate font-medium">{c?.name ?? 'Categoría'}</span>
+                          </span>
+                        </th>
+                        <td className="py-2 pr-3 text-right">{money(limit)}</td>
+                        <td className="py-2 pr-3 text-right">{money(spent)}</td>
+                        <td
+                          className={cn(
+                            'py-2 pr-3 text-right',
+                            limit - spent < 0 && 'text-expense',
+                          )}
+                        >
+                          {money(limit - spent)}
+                        </td>
+                        <td className="py-2">
+                          <div className="flex flex-col gap-1">
+                            <BudgetStateBadge status={status} />
+                            <BudgetBar
+                              status={status}
+                              label={`Presupuesto de ${c?.name ?? ''}`}
+                              color={c?.color}
+                            />
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>

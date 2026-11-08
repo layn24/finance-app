@@ -28,7 +28,7 @@ export function LoadingBlock() {
   if (!online) return <OfflineBlock />
   return (
     <div role="status" className="flex justify-center py-10">
-      <LoaderCircle className="size-6 animate-spin text-primary" aria-hidden />
+      <LoaderCircle className="size-6 animate-spin text-primary-ink" aria-hidden />
       <span className="sr-only">Cargando…</span>
     </div>
   )

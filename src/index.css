@@ -19,6 +19,8 @@
   --popover-foreground: #1b1414;
   --primary: #b42318;
   --primary-foreground: #ffffff;
+  /* Red as text, links and focus (same as the fill in light; lighter in dark for AA). */
+  --primary-ink: #b42318;
   --secondary: #eceae6;
   --secondary-foreground: #1b1414;
   --muted: #eceae6;
@@ -27,7 +29,8 @@
   --accent-foreground: #1b1414;
   --destructive: #b42318;
   --destructive-foreground: #ffffff;
-  --expense: #b54708;
+  /* Spending is ink with a "−" (naranja is reserved for the "Vas justo" billete). */
+  --expense: #1b1414;
   --expense-foreground: #ffffff;
   --income: #1c6e41;
   --income-foreground: #ffffff;
@@ -50,12 +53,12 @@
   --hero: #1c6e41;
   --hero-foreground: #ffffff;
   --hero-muted: #e3f1e8;
-  /* Chart series: spending (naranja oscuro) vs budget (azul Sarchí). */
-  --chart-spend: #b54708;
+  /* Chart series: spending (carreta ink) vs budget (azul Sarchí). */
+  --chart-spend: #1b1414;
   --chart-budget: #1f5fa8;
   --border: #dedad5;
   --input: #d4cfc9;
-  --ring: #b42318;
+  --ring: var(--primary-ink);
 }
 
 .dark {
@@ -65,8 +68,9 @@
   --card-foreground: #f3eeec;
   --popover: #1e1918;
   --popover-foreground: #f3eeec;
-  --primary: #f26b5e;
-  --primary-foreground: #1b1414;
+  --primary: #c8281e;
+  --primary-foreground: #ffffff;
+  --primary-ink: #f26b5e;
   --secondary: #2a2322;
   --secondary-foreground: #f3eeec;
   --muted: #2a2322;
@@ -75,7 +79,7 @@
   --accent-foreground: #fbe9c2;
   --destructive: #f26b5e;
   --destructive-foreground: #1b1414;
-  --expense: #f59a5b;
+  --expense: #f3eeec;
   --expense-foreground: #1b1414;
   --income: #5bc287;
   --income-foreground: #0b2416;
@@ -95,11 +99,11 @@
   --hero: #1c6e41;
   --hero-foreground: #ffffff;
   --hero-muted: #e3f1e8;
-  --chart-spend: #f59a5b;
+  --chart-spend: #e7dfdc;
   --chart-budget: #6fa0e0;
   --border: #3a3130;
   --input: #4a403e;
-  --ring: #f26b5e;
+  --ring: var(--primary-ink);
 }
 
 @theme inline {
@@ -119,6 +123,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-ink: var(--primary-ink);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -188,11 +193,11 @@
   }
   /* Browser surfaces carry the brand too. */
   ::selection {
-    background: color-mix(in oklab, var(--primary) 28%, transparent);
+    background: color-mix(in oklab, var(--primary-ink) 28%, transparent);
   }
   input,
   textarea {
-    caret-color: var(--primary);
+    caret-color: var(--primary-ink);
   }
   html {
     accent-color: var(--primary);
@@ -218,37 +223,10 @@
 }
 
 /*
- * Motion. Short, ease-out animations that explain changes (screen enters, lists appear, bars
- * fill, dialogs open). Everything is skipped when the OS asks for reduced motion.
+ * Motion. One authored moment (the billete counting down after a new movement, see
+ * hooks/useChangeFrom.ts) plus dialogs opening. No generic page or list entrances.
+ * Everything is skipped when the OS asks for reduced motion.
  */
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes bar-grow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
 @keyframes dialog-in {
   from {
     opacity: 0;
@@ -269,44 +247,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Each screen slides in (AppLayout keys it by route). */
-  .page-enter {
-    animation: page-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-
-  /* Lists and grids: items rise in one after another. */
-  .stagger > * {
-    animation: rise-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
-  .stagger > *:nth-child(2) {
-    animation-delay: 40ms;
-  }
-  .stagger > *:nth-child(3) {
-    animation-delay: 80ms;
-  }
-  .stagger > *:nth-child(4) {
-    animation-delay: 120ms;
-  }
-  .stagger > *:nth-child(5) {
-    animation-delay: 160ms;
-  }
-  .stagger > *:nth-child(6) {
-    animation-delay: 200ms;
-  }
-  .stagger > *:nth-child(7) {
-    animation-delay: 240ms;
-  }
-  .stagger > *:nth-child(n + 8) {
-    animation-delay: 280ms;
-  }
-
-  /* Progress bars fill from the left and glide when the value changes. */
-  [role='progressbar'] > div {
-    transform-origin: left center;
-    animation: bar-grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
-    transition: width 0.5s ease;
-  }
-
   dialog[open] {
     animation: dialog-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   }

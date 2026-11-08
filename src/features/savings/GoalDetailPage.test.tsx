@@ -60,10 +60,10 @@ afterEach(() => vi.useRealTimers())
 describe('GoalDetailPage', () => {
   it('shows progress, the suggested monthly contribution and the history', async () => {
     renderGoal()
-    expect(await screen.findByText(/de ₡1 000 000,00 · 30 %/)).toBeInTheDocument()
+    expect(await screen.findByText(/de ₡1 000 000 · 30 %/)).toBeInTheDocument()
     // ₡700 000 left over Nov 2026 – Jun 2027 (8 months) → ₡87 500
     const plan = screen.getByText(/al mes durante 8 meses/).closest('p')
-    expect(norm(plan?.textContent)).toBe('Aporta ₡87 500,00 al mes durante 8 meses')
+    expect(norm(plan?.textContent)).toBe('Aporta ₡87 500 al mes durante 8 meses')
     expect(screen.getByText(/Aguinaldo/)).toBeInTheDocument()
   })
 
@@ -86,7 +86,7 @@ describe('GoalDetailPage', () => {
     await userEvent.type(screen.getByLabelText('Monto (₡)'), '300 001')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(norm((await screen.findByText(/Solo tienes/)).textContent)).toBe(
-      'Solo tienes ₡300 000,00 ahorrados en esta meta.',
+      'Solo tienes ₡300 000 ahorrados en esta meta.',
     )
     expect(writes).toHaveLength(0)
 
@@ -142,7 +142,7 @@ describe('GoalDetailPage', () => {
     await userEvent.type(amount, '300 001')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(norm((await screen.findByText(/Solo tienes/)).textContent)).toBe(
-      'Solo tienes ₡300 000,00 ahorrados en esta meta.',
+      'Solo tienes ₡300 000 ahorrados en esta meta.',
     )
     await userEvent.clear(amount)
     await userEvent.type(amount, '300 000')

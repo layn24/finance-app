@@ -1,3 +1,4 @@
+import { clearLastSeen } from '@/features/budgets/lastSeen'
 import { clearLockState } from '@/features/lock/lockStorage'
 import { clearTxPrefs } from '@/features/transactions/prefs'
 import { queryClient } from '@/lib/queryClient'
@@ -12,6 +13,7 @@ export async function signOutAndClear(): Promise<void> {
   // Offline or token already revoked: at least drop the local session.
   if (error) await supabase.auth.signOut({ scope: 'local' })
   queryClient.clear()
+  clearLastSeen()
   clearLockState()
   clearTxPrefs()
   await clearLocalData()

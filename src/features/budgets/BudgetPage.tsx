@@ -154,15 +154,19 @@ export function BudgetPage() {
                         </span>
                       </div>
                     </div>
-                    <BudgetBar status={status} label={`Presupuesto de ${category?.name ?? ''}`} />
+                    <BudgetBar
+                      status={status}
+                      label={`Presupuesto de ${category?.name ?? ''}`}
+                      color={category?.color}
+                    />
                     <p
                       className={cn(
                         'tabular text-sm',
-                        left < 0 ? 'font-semibold text-primary' : 'text-muted-foreground',
+                        left < 0 ? 'font-semibold text-primary-ink' : 'text-muted-foreground',
                       )}
                     >
                       {left < 0
-                        ? `Te pasaste por ${formatMoney(-left, r.currency)}`
+                        ? `${formatMoney(-left, r.currency)} de más`
                         : `Quedan ${formatMoney(left, r.currency)}`}
                       {(r.carry_minor ?? 0) > 0 &&
                         ` · incluye ${formatMoney(r.carry_minor ?? 0, r.currency)} del mes anterior`}

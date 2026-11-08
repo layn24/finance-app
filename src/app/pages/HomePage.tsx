@@ -117,20 +117,29 @@ export function HomePage() {
 
           {progress.data && totals && (
             <section aria-labelledby="home-budgets" className="mt-2 flex flex-col gap-2">
-              <div className="flex min-h-11 items-center justify-between gap-2 px-1">
+              <div className="flex min-h-11 items-end justify-between gap-2 px-1">
                 <h2 id="home-budgets" className="text-lg font-bold">
                   Presupuestos
                 </h2>
-                <Button asChild variant="link" className="px-0">
-                  <Link to="/presupuesto">Ver todos</Link>
-                </Button>
+                {/* Column label for the strip amounts (what's left, not what was spent). */}
+                <span aria-hidden className="pb-0.5 text-sm font-semibold text-muted-foreground">
+                  Quedan
+                </span>
               </div>
-              <CategoryStrips rows={progress.data} currency={currency} categories={categoryMap} />
+              <CategoryStrips
+                rows={progress.data}
+                currency={currency}
+                categories={categoryMap}
+                memoryKey="home"
+              />
+              <Button asChild variant="link" className="self-start px-1">
+                <Link to="/presupuesto">Ver todos los presupuestos</Link>
+              </Button>
             </section>
           )}
         </div>
 
-        <div className="stagger flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <RecentCard month={month} />
           <SavingsSummaryCard />
           {active.length > 0 && (
