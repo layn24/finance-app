@@ -117,7 +117,7 @@ export function LoanDetailPage() {
                 aria-valuemax={100}
                 aria-valuenow={Math.min(paidPct, 100)}
                 aria-valuetext={`${paidPct} % pagado`}
-                className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+                className="h-3 w-full overflow-hidden rounded-full bg-secondary"
               >
                 <div
                   className={cn(

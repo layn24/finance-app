@@ -262,7 +262,7 @@ export function TransactionsPage() {
                   aria-labelledby={`day-${day}`}
                   className="flex flex-col gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
                 >
-                  <h2 id={`day-${day}`} className="px-1 text-sm font-medium text-muted-foreground">
+                  <h2 id={`day-${day}`} className="px-1 text-sm font-semibold">
                     {formatDayHeading(day)}
                   </h2>
                   <Card className="divide-y overflow-hidden">

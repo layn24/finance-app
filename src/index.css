@@ -5,7 +5,7 @@
 
 :root {
   --radius: 1rem;
-  --background: #f6f7f9;
+  --background: #f3f6f6;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
@@ -22,7 +22,20 @@
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --expense: #c2410c;
+  --expense-foreground: #ffffff;
   --income: #15803d;
+  --income-foreground: #ffffff;
+  /* Brand surfaces: the month's balance and the desktop sidebar (contrast checked ≥ 4.5:1). */
+  --hero: #0f766e;
+  --hero-foreground: #ffffff;
+  --hero-muted: #ccfbf1;
+  --hero-glow: rgb(45 212 191 / 0.35);
+  --sidebar: #0b3b38;
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted: #a7c4c1;
+  --sidebar-active: rgb(255 255 255 / 0.1);
+  --sidebar-highlight: #5eead4;
+  --sidebar-highlight-foreground: #042f2e;
   /* Chart series — validated as a pair (dataviz validate_palette, light surface #fff). */
   --chart-spend: #0d9488;
   --chart-budget: #6250d6;
@@ -49,7 +62,19 @@
   --destructive: #f87171;
   --destructive-foreground: #1f0606;
   --expense: #fb923c;
+  --expense-foreground: #1f0d03;
   --income: #4ade80;
+  --income-foreground: #052e16;
+  --hero: #115e59;
+  --hero-foreground: #f0fdfa;
+  --hero-muted: #99f6e4;
+  --hero-glow: rgb(45 212 191 / 0.22);
+  --sidebar: #0a2422;
+  --sidebar-foreground: #e7ecef;
+  --sidebar-muted: #9fbcb9;
+  --sidebar-active: rgb(255 255 255 / 0.08);
+  --sidebar-highlight: #5eead4;
+  --sidebar-highlight-foreground: #042f2e;
   /* Same hues stepped for the dark surface #131c20 (validated). */
   --chart-spend: #1aa595;
   --chart-budget: #9085e9;
@@ -81,7 +106,18 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-expense: var(--expense);
+  --color-expense-foreground: var(--expense-foreground);
   --color-income: var(--income);
+  --color-income-foreground: var(--income-foreground);
+  --color-hero: var(--hero);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-hero-muted: var(--hero-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-highlight: var(--sidebar-highlight);
+  --color-sidebar-highlight-foreground: var(--sidebar-highlight-foreground);
   --color-chart-spend: var(--chart-spend);
   --color-chart-budget: var(--chart-budget);
   --color-border: var(--border);
@@ -115,6 +151,25 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+  /* Browser surfaces carry the brand too. */
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 28%, transparent);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  html {
+    accent-color: var(--primary);
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+  }
+}
+
+/* The month's balance: brand-drenched surface with a soft light source in the corner. */
+@utility hero-surface {
+  background-color: var(--hero);
+  background-image: radial-gradient(120% 90% at 100% 0%, var(--hero-glow), transparent 55%);
+  color: var(--hero-foreground);
 }
 
 @utility tabular {

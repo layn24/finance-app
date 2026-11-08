@@ -71,9 +71,12 @@ export function SavingsPage() {
             {totals.length > 0 && (
               <div className={KPI_GRID}>
                 {totals.map((t) => (
-                  <Card key={t.currency} className="p-4">
-                    <p className="text-sm text-muted-foreground">Ahorrado ({t.currency})</p>
-                    <p className="tabular text-lg font-semibold">
+                  <Card
+                    key={t.currency}
+                    className="border-transparent bg-accent p-4 text-accent-foreground"
+                  >
+                    <p className="text-sm font-medium">Ahorrado ({t.currency})</p>
+                    <p className="tabular text-xl font-bold tracking-tight">
                       {formatMoney(t.saved, t.currency)}
                     </p>
                   </Card>

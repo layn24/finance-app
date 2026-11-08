@@ -328,14 +328,13 @@ function TransactionForm({
                     setValue('categoryId', '')
                   }}
                   className={cn(
-                    'min-h-11 rounded-xl text-sm font-medium',
+                    'min-h-11 rounded-xl text-sm font-semibold transition-[background-color,color,box-shadow] duration-200',
                     field.value === k.value
-                      ? 'bg-card shadow-sm ' +
-                          (k.value === 'expense'
-                            ? 'text-expense'
-                            : k.value === 'income'
-                              ? 'text-income'
-                              : 'text-foreground')
+                      ? k.value === 'expense'
+                        ? 'bg-expense text-expense-foreground shadow-sm'
+                        : k.value === 'income'
+                          ? 'bg-income text-income-foreground shadow-sm'
+                          : 'bg-primary text-primary-foreground shadow-sm'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
@@ -359,10 +358,20 @@ function TransactionForm({
           </p>
         )}
 
-        <Card className="lg:col-start-1">
+        <Card
+          className={cn(
+            'transition-colors duration-300 lg:col-start-1',
+            kind === 'expense' &&
+              'border-expense/30 bg-[color-mix(in_oklab,var(--expense)_6%,var(--card))]',
+            kind === 'income' &&
+              'border-income/30 bg-[color-mix(in_oklab,var(--income)_6%,var(--card))]',
+            kind === 'transfer' &&
+              'border-primary/30 bg-[color-mix(in_oklab,var(--primary)_6%,var(--card))]',
+          )}
+        >
           <CardContent className="flex flex-col gap-2 pt-5">
             <div className="flex items-baseline justify-center gap-1">
-              <span className="text-3xl font-semibold text-muted-foreground" aria-hidden>
+              <span className="text-4xl font-bold text-muted-foreground" aria-hidden>
                 {CURRENCY_SYMBOL[shownCurrency]}
               </span>
               <Input
@@ -374,7 +383,7 @@ function TransactionForm({
                 aria-invalid={Boolean(errors.amount)}
                 aria-describedby={errors.amount ? 'tx-amount-err' : undefined}
                 className={cn(
-                  'tabular h-16 border-0 bg-transparent text-center text-4xl font-semibold shadow-none placeholder:text-muted-foreground/60 focus-visible:outline-offset-0 focus:placeholder:text-transparent',
+                  'tabular h-20 border-0 bg-transparent text-center text-5xl font-bold tracking-tight shadow-none placeholder:text-muted-foreground/60 focus-visible:outline-offset-0 focus:placeholder:text-transparent',
                   kind === 'expense' && 'text-expense',
                   kind === 'income' && 'text-income',
                 )}
@@ -528,11 +537,21 @@ function TransactionForm({
                           aria-checked={selected}
                           onClick={() => field.onChange(selected ? '' : c.id)}
                           className={cn(
-                            'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center text-xs font-medium',
+                            'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center text-xs font-medium transition-[background-color,border-color,box-shadow,transform] duration-200',
                             selected
-                              ? 'border-primary bg-accent text-accent-foreground'
+                              ? 'font-semibold motion-safe:scale-[1.03]'
                               : 'bg-card hover:bg-secondary',
                           )}
+                          // The chosen category takes on its own color (text stays foreground).
+                          style={
+                            selected
+                              ? {
+                                  borderColor: c.color ?? 'var(--primary)',
+                                  backgroundColor: `color-mix(in oklab, ${c.color ?? 'var(--primary)'} 16%, var(--card))`,
+                                  boxShadow: `0 0 0 1px ${c.color ?? 'var(--primary)'}, 0 6px 14px -8px ${c.color ?? 'var(--primary)'}`,
+                                }
+                              : undefined
+                          }
                         >
                           <CategoryIcon icon={c.icon} color={c.color} className="size-9" />
                           <span className="line-clamp-2 leading-tight">{c.name}</span>

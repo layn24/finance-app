@@ -30,7 +30,7 @@ export function BudgetBar({ status, label }: { status: BudgetStatus; label: stri
       aria-valuemax={100}
       aria-valuenow={width}
       aria-valuetext={`${status.pct} % — ${STATE_LABEL[status.state]}`}
-      className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+      className="h-3 w-full overflow-hidden rounded-full bg-secondary"
     >
       <div
         className={cn('h-full rounded-full', BAR[status.state])}

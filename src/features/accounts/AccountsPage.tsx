@@ -70,10 +70,16 @@ export function AccountsPage() {
                 {[...totals]
                   .sort(([a], [b]) => CURRENCIES.indexOf(a) - CURRENCIES.indexOf(b))
                   .map(([currency, total]) => (
-                    <Card key={currency} className="p-4">
-                      <p className="text-sm text-muted-foreground">Total {currency}</p>
+                    <Card
+                      key={currency}
+                      className="border-transparent bg-accent p-4 text-accent-foreground"
+                    >
+                      <p className="text-sm font-medium">Total {currency}</p>
                       <p
-                        className={cn('tabular text-lg font-semibold', total < 0 && 'text-expense')}
+                        className={cn(
+                          'tabular text-xl font-bold tracking-tight',
+                          total < 0 && 'text-expense',
+                        )}
                       >
                         {formatMoney(total, currency)}
                       </p>

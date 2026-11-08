@@ -14,7 +14,7 @@ function Tab({ item }: { item: NavItem }) {
       className={({ isActive }) =>
         cn(
           'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors',
-          isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+          isActive ? 'font-semibold text-primary' : 'text-muted-foreground hover:text-foreground',
         )
       }
     >
@@ -24,10 +24,12 @@ function Tab({ item }: { item: NavItem }) {
           <span
             className={cn(
               'flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-300',
-              isActive ? 'bg-accent motion-safe:scale-100' : 'motion-safe:scale-90',
+              isActive
+                ? 'bg-primary text-primary-foreground motion-safe:scale-100'
+                : 'motion-safe:scale-90',
             )}
           >
-            <Icon className="size-6" aria-hidden />
+            <Icon className="size-5" aria-hidden />
           </span>
           <span>{item.label}</span>
         </>
@@ -53,7 +55,7 @@ export function BottomNav() {
           <Link
             to="/nuevo"
             aria-label="Nuevo movimiento"
-            className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-[transform,background-color] hover:bg-primary/90 motion-safe:hover:scale-105 motion-safe:active:scale-95"
+            className="-mt-7 flex size-15 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_-8px_rgb(15_118_110/0.65)] ring-4 ring-background transition-[transform,background-color] hover:bg-primary/90 motion-safe:hover:scale-105 motion-safe:active:scale-95"
           >
             <Plus className="size-7" aria-hidden />
           </Link>

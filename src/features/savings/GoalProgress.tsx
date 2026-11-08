@@ -14,7 +14,7 @@ export function GoalBar({ plan, label }: { plan: GoalPlan; label: string }) {
       aria-valuemax={100}
       aria-valuenow={width}
       aria-valuetext={`${plan.pct} %`}
-      className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+      className="h-3 w-full overflow-hidden rounded-full bg-secondary"
     >
       <div
         className={cn('h-full rounded-full', plan.state === 'done' ? 'bg-income' : 'bg-primary')}

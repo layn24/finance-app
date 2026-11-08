@@ -83,49 +83,27 @@ export function HomePage() {
 
         {!online && !summary.data && <OfflineBlock />}
 
-        {summary.data &&
-          currencies.map((currency) => {
-            const row = summary.data?.find((r) => r.currency === currency)
-            const income = Number(row?.income_minor ?? 0)
-            const expense = Number(row?.expense_minor ?? 0)
-            return (
-              <div
-                key={currency}
-                className="stagger grid grid-cols-2 gap-4 md:grid-cols-2 lg:grid-cols-4"
-              >
-                <Card className="col-span-2">
-                  <CardHeader>
-                    <CardDescription>Balance del mes ({currency})</CardDescription>
-                    <CardTitle
-                      className={cn('tabular text-3xl', income - expense < 0 && 'text-expense')}
-                    >
-                      {formatMoney(income - expense, currency)}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <CardDescription className="flex items-center gap-1">
-                      <ArrowUpRight className="size-4 text-income" aria-hidden /> Ingresos
-                    </CardDescription>
-                    <CardTitle className="tabular text-lg text-income sm:text-xl">
-                      {formatMoney(income, currency)}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <CardDescription className="flex items-center gap-1">
-                      <ArrowDownRight className="size-4 text-expense" aria-hidden /> Gastos
-                    </CardDescription>
-                    <CardTitle className="tabular text-lg text-expense sm:text-xl">
-                      {formatMoney(expense, currency)}
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-              </div>
-            )
-          })}
+        {summary.data && (
+          <div
+            className={cn(
+              currencies.length > 1 &&
+                // Phone: swipe between currencies (the next one peeks in). Desktop: side by side.
+                '-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 [&>*]:w-[86%] [&>*]:shrink-0 [&>*]:snap-start lg:[&>*]:w-auto',
+            )}
+          >
+            {currencies.map((currency) => {
+              const row = summary.data?.find((r) => r.currency === currency)
+              return (
+                <BalanceHero
+                  key={currency}
+                  currency={currency}
+                  income={Number(row?.income_minor ?? 0)}
+                  expense={Number(row?.expense_minor ?? 0)}
+                />
+              )
+            })}
+          </div>
+        )}
 
         {/* Phone: one column (budget, recent, savings, accounts). Desktop: recent on the left,
             the rest on the right. `contents` lets `order` work on the phone layout. */}
@@ -174,6 +152,48 @@ export function HomePage() {
         </div>
       </div>
     </>
+  )
+}
+
+/** The month's balance: the one number this screen is about, on the brand surface. */
+function BalanceHero({
+  currency,
+  income,
+  expense,
+}: {
+  currency: Currency
+  income: number
+  expense: number
+}) {
+  const balance = income - expense
+  return (
+    <section
+      aria-label={`Balance del mes en ${currency}`}
+      className="hero-surface rounded-[20px] p-5 shadow-[0_14px_32px_-14px_rgb(15_118_110/0.55)] sm:p-6"
+    >
+      <p className="text-sm font-medium text-hero-muted">Balance del mes ({currency})</p>
+      <p className="tabular mt-1 text-4xl font-bold tracking-tight sm:text-5xl">
+        {formatMoney(balance, currency)}
+      </p>
+      <dl className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
+        <div className="rounded-2xl bg-black/15 px-3 py-2.5">
+          <dt className="flex items-center gap-1 text-xs font-medium text-hero-muted">
+            <ArrowUpRight className="size-4" aria-hidden /> Ingresos
+          </dt>
+          <dd className="tabular truncate text-base font-semibold sm:text-lg">
+            {formatMoney(income, currency)}
+          </dd>
+        </div>
+        <div className="rounded-2xl bg-black/15 px-3 py-2.5">
+          <dt className="flex items-center gap-1 text-xs font-medium text-hero-muted">
+            <ArrowDownRight className="size-4" aria-hidden /> Gastos
+          </dt>
+          <dd className="tabular truncate text-base font-semibold sm:text-lg">
+            {formatMoney(expense, currency)}
+          </dd>
+        </div>
+      </dl>
+    </section>
   )
 }
 

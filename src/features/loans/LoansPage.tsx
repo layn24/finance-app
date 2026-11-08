@@ -130,7 +130,7 @@ export function LoansPage() {
                     </p>
                     <p
                       className={cn(
-                        'tabular text-lg font-semibold',
+                        'tabular text-xl font-bold tracking-tight',
                         direction === 'borrowed' ? 'text-expense' : 'text-income',
                       )}
                     >
@@ -199,7 +199,7 @@ function LoanCard({ loan }: { loan: LoanBalance }) {
           aria-valuemax={100}
           aria-valuenow={Math.min(paidPct, 100)}
           aria-valuetext={`${paidPct} % pagado`}
-          className="h-2.5 w-full overflow-hidden rounded-full bg-secondary"
+          className="h-3 w-full overflow-hidden rounded-full bg-secondary"
         >
           <div
             className={cn('h-full rounded-full', state === 'paid' ? 'bg-income' : 'bg-primary')}
