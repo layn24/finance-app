@@ -90,10 +90,13 @@ function to24(h, ampm) {
 
 const AMPM = '(?:\\s*([ap])\\.?\\s?m\\b\\.?)?';
 
-/** "06/11/2026 12:50:06 p.m.", "5/11/2026 a las 3:08 PM" (día/mes/año). */
+/**
+ * "06/11/2026 12:50:06 p.m.", "5/11/2026 a las 3:08 PM", "6/11/2026 a las 19:6:50" (día/mes/año;
+ * BAC a veces escribe los minutos sin cero a la izquierda).
+ */
 function parseDmyTime(text) {
   const m = String(text).match(
-    new RegExp('(\\d{1,2})/(\\d{1,2})/(\\d{4})\\D{1,12}?(\\d{1,2}):(\\d{2})(?::(\\d{2}))?' + AMPM, 'i'),
+    new RegExp('(\\d{1,2})/(\\d{1,2})/(\\d{4})\\D{1,12}?(\\d{1,2}):(\\d{1,2})(?::(\\d{1,2}))?' + AMPM, 'i'),
   );
   if (!m) return null;
   return crIso(+m[3], +m[2], +m[1], to24(+m[4], m[7]), +m[5], +(m[6] || 0));
@@ -125,11 +128,19 @@ function parseMonthNameDate(text) {
 
 const BAC_FROM = /baccredomatic/i;
 
-/** "por un monto de 9,400.00 Colones" / "4.00 Dolares". */
+/** "por un monto de 9,400.00 Colones" / "4.00 Dolares" / "2.00 USD". */
 function extractWordAmount(text) {
-  const m = String(text).match(/monto\s+de\s+([0-9][0-9.,]*)\s+(d[oó]lares|colones)/i);
+  const m = String(text).match(/monto\s+de\s+([0-9](?:[0-9.,]*[0-9])?)\s+(d[oó]lares|colones|USD|CRC)\b/i);
   const amount = m && toMinor(m[1]);
   return amount ? { amount_minor: amount, currency: /^c/i.test(m[2]) ? 'CRC' : 'USD' } : null;
+}
+
+/** Últimos 4 de una cuenta "CR****************1234" (la de origen si está etiquetada). */
+function extractCrAccountLast4(text) {
+  const m =
+    String(text).match(/Cuenta\s+origen\s*:?\s*CR[0-9X*]*?(\d{4})\b/i) ||
+    String(text).match(/\bCR[0-9X*]{4,}?(\d{4})\b/i);
+  return m ? m[1] : null;
 }
 
 /** "Monto: 2,656.01 CRC" (moneda después del número). */
@@ -224,6 +235,37 @@ const PARSERS = [
         occurred_at: parseDmyTime(text) || date.toISOString(),
         card_last4: extractIbanLast4(text),
         kind: 'income',
+      };
+    },
+  },
+  {
+    // Transferencia enviada (SINPE u otra): "se ha realizado una transferencia de su cuenta…",
+    // "Tipo de movimiento: Débito". Mismo formato en USD y CRC.
+    id: 'bac-transferencia-enviada-v1',
+    match: function (from) {
+      return BAC_FROM.test(from);
+    },
+    parse: function (text, date) {
+      if (!/(realizado\s+una\s+transferencia\s+de\s+su\s+cuenta|ha\s+hecho\s+una\s+transferencia)/i.test(text)) {
+        return null;
+      }
+      const amount =
+        extractWordAmount(text) ||
+        (function () {
+          const m = text.match(/Monto\s*:?\s*([0-9](?:[0-9.,]*[0-9])?)\s*(USD|CRC)\b/i);
+          const v = m && toMinor(m[1]);
+          return v ? { amount_minor: v, currency: m[2].toUpperCase() } : null;
+        })() ||
+        extractAmount(text);
+      if (!amount) return null;
+      const credit = /Tipo\s+de\s+movimiento\s*:?\s*Cr[eé]dito/i.test(text);
+      return {
+        amount_minor: amount.amount_minor,
+        currency: amount.currency,
+        merchant: credit ? 'Transferencia recibida' : 'Transferencia enviada',
+        occurred_at: parseDmyTime(text) || date.toISOString(),
+        card_last4: extractCrAccountLast4(text),
+        kind: credit ? 'income' : 'expense',
       };
     },
   },

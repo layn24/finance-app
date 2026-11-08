@@ -271,6 +271,61 @@ Monto:    ${amount}`
     expect(gs.buildPayload(bac(CARD('CRC .00 // USD 5.00', 'DEVOLUCION'))).kind).toBe('income')
   })
 
+  const SENT = (amount: string, currency: string, type = 'Débito') => `Hola NOMBRE APELLIDO APELLIDO ,
+
+
+Ha hecho una transferencia por    ${currency} ${amount}
+Estimado(a) cliente NOMBRE APELLIDO APELLIDO
+
+BAC le informa que se ha realizado una transferencia de su cuenta en ${currency}, número CR****************5555, por un monto de ${amount} ${currency}.
+
+Enviada por
+
+NOMBRE APELLIDO APELLIDO
+
+Cuenta origen
+
+CR****************5555
+
+Tipo de movimiento
+
+${type}
+
+Monto
+
+${amount} ${currency}.
+
+Fecha
+
+6/11/2026 a las 19:6:50
+
+Número de referencia
+
+000000001`
+
+  it('transfer sent (USD and CRC): expense, minutes without leading zero, origin account', () => {
+    expect(pick(gs.buildPayload(bac(SENT('15.00', 'USD'))))).toEqual({
+      parser_id: 'bac-transferencia-enviada-v1',
+      amount_minor: 1500,
+      currency: 'USD',
+      merchant: 'Transferencia enviada',
+      occurred_at: '2026-11-07T01:06:50.000Z',
+      card_last4: '5555',
+      kind: 'expense',
+    })
+    expect(pick(gs.buildPayload(bac(SENT('12,345.00', 'CRC'))))).toMatchObject({
+      amount_minor: 1234500,
+      currency: 'CRC',
+      kind: 'expense',
+    })
+    expect(gs.buildPayload(bac(SENT('15.00', 'USD', 'Crédito')))).toMatchObject({
+      kind: 'income',
+      merchant: 'Transferencia recibida',
+    })
+    const s = JSON.stringify(gs.buildPayload(bac(SENT('15.00', 'USD'))))
+    for (const leak of ['NOMBRE', 'CR****', '000000001']) expect(s).not.toContain(leak)
+  })
+
   it('card purchase in another currency → original amount as reference, no CRC/USD amount', () => {
     for (const line of ['CRC .00 // USD .00 // EUR 25.00', 'EUR 25.00', '25,00 EUR']) {
       const p = gs.buildPayload(bac(CARD(line)))

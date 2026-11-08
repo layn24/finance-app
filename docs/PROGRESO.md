@@ -12,7 +12,7 @@
 1. Usuario: `supabase db push --remote` (aplica `0010_foreign_currency_receipts.sql`); luego push del código.
 2. Usuario: `supabase secrets set INGEST_HMAC_SECRET=… OWNER_USER_ID=…` (si falta) y `supabase functions deploy ingest-receipt` (redeploy: esquema de otra moneda).
 3. Usuario: pegar el `Code.gs` nuevo, asignar últimos 4 dígitos a cada cuenta (IBAN o tarjeta), `DRY_RUN = false`.
-4. Pendiente: ejemplo anonimizado de **SINPE enviado** y de un correo real en otra moneda (el formato de la línea `Monto:` se supuso).
+4. Pendiente: ejemplo real en otra moneda (el formato de la línea `Monto:` se supuso). Parser `bac-transferencia-enviada-v1` hecho (SINPE/transferencia enviada, USD y CRC).
 5. Después: "Ejecuta la Fase 10" (PWA, offline y pulido).
 
 ## Fase 9 — criterios de aceptación
