@@ -58,6 +58,13 @@ El parser genérico busca un monto con moneda (₡ / CRC / $ / USD), los último
 un parser en `PARSERS` (antes del genérico) con un ejemplo **anonimizado** y su test en
 `Code.test.ts` (`pnpm test`).
 
+## Compras en otra moneda
+
+Si el correo trae el monto en otra moneda (EUR, MXN…), no se crea un movimiento: la compra
+aparece en **Por revisar → Compras en otra moneda** con el monto original como referencia. Al
+tocar **Registrar**, el formulario ya trae comercio, fecha, cuenta (por los últimos 4 dígitos) y
+una nota; solo escribes el monto en ₡ o $ que te cobró el banco.
+
 ## Rotar el secreto
 
 App → Ajustes → Gmail → «Generar secreto nuevo»: repite el `supabase secrets set …` y cambia

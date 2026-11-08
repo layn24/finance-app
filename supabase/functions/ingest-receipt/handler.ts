@@ -1,5 +1,5 @@
-import { placeReceipt, type AccountRef, type MerchantRule } from './rules.ts'
-import { isUnparsed, receipt } from './schema.ts'
+import { type AccountRef, type MerchantRule, placeReceipt } from './rules.ts'
+import { isForeign, isUnparsed, receipt } from './schema.ts'
 import { verifyRequest } from './signature.ts'
 
 export const MAX_BODY_BYTES = 4096
@@ -37,6 +37,11 @@ export interface IngestStore {
     transaction_id?: string | null
     subject_hint?: string | null
     error?: string | null
+    original_amount_minor?: number | null
+    original_currency?: string | null
+    merchant?: string | null
+    occurred_at?: string | null
+    card_last4?: string | null
   }): Promise<void>
 }
 
@@ -50,7 +55,10 @@ export interface HandlerDeps {
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    headers: {
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+    },
   })
 
 const encoder = new TextEncoder()
@@ -62,12 +70,16 @@ export function createHandler({
   now = () => Math.floor(Date.now() / 1000),
 }: HandlerDeps) {
   return async (req: Request): Promise<Response> => {
-    if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' })
+    if (req.method !== 'POST') {
+      return json(405, { error: 'method_not_allowed' })
+    }
 
     const declared = Number(req.headers.get('content-length') ?? '0')
     if (declared > MAX_BODY_BYTES) return json(413, { error: 'too_large' })
     const raw = await req.text()
-    if (encoder.encode(raw).length > MAX_BODY_BYTES) return json(413, { error: 'too_large' })
+    if (encoder.encode(raw).length > MAX_BODY_BYTES) {
+      return json(413, { error: 'too_large' })
+    }
 
     // 1. Authenticate before touching the database or parsing anything.
     const nowS = now()
@@ -81,7 +93,9 @@ export function createHandler({
     if (failure) return json(401, { error: 'unauthorized' })
 
     // 2. Rate limit (authentic requests only, so strangers can't exhaust it).
-    if ((await store.rateHit()) > RATE_LIMIT_PER_WINDOW) return json(429, { error: 'rate_limited' })
+    if ((await store.rateHit()) > RATE_LIMIT_PER_WINDOW) {
+      return json(429, { error: 'rate_limited' })
+    }
 
     // 3. Validate the payload: only extracted fields, never the email body.
     let data: unknown
@@ -131,7 +145,24 @@ export function createHandler({
         return json(400, { error: 'invalid_date' })
       }
 
-      // 5b. Recognized: apply merchant rules / card digits, create the movement.
+      // 5b. Foreign currency: listed in "Por revisar" with the original amount as a reference;
+      // the user types the amount actually charged (no guessed exchange rate).
+      if (isForeign(r)) {
+        await store.log({
+          message_id_hash: r.message_id_hash,
+          sender_domain: r.sender_domain,
+          parser_id: r.parser_id,
+          result: 'unparsed',
+          original_amount_minor: r.original_amount_minor,
+          original_currency: r.original_currency,
+          merchant: r.merchant || null,
+          occurred_at: new Date(r.occurred_at).toISOString(),
+          card_last4: r.card_last4,
+        })
+        return json(202, { status: 'foreign_currency' })
+      }
+
+      // 5c. Recognized: apply merchant rules / card digits, create the movement.
       const [rules, accounts] = await Promise.all([store.rules(), store.accounts()])
       const place = placeReceipt(r, rules, accounts)
       const id = await store.insertTransaction({

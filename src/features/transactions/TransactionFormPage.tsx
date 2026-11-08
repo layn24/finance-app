@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { LoaderCircle, Sparkles, Trash2, TriangleAlert, Wallet } from 'lucide-react'
+import { Globe, LoaderCircle, Sparkles, Trash2, TriangleAlert, Wallet } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -17,7 +17,14 @@ import { useAccounts, type Account } from '@/features/accounts/api'
 import { useCategories, useSeedCategories, type Category } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { toLocalDateKey } from '@/lib/dates'
-import { CURRENCIES, CURRENCY_SYMBOL, minorToInput, type Currency } from '@/lib/money'
+import { useDismissEmail, useUnparsedEmails, type UnparsedEmail } from '@/features/review/api'
+import {
+  CURRENCIES,
+  CURRENCY_SYMBOL,
+  formatForeign,
+  minorToInput,
+  type Currency,
+} from '@/lib/money'
 import { cn } from '@/lib/utils'
 import {
   useDeleteTransaction,
@@ -41,10 +48,19 @@ export function TransactionFormPage() {
   const accounts = useAccounts()
   const categories = useCategories()
   const tx = useTransaction(id)
+  // "Registrar" from "Por revisar": prefill from that email and dismiss it after saving.
+  const ingestId = id ? null : Number(params.get('correo')) || null
+  const unparsed = useUnparsedEmails(ingestId !== null)
+  const ingest = ingestId ? unparsed.data?.find((e) => e.id === ingestId) : undefined
   const title = id ? 'Editar movimiento' : 'Nuevo movimiento'
-  const back = id ? '/movimientos' : undefined
+  const back = id ? '/movimientos' : ingestId ? '/revisar' : undefined
 
-  if (accounts.isPending || categories.isPending || (id && tx.isPending))
+  if (
+    accounts.isPending ||
+    categories.isPending ||
+    (id && tx.isPending) ||
+    (ingestId && unparsed.isPending)
+  )
     return (
       <>
         <PageHeader title={title} back={back} />
@@ -95,10 +111,11 @@ export function TransactionFormPage() {
   const initialKind = KINDS.find((k) => k.param === params.get('tipo'))?.value ?? 'expense'
   return (
     <TransactionForm
-      key={id ?? 'new'}
+      key={id ?? `new-${ingest?.id ?? ''}`}
       title={title}
       back={back}
       tx={tx.data ?? undefined}
+      ingest={ingest}
       accounts={usable}
       categories={categories.data}
       initialKind={initialKind}
@@ -113,6 +130,7 @@ interface FormProps {
   accounts: Account[]
   categories: Category[]
   initialKind: TxKind
+  ingest?: UnparsedEmail
 }
 
 /** Spending accounts before savings; colones before dollars. */
@@ -127,7 +145,12 @@ function pickAccount(accounts: Account[], currency?: Currency): Account | undefi
   )
 }
 
-function defaultValues(tx: TxRow | undefined, accounts: Account[], kind: TxKind): TxFormValues {
+function defaultValues(
+  tx: TxRow | undefined,
+  accounts: Account[],
+  kind: TxKind,
+  ingest?: UnparsedEmail,
+): TxFormValues {
   if (tx) {
     const to = accounts.find((a) => a.id === tx.to_account_id)
     return {
@@ -143,7 +166,11 @@ function defaultValues(tx: TxRow | undefined, accounts: Account[], kind: TxKind)
       note: tx.note ?? '',
     }
   }
-  const accountId = pickAccount(accounts)?.id ?? ''
+  const byCard = ingest?.card_last4
+    ? accounts.find((a) => a.card_last4 === ingest.card_last4)
+    : undefined
+  const accountId = byCard?.id ?? pickAccount(accounts)?.id ?? ''
+  const original = foreignLabel(ingest)
   return {
     kind,
     amount: '',
@@ -151,15 +178,31 @@ function defaultValues(tx: TxRow | undefined, accounts: Account[], kind: TxKind)
     toAccountId: accounts.find((a) => a.id !== accountId)?.id ?? '',
     toAmount: '',
     categoryId: '',
-    date: toLocalDateKey(new Date()),
-    merchant: '',
-    note: '',
+    // Purchase date if the email had one; otherwise when the email arrived.
+    date: toLocalDateKey(ingest ? new Date(ingest.occurred_at ?? ingest.received_at) : new Date()),
+    merchant: ingest?.merchant ?? '',
+    note: original ? `Compra en ${original}` : '',
   }
 }
 
-function TransactionForm({ title, back, tx, accounts, categories, initialKind }: FormProps) {
+const foreignLabel = (e?: UnparsedEmail) =>
+  e?.original_currency && e.original_amount_minor
+    ? formatForeign(e.original_amount_minor, e.original_currency)
+    : null
+
+function TransactionForm({
+  title,
+  back,
+  tx,
+  accounts,
+  categories,
+  initialKind,
+  ingest,
+}: FormProps) {
   const navigate = useNavigate()
   const save = useSaveTransaction()
+  const dismissEmail = useDismissEmail()
+  const original = foreignLabel(ingest)
   const remove = useDeleteTransaction()
   const seed = useSeedCategories()
   const [serverError, setServerError] = useState<string | null>(null)
@@ -178,7 +221,7 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
     formState: { errors },
   } = useForm<TxFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: defaultValues(tx, accounts, initialKind),
+    defaultValues: defaultValues(tx, accounts, initialKind, ingest),
   })
 
   const [kind, accountId, toAccountId] = useWatch({
@@ -221,7 +264,11 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
         input: pending ? { ...input, status: 'confirmed' } : input,
       })
       setLastAccountId(values.accountId)
-      navigate(pending ? '/revisar' : '/movimientos')
+      if (ingest) {
+        // The movement is saved; if this fails the email just stays in "Por revisar".
+        await dismissEmail.mutateAsync(ingest.id).catch(() => {})
+      }
+      navigate(pending || ingest ? '/revisar' : '/movimientos')
     } catch {
       setServerError('No se pudo guardar. Revisa tu conexión.')
     }
@@ -281,6 +328,19 @@ function TransactionForm({ title, back, tx, accounts, categories, initialKind }:
             </div>
           )}
         />
+
+        {original && (
+          <p
+            role="status"
+            className="flex gap-2 rounded-xl border border-sky-300 bg-sky-50 p-3 text-sm text-sky-950 dark:border-sky-500/50 dark:bg-sky-950/40 dark:text-sky-100"
+          >
+            <Globe className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>
+              Compra en otra moneda: <strong className="tabular">{original}</strong>. Escribe el
+              monto en ₡ o $ que te cobraron (estado de cuenta o app del banco).
+            </span>
+          </p>
+        )}
 
         <Card>
           <CardContent className="flex flex-col gap-2 pt-5">

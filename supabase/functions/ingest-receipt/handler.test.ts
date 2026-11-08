@@ -29,7 +29,9 @@ function memoryStore(
     rules: () => Promise.resolve(init.rules ?? []),
     accounts: () => Promise.resolve(init.accounts ?? []),
     insertTransaction: (tx) => {
-      if (txs.some((t) => t.message_id_hash === tx.message_id_hash)) return Promise.resolve(null)
+      if (txs.some((t) => t.message_id_hash === tx.message_id_hash)) {
+        return Promise.resolve(null)
+      }
       const id = crypto.randomUUID()
       txs.push({ ...tx, id })
       return Promise.resolve(id)
@@ -61,7 +63,11 @@ async function signed(body: unknown, opts: { ts?: number; secret?: string; raw?:
   const sig = await hmacHex(opts.secret ?? SECRET, `${ts}.${raw}`)
   return new Request('http://localhost/ingest-receipt', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-timestamp': ts, 'x-signature': sig },
+    headers: {
+      'content-type': 'application/json',
+      'x-timestamp': ts,
+      'x-signature': sig,
+    },
     body: raw,
   })
 }
@@ -113,7 +119,10 @@ Deno.test('ACCEPTANCE: invalid signature → 401, nothing stored', async () => {
   })
   assertEquals((await handler(tampered)).status, 401)
 
-  const unsigned = new Request(ok.url, { method: 'POST', body: JSON.stringify(parsedBody()) })
+  const unsigned = new Request(ok.url, {
+    method: 'POST',
+    body: JSON.stringify(parsedBody()),
+  })
   assertEquals((await handler(unsigned)).status, 401)
   assertEquals(m.txs.length + m.logs.length, 0)
 })
@@ -156,6 +165,46 @@ Deno.test(
   },
 )
 
+Deno.test('foreign currency → "Por revisar" with the original amount, no movement', async () => {
+  const m = memoryStore()
+  const handler = handlerFor(m.store)
+  const foreign = {
+    message_id_hash: HASH,
+    sender_domain: 'baccredomatic.cr',
+    parser_id: 'bac-tarjeta-v1',
+    original_amount_minor: 2_500,
+    original_currency: 'EUR',
+    merchant: 'TIENDA EJEMPLO',
+    occurred_at: '2026-11-04T15:53:00-06:00',
+    card_last4: '1234',
+    kind: 'expense',
+  }
+  const res = await handler(await signed(foreign))
+  assertEquals(res.status, 202)
+  assertEquals(m.txs.length, 0)
+  assertEquals(m.logs[0], {
+    message_id_hash: HASH,
+    sender_domain: 'baccredomatic.cr',
+    parser_id: 'bac-tarjeta-v1',
+    result: 'unparsed',
+    original_amount_minor: 2_500,
+    original_currency: 'EUR',
+    merchant: 'TIENDA EJEMPLO',
+    occurred_at: '2026-11-04T21:53:00.000Z',
+    card_last4: '1234',
+  })
+  // Same email again → duplicate
+  assertEquals((await handler(await signed(foreign))).status, 409)
+  // CRC/USD must use the normal receipt; out-of-range dates are rejected
+  const h2 = handlerFor(memoryStore().store)
+  assertEquals((await h2(await signed({ ...foreign, original_currency: 'USD' }))).status, 400)
+  assertEquals((await h2(await signed({ ...foreign, original_currency: 'eur' }))).status, 400)
+  assertEquals(
+    (await h2(await signed({ ...foreign, occurred_at: '2020-01-01T00:00:00Z' }))).status,
+    400,
+  )
+})
+
 Deno.test('rejects invalid payloads and oversized requests', async () => {
   const handler = handlerFor(memoryStore().store)
   for (const bad of [
@@ -173,7 +222,9 @@ Deno.test('rejects invalid payloads and oversized requests', async () => {
     (await handler(await signed(parsedBody({ occurred_at: '2020-01-01T00:00:00Z' })))).status,
     400,
   )
-  const big = await signed(null, { raw: JSON.stringify({ pad: 'x'.repeat(5000) }) })
+  const big = await signed(null, {
+    raw: JSON.stringify({ pad: 'x'.repeat(5000) }),
+  })
   assertEquals((await handler(big)).status, 413)
   assertEquals((await handler(new Request('http://localhost', { method: 'GET' }))).status, 405)
 })

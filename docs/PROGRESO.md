@@ -5,14 +5,15 @@
 
 **Última actualización:** 2026-11-07
 **Fase actual:** Fase 9 — Importación desde Gmail
-**Estado:** 🟢 Desplegada (migración 0009 en la nube); falta la configuración del usuario (secretos, deploy de la función, Apps Script)
+**Estado:** 🟡 Apps Script probado por el usuario en DRY_RUN; parsers de BAC listos; compras en otra moneda hechas en local (falta `db push` de 0010 + redeploy de la función)
 
 ## Siguiente paso
 
-1. Usuario: secreto en la app (Ajustes → Gmail → Generar), `supabase secrets set INGEST_HMAC_SECRET=… OWNER_USER_ID=…`, `supabase functions deploy ingest-receipt`.
-2. Usuario: filtro de Gmail + Apps Script (`integraciones/gmail-apps-script/README.md`), primero con `DRY_RUN = true`.
-3. Pendiente: parsers por banco — el usuario pega ejemplos ANONIMIZADOS de sus correos y se agregan con tests.
-4. Después: "Ejecuta la Fase 10" (PWA, offline y pulido).
+1. Usuario: `supabase db push --remote` (aplica `0010_foreign_currency_receipts.sql`); luego push del código.
+2. Usuario: `supabase secrets set INGEST_HMAC_SECRET=… OWNER_USER_ID=…` (si falta) y `supabase functions deploy ingest-receipt` (redeploy: esquema de otra moneda).
+3. Usuario: pegar el `Code.gs` nuevo, asignar últimos 4 dígitos a cada cuenta (IBAN o tarjeta), `DRY_RUN = false`.
+4. Pendiente: ejemplo anonimizado de **SINPE enviado** y de un correo real en otra moneda (el formato de la línea `Monto:` se supuso).
+5. Después: "Ejecuta la Fase 10" (PWA, offline y pulido).
 
 ## Fase 9 — criterios de aceptación
 
@@ -22,7 +23,9 @@
 - [x] `Code.gs`: parsers testeables (17 tests en Node: montos sin floats, últimos 4, comercio, ingreso/gasto, payload sin cuerpo ni datos personales), `subject_hint`, `DRY_RUN`, códigos 201/202/409 = ok
 - [x] Pantallas: "Por revisar" (confirmar en 1 toque si hay cuenta, completar, descartar; correos no reconocidos: registrar/descartar), reglas de comercio, Ajustes → Gmail (estado, últimos comprobantes, rotar secreto); aviso en Inicio; "Confirmar" en el formulario para importados
 - [x] Migración 0009: `subject_hint`, `dismissed_at` (único UPDATE permitido al cliente, por columna), pgTAP `07_email_ingest`; 146 tests unitarios/componentes + 204 pgTAP
-- [ ] Configuración en la nube + Apps Script, y parsers por banco con ejemplos reales anonimizados
+- [x] Parsers BAC (`bac-sinpe-recibir-v1`, `bac-pago-servicio-v1`, `bac-tarjeta-v1`): fecha/hora de CR del texto, moneda en palabras o al final, `CRC … // USD …`, últimos 4 de IBAN/tarjeta; `run` registra cuántos hilos encontró y avisa si falta la etiqueta exacta
+- [x] Compras en otra moneda (migración 0010): no crean movimiento; quedan en la bitácora con monto original + comercio + fecha + últimos 4 → "Por revisar → Compras en otra moneda" → formulario precargado (cuenta por tarjeta, nota «Compra en EUR …»), el usuario escribe lo cobrado en ₡/$ y el correo se descarta solo. Verificado end-to-end en local; 156 vitest, 15 Deno, 210 pgTAP
+- [ ] Configuración en la nube completa (0010 + redeploy) y `DRY_RUN = false`
 
 ## Fase 0 — checklist
 
@@ -51,6 +54,7 @@
 - **Categorías sugeridas con botón** (no automáticas al leer): evita escrituras implícitas y que reaparezcan si el usuario las borra todas.
 - **Formularios como páginas** (no diálogos) también en escritorio por ahora; `<select>` nativo (mejor en Android) y `<dialog>` nativo para confirmar: sin dependencias nuevas.
 - **Secreto HMAC fuera de la base:** solo en Supabase secrets y Script Properties; "rotar" genera uno nuevo en el navegador y guía los 2 pasos (no hay superficie nueva en la BD).
+- **Otra moneda sin conversión automática:** el monto cobrado depende del tipo de cambio del banco y no viene en el correo; adivinarlo descuadraría saldos. Se guarda el original solo como referencia (centésimas, nunca saldo).
 - **Correos no reconocidos** viven en `email_ingest_log` (no como movimientos con monto inventado); se descartan con `dismissed_at`.
 - **Recharts solo en el Resumen** (ruta lazy, chunk aparte ~115 KB gz) para no engordar el resto de la app.
 - **CSV:** gastos en negativo (SUM = balance), BOM para Excel, celdas que empiezan con = + - @ se neutralizan.

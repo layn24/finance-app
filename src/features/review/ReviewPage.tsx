@@ -1,4 +1,4 @@
-import { Check, CircleCheck, MailQuestion, PencilLine, X } from 'lucide-react'
+import { Check, CircleCheck, Globe, MailQuestion, PencilLine, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 
@@ -10,7 +10,7 @@ import { useAccounts } from '@/features/accounts/api'
 import { useCategories } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { formatDate } from '@/lib/dates'
-import { formatMoney } from '@/lib/money'
+import { formatForeign, formatMoney } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import {
   useDismissEmail,
@@ -59,7 +59,8 @@ export function ReviewPage() {
     )
 
   const txs = pending.data
-  const emails = unparsed.data
+  const foreign = unparsed.data.filter((e) => e.original_currency && e.original_amount_minor)
+  const emails = unparsed.data.filter((e) => !e.original_currency)
   const run = async (fn: () => Promise<unknown>) => {
     setError(null)
     try {
@@ -82,7 +83,7 @@ export function ReviewPage() {
           </p>
         )}
 
-        {txs.length === 0 && emails.length === 0 ? (
+        {txs.length === 0 && emails.length === 0 && foreign.length === 0 ? (
           <EmptyBlock icon={CircleCheck} title="Todo al día">
             <p className="text-sm text-muted-foreground">
               Los comprobantes que lleguen a Gmail aparecerán aquí para que los confirmes.
@@ -176,6 +177,57 @@ export function ReviewPage() {
           </section>
         )}
 
+        {foreign.length > 0 && (
+          <section aria-labelledby="foreign-title" className="flex flex-col gap-2">
+            <h2 id="foreign-title" className="px-1 text-sm font-medium text-muted-foreground">
+              Compras en otra moneda ({foreign.length})
+            </h2>
+            <p className="px-1 text-sm text-muted-foreground">
+              El banco cobra con su tipo de cambio. Escribe el monto en ₡ o $ que aparece en tu
+              estado de cuenta o en la app del banco.
+            </p>
+            {foreign.map((e) => {
+              const original = formatForeign(
+                e.original_amount_minor ?? 0,
+                e.original_currency ?? '',
+              )
+              const name = e.merchant ?? 'Compra'
+              return (
+                <Card key={e.id} className="flex flex-col gap-3 p-4">
+                  <div className="flex items-start gap-3">
+                    <Globe className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate font-medium">{name}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {formatDate(e.occurred_at ?? e.received_at)}
+                        {e.card_last4 && ` · •••• ${e.card_last4}`}
+                      </span>
+                    </div>
+                    <span className="tabular shrink-0 font-semibold">{original}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      variant="ghost"
+                      onClick={() => run(() => dismiss.mutateAsync(e.id))}
+                      aria-label={`Descartar compra en otra moneda ${name}`}
+                    >
+                      <X aria-hidden /> Descartar
+                    </Button>
+                    <Button asChild>
+                      <Link
+                        to={`/nuevo?correo=${e.id}`}
+                        aria-label={`Registrar ${name} (${original})`}
+                      >
+                        <PencilLine aria-hidden /> Registrar
+                      </Link>
+                    </Button>
+                  </div>
+                </Card>
+              )
+            })}
+          </section>
+        )}
+
         {emails.length > 0 && (
           <section aria-labelledby="unparsed-title" className="flex flex-col gap-2">
             <h2 id="unparsed-title" className="px-1 text-sm font-medium text-muted-foreground">
@@ -196,7 +248,7 @@ export function ReviewPage() {
                   </div>
                   <div className="ml-auto flex gap-2">
                     <Button asChild variant="outline" size="sm">
-                      <Link to="/nuevo">Registrar</Link>
+                      <Link to={`/nuevo?correo=${e.id}`}>Registrar</Link>
                     </Button>
                     <Button
                       variant="ghost"

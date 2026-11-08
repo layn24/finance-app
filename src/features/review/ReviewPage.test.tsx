@@ -97,6 +97,31 @@ describe('ReviewPage', () => {
     expect(Object.keys(writes.at(-1)?.payload as object)).toEqual(['dismissed_at'])
   })
 
+  it('lists purchases in another currency with the original amount and a Registrar link', async () => {
+    fakeTables.email_ingest_log = [
+      {
+        id: 8,
+        received_at: '2026-11-04T22:00:00Z',
+        sender_domain: 'baccredomatic.cr',
+        subject_hint: null,
+        original_amount_minor: 2500,
+        original_currency: 'EUR',
+        merchant: 'TIENDA EJEMPLO',
+        occurred_at: '2026-11-04T21:53:00Z',
+        card_last4: '3333',
+        result: 'unparsed',
+        dismissed_at: null,
+      },
+    ]
+    renderReview()
+    expect(await screen.findByText('Compras en otra moneda (1)')).toBeInTheDocument()
+    expect(screen.queryByText(/Correos no reconocidos/)).not.toBeInTheDocument()
+    expect(screen.getByText(/•••• 3333/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Registrar TIENDA EJEMPLO \(.*25,00/ }),
+    ).toHaveAttribute('href', '/nuevo?correo=8')
+  })
+
   it('shows "Todo al día" when there is nothing to review', async () => {
     fakeTables.transactions = []
     fakeTables.email_ingest_log = []

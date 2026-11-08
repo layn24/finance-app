@@ -79,14 +79,14 @@ isOneToOne: false
                   ]
                 },"email_ingest_log": {
                   Row: {
-                    "dismissed_at": string | null,"error": string | null,"id": number,"message_id_hash": string,"parser_id": string | null,"received_at": string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain": string | null,"subject_hint": string | null,"transaction_id": string | null,"user_id": string
+                    "card_last4": string | null,"dismissed_at": string | null,"error": string | null,"id": number,"merchant": string | null,"message_id_hash": string,"occurred_at": string | null,"original_amount_minor": number | null,"original_currency": string | null,"parser_id": string | null,"received_at": string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain": string | null,"subject_hint": string | null,"transaction_id": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "dismissed_at"?: string | null,"error"?: string | null,"id"?: never,"message_id_hash": string,"parser_id"?: string | null,"received_at"?: string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"subject_hint"?: string | null,"transaction_id"?: string | null,"user_id"?: string
+                    "card_last4"?: string | null,"dismissed_at"?: string | null,"error"?: string | null,"id"?: never,"merchant"?: string | null,"message_id_hash": string,"occurred_at"?: string | null,"original_amount_minor"?: number | null,"original_currency"?: string | null,"parser_id"?: string | null,"received_at"?: string,"result": Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"subject_hint"?: string | null,"transaction_id"?: string | null,"user_id"?: string
                   }
                   Update: {
-                    "dismissed_at"?: string | null,"error"?: string | null,"id"?: never,"message_id_hash"?: string,"parser_id"?: string | null,"received_at"?: string,"result"?: Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"subject_hint"?: string | null,"transaction_id"?: string | null,"user_id"?: string
+                    "card_last4"?: string | null,"dismissed_at"?: string | null,"error"?: string | null,"id"?: never,"merchant"?: string | null,"message_id_hash"?: string,"occurred_at"?: string | null,"original_amount_minor"?: number | null,"original_currency"?: string | null,"parser_id"?: string | null,"received_at"?: string,"result"?: Database["public"]['Enums']["ingest_result"],"sender_domain"?: string | null,"subject_hint"?: string | null,"transaction_id"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {

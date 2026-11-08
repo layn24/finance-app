@@ -139,14 +139,45 @@ function extractTrailingCurrency(text) {
   return amount ? { amount_minor: amount, currency: m[2].toUpperCase() } : null;
 }
 
-/** "Monto: CRC .00 // USD 16.94" → la moneda que no está en cero. */
+/** "Monto: CRC .00 // USD 16.94" → la moneda que no está en cero (null si ambas en cero). */
 function extractDualAmount(text) {
   const m = String(text).match(/Monto\s*:\s*CRC\s*([0-9.,]*)\s*\/\/\s*USD\s*([0-9.,]*)/i);
-  if (!m) return extractAmount(text);
+  if (!m) return null;
   const crc = toMinor(m[1]);
   if (crc) return { amount_minor: crc, currency: 'CRC' };
   const usd = toMinor(m[2]);
   return usd ? { amount_minor: usd, currency: 'USD' } : null;
+}
+
+const SYMBOL_CURRENCY = { '€': 'EUR', '£': 'GBP' };
+
+/**
+ * Monto en OTRA moneda (EUR, MXN, GBP…) en una línea "Monto…:": "EUR 25.00", "25,00 EUR", "€25".
+ * La app solo lleva CRC/USD: esto va a "Por revisar" como referencia (centésimas de la unidad) y
+ * el usuario escribe lo que le cobraron.
+ */
+function extractForeignAmount(text) {
+  const lines = String(text).match(/Monto[^:\n\r]{0,20}:[^\n\r]*/gi) || [];
+  const re = /\b([A-Z]{3})\s*([0-9][0-9.,]*)|([0-9][0-9.,]*)\s*([A-Z]{3})\b|([€£])\s*([0-9][0-9.,]*)/g;
+  for (let i = 0; i < lines.length; i++) {
+    let m;
+    re.lastIndex = 0;
+    while ((m = re.exec(lines[i])) !== null) {
+      const code = m[1] || m[4] || SYMBOL_CURRENCY[m[5]];
+      const amount = toMinor(m[2] || m[3] || m[6]);
+      if (code && code !== 'CRC' && code !== 'USD' && amount) {
+        return { original_amount_minor: amount, original_currency: code };
+      }
+    }
+  }
+  return null;
+}
+
+/** Campos comunes + el monto (CRC/USD) o, si no hay, el monto en otra moneda. */
+function withAmount(amount, foreign, fields) {
+  if (amount) return Object.assign({ amount_minor: amount.amount_minor, currency: amount.currency }, fields);
+  if (foreign) return Object.assign({}, foreign, fields);
+  return null;
 }
 
 /** Últimos 4 de una cuenta IBAN, enmascarada o no: "CR3901XXXXXXXXXXXX1234" → "1234". */
@@ -226,16 +257,15 @@ const PARSERS = [
     parse: function (text, date) {
       const type = (text.match(/Tipo\s+de\s+Transacci[oó]n\s*:\s*([^\n\r]+)/i) || [])[1];
       if (!type || !/Comercio\s*:/i.test(text)) return null;
-      const amount = extractDualAmount(text);
-      if (!amount) return null;
-      return {
-        amount_minor: amount.amount_minor,
-        currency: amount.currency,
+      // Primero CRC/USD; si ambos vienen en cero (o no hay), buscar otra moneda.
+      const foreign = extractDualAmount(text) ? null : extractForeignAmount(text);
+      const amount = foreign ? null : extractDualAmount(text) || extractAmount(text);
+      return withAmount(amount, foreign, {
         merchant: extractMerchant(text),
         occurred_at: parseMonthNameDate(text) || parseDmyTime(text) || date.toISOString(),
         card_last4: extractLabeledLast4(text, '(?:MASTER(?:CARD)?|VISA|AMEX|Tarjeta)'),
         kind: /devoluci|revers/i.test(type) ? 'income' : 'expense',
-      };
+      });
     },
   },
   {
@@ -245,15 +275,12 @@ const PARSERS = [
     },
     parse: function (text, date) {
       const amount = extractAmount(text);
-      if (!amount) return null;
-      return {
-        amount_minor: amount.amount_minor,
-        currency: amount.currency,
+      return withAmount(amount, amount ? null : extractForeignAmount(text), {
         merchant: extractMerchant(text),
         occurred_at: date.toISOString(),
         card_last4: extractCardLast4(text),
         kind: detectKind(text),
-      };
+      });
     },
   },
 ];
@@ -349,7 +376,7 @@ function run() {
           return;
         }
         const code = send(url, secret, payload);
-        // 201 creado · 202 por revisar · 409 ya importado → todo bien
+        // 201 creado · 202 por revisar (no reconocido / otra moneda) · 409 ya importado → todo bien
         if (!(code === 201 || code === 202 || code === 409)) {
           ok = false;
           console.error('ingest-receipt respondió ' + code);
@@ -406,6 +433,7 @@ if (typeof module !== 'undefined') {
     extractCardLast4: extractCardLast4,
     extractMerchant: extractMerchant,
     detectKind: detectKind,
+    extractForeignAmount: extractForeignAmount,
     hmacHex: hmacHex,
   };
 }

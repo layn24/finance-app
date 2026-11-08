@@ -37,6 +37,7 @@ const gs = sandbox.module.exports as {
   extractCardLast4: (t: string) => string | null
   extractMerchant: (t: string) => string | null
   detectKind: (t: string) => string
+  extractForeignAmount: (t: string) => { original_amount_minor: number; original_currency: string } | null
   hmacHex: (k: string, s: string) => string
   buildPayload: (msg: unknown) => Record<string, unknown>
   PARSERS: { id: string; parse: (text: string, date: Date) => Fields | null }[]
@@ -268,6 +269,40 @@ Monto:    ${amount}`
       currency: 'CRC',
     })
     expect(gs.buildPayload(bac(CARD('CRC .00 // USD 5.00', 'DEVOLUCION'))).kind).toBe('income')
+  })
+
+  it('card purchase in another currency → original amount as reference, no CRC/USD amount', () => {
+    for (const line of ['CRC .00 // USD .00 // EUR 25.00', 'EUR 25.00', '25,00 EUR']) {
+      const p = gs.buildPayload(bac(CARD(line)))
+      expect(pick(p)).toMatchObject({ parser_id: 'bac-tarjeta-v1', merchant: 'PAYPAL *TIENDAEJEMPLO' })
+      expect(p).toMatchObject({
+        original_amount_minor: 2500,
+        original_currency: 'EUR',
+        card_last4: '3333',
+        occurred_at: '2026-11-04T21:53:00.000Z',
+        kind: 'expense',
+      })
+      expect(p).not.toHaveProperty('amount_minor')
+      expect(p).not.toHaveProperty('currency')
+    }
+    // A CRC/USD amount always wins over a foreign one
+    expect(gs.buildPayload(bac(CARD('CRC .00 // USD 27.10 // EUR 25.00')))).toMatchObject({
+      amount_minor: 2710,
+      currency: 'USD',
+    })
+  })
+
+  it('finds foreign amounts in common formats', () => {
+    expect(gs.extractForeignAmount('Monto: MXN 1,250.50')).toEqual({
+      original_amount_minor: 125050,
+      original_currency: 'MXN',
+    })
+    expect(gs.extractForeignAmount('Monto original: €19,99')).toEqual({
+      original_amount_minor: 1999,
+      original_currency: 'EUR',
+    })
+    expect(gs.extractForeignAmount('Monto: CRC 1,000.00')).toBeNull()
+    expect(gs.extractForeignAmount('Referencia: ABC 123456')).toBeNull()
   })
 
   it('never sends names, references, phone numbers or the IBAN', () => {

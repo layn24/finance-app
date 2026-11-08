@@ -4,6 +4,18 @@ import { supabase } from '@/lib/supabase'
 import type { Tables } from '@/types/database'
 
 export type IngestLogEntry = Tables<'email_ingest_log'>
+export type UnparsedEmail = Pick<
+  IngestLogEntry,
+  | 'id'
+  | 'received_at'
+  | 'sender_domain'
+  | 'subject_hint'
+  | 'original_amount_minor'
+  | 'original_currency'
+  | 'merchant'
+  | 'occurred_at'
+  | 'card_last4'
+>
 
 const TX_COLUMNS =
   'id, kind, account_id, to_account_id, category_id, amount_minor, to_amount_minor, currency, occurred_at, merchant, note, source, status' as const
@@ -31,14 +43,21 @@ export function usePendingTransactions() {
   })
 }
 
-/** Emails the parser did not recognize (domain + subject hint only), not dismissed yet. */
-export function useUnparsedEmails() {
+const UNPARSED_COLUMNS =
+  'id, received_at, sender_domain, subject_hint, original_amount_minor, original_currency, merchant, occurred_at, card_last4' as const
+
+/**
+ * Emails not turned into a movement, not dismissed yet: unrecognized ones (domain + subject
+ * hint only) and purchases in another currency (original amount as a reference).
+ */
+export function useUnparsedEmails(enabled = true) {
   return useQuery({
     queryKey: reviewKeys.unparsed,
+    enabled,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('email_ingest_log')
-        .select('id, received_at, sender_domain, subject_hint')
+        .select(UNPARSED_COLUMNS)
         .eq('result', 'unparsed')
         .is('dismissed_at', null)
         .order('received_at', { ascending: false })

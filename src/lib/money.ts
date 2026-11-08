@@ -60,3 +60,19 @@ export function minorToInput(amountMinor: number, currency: Currency): string {
   const frac = raw.slice(-digits)
   return /^0+$/.test(frac) ? `${sign}${int}` : `${sign}${int},${frac}`
 }
+
+/**
+ * Display-only formatter for a reference amount in another currency (EUR, MXN…) imported from
+ * an email, in hundredths of the unit. These never become balances.
+ */
+export function formatForeign(hundredths: number, code: string): string {
+  const whole = Math.trunc(hundredths / 100)
+  const cents = String(hundredths % 100).padStart(2, '0')
+  try {
+    return new Intl.NumberFormat('es-CR', { style: 'currency', currency: code }).format(
+      Number(`${whole}.${cents}`),
+    )
+  } catch {
+    return `${code} ${whole}.${cents}`
+  }
+}

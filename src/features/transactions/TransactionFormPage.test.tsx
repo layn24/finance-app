@@ -239,4 +239,50 @@ describe('TransactionFormPage', () => {
     })
     await vi.waitFor(() => expect(router.state.location.pathname).toBe('/revisar'))
   })
+
+  it('registers a foreign-currency purchase from "Por revisar" and dismisses the email', async () => {
+    fakeTables.accounts = [
+      account('a-crc', 'BAC', 'CRC'),
+      { ...account('a-card', 'Mastercard', 'USD'), card_last4: '3333' },
+    ]
+    fakeTables.email_ingest_log = [
+      {
+        id: 41,
+        received_at: '2026-11-04T22:00:00Z',
+        sender_domain: 'baccredomatic.cr',
+        subject_hint: null,
+        original_amount_minor: 2500,
+        original_currency: 'EUR',
+        merchant: 'TIENDA EJEMPLO',
+        occurred_at: '2026-11-04T21:53:00Z',
+        card_last4: '3333',
+        result: 'unparsed',
+        dismissed_at: null,
+      },
+    ]
+    const router = renderNew('/nuevo?correo=41')
+    // Original amount as a reference; account by card digits; merchant, date and note prefilled
+    expect(await screen.findByText(/Compra en otra moneda/)).toHaveTextContent(/25,00/)
+    expect(screen.getByLabelText('Monto en USD')).toHaveValue('')
+    expect(screen.getByLabelText(/Comercio/)).toHaveValue('TIENDA EJEMPLO')
+
+    await userEvent.type(screen.getByLabelText('Monto en USD'), '27.10')
+    await userEvent.click(screen.getByRole('radio', { name: 'Supermercado' }))
+    await userEvent.click(saveButton())
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/revisar'))
+    expect(writes[0]).toMatchObject({
+      table: 'transactions',
+      op: 'insert',
+      payload: {
+        account_id: 'a-card',
+        currency: 'USD',
+        amount_minor: 2710,
+        merchant: 'TIENDA EJEMPLO',
+      },
+    })
+    expect(String((writes[0]?.payload as { note: string }).note)).toMatch(/^Compra en .*25,00/)
+    expect(writes[1]).toMatchObject({ table: 'email_ingest_log', op: 'update' })
+    expect(Object.keys(writes[1]?.payload as object)).toEqual(['dismissed_at'])
+  })
 })
