@@ -62,10 +62,20 @@ sin contraseña; en PowerShell 5.1 el `-N ""` no funciona porque descarta el arg
 4. **Title:** `finance-app backups` · **Key:** pega (Ctrl+V).
 5. Marca **Allow write access** (sin esto el backup no puede subir el archivo).
 6. Botón **Add key**. ✅ Aparece en la lista con la etiqueta _Read/write_.
+7. **Verifica el par antes de seguir** (evita el error `Permission denied (publickey)` en
+   Actions):
+   ```powershell
+   ssh-keygen -y -f finance-backups-deploy
+   ssh -i finance-backups-deploy -o IdentitiesOnly=yes -T git@github.com
+   ```
+   ✅ El primero **no** pide passphrase (si la pide, la clave tiene contraseña y Actions no
+   puede usarla: bórrala y vuelve a 3a). ✅ El segundo responde
+   `Hi layn24/finance-backups! You've successfully authenticated…`.
 
 **3c. Clave privada → secreto en `finance-app`**
 
-1. `Get-Content finance-backups-deploy -Raw | Set-Clipboard`
+1. `Get-Content finance-backups-deploy -Raw | Set-Clipboard` (justo antes de pegar: si
+   copiaste otra cosa entremedio, el secreto queda mal y Actions da `Permission denied`).
 2. Abre <https://github.com/layn24/finance-app/settings/secrets/actions> (o: repo
    `finance-app` → **Settings** → menú izquierdo, sección _Security_ → **Secrets and
    variables** → **Actions**).

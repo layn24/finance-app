@@ -5,14 +5,14 @@
 
 **Última actualización:** 2026-11-08
 **Fase actual:** Fase 11 — Operación
-**Estado:** 🟡 Código listo (commit + push); falta la configuración del usuario (clave age, repo privado, secretos) y `db push` de 0011
+**Estado:** 🟢 Keep-alive y backup funcionando en la nube (primer backup cifrado OK el 2026-11-08); faltan `db push` de 0011 y Security Advisor
 
 ## Siguiente paso
 
-1. Usuario: `supabase db push --remote` (aplica `0011_retention_jobs.sql`: retención diaria con pg_cron).
-2. Usuario: configuración de respaldo/keep-alive según `scripts/backup/README.md` (repo privado `finance-backups` con README, deploy key, secretos `BACKUP_DEPLOY_KEY` y `SUPABASE_DB_URL`). ✅ Clave age generada y su clave pública ya está en `age-recipients.txt`. **Mover `finanzas-backup-key.txt` fuera del repo** (gestor de contraseñas + copia offline); quedó en `.gitignore` como protección.
-3. Ejecutar a mano Keep-alive y Backup desde Actions y verificar el archivo en `finance-backups/weekly/`.
-4. Usuario: revisar Security Advisor tras 0009–0011.
+1. Usuario: verificar `finanzas-AAAA-MM-DD.tar.gz.age` en `finance-backups/weekly/`.
+2. Usuario: `supabase db push --remote` (aplica `0011_retention_jobs.sql`: retención diaria con pg_cron), si no se hizo.
+3. Usuario: revisar Security Advisor tras 0009–0011. Con eso se cierra la Fase 11.
+4. Opcional: probar `restore-local.sh` con el `.age` real descargado de `finance-backups`.
 5. Después: rediseño completo de la UI (plan abajo). Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
 
 ## Fase 11 — criterios de aceptación
@@ -22,7 +22,7 @@
 - [x] **Restauración probada** en local (`restore-local.sh`): conteos idénticos antes/después (usuarios, MFA, cuentas, categorías, movimientos, presupuestos, metas, bitácora) y login 200 con los datos restaurados
 - [x] Retención con pg_cron (migración 0011, pgTAP `08_retention`): bitácora de correos > 90 días y ventanas de rate limit viejas; 216 pgTAP
 - [x] Checklist de SEGURIDAD §9 revisado (signups 422 y `anon` 42501 verificados en producción; headers verificados); quedan Security Advisor (usuario) y primera ejecución real del backup
-- [ ] Configuración del usuario + primera ejecución en la nube
+- [x] Configuración del usuario + primera ejecución en la nube (keep-alive ✓, backup ✓); falta `db push` 0011 + Security Advisor
 
 ## Plan guardado: rediseño completo de la UI (opción 2, elegida por el usuario para más adelante)
 
@@ -87,6 +87,9 @@ No cambia: funcionalidad, datos, colores propios de cada categoría (están en l
 - **Animaciones solo con CSS** (tw-animate-css + keyframes propios; sin librería): `animation-fill-mode: backwards` en la entrada de pantalla — con `both` el `transform` final rompía `position: fixed` (barra de selección fuera de pantalla).
 - **Borrado múltiple sin pagos de préstamo:** esos movimientos se gestionan desde Préstamos para no descuadrar el saldo del préstamo.
 - **E2E:** `@playwright/test` + `@axe-core/playwright` (dev, justificados: E2E del stack y auditoría AA automática). En Windows el `webServer` de Playwright se cae al compilar: localmente `pnpm build` (con `VITE_*` locales) + `pnpm preview --port 4173` y luego `pnpm e2e` (reusa el servidor).
+- **Backup — pipefail:** el paso _Dump and encrypt_ usa `shell: bash` (activa `-o pipefail`) y comprueba que el archivo exista; antes un `backup.sh` fallido quedaba en verde por el `| tail`.
+- **Deploy key:** `Permission denied (publickey)` en Actions = la privada del secreto no corresponde a la deploy key o tiene passphrase; el README ahora verifica el par con `ssh -T` antes de usarlo.
+- **Guías:** paso a paso con enlaces directos, ubicación de botones, comandos PowerShell y "✅ Debe verse" (pedido del usuario).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
