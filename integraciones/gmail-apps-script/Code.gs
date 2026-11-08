@@ -20,6 +20,7 @@ const LABEL_IN = 'finanzas/comprobantes';
 const LABEL_DONE = 'finanzas/procesado';
 const LABEL_ERR = 'finanzas/error';
 const MAX_THREADS = 30;
+const MAX_AGE_DAYS = 30; // la función acepta hasta 400 días; esto evita importar historial viejo
 const SUBJECT_HINT_MAX = 80;
 
 // ---------------------------------------------------------------------------
@@ -142,9 +143,8 @@ function install() {
     ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('run').timeBased().everyMinutes(30).create();
-  [LABEL_IN, LABEL_DONE, LABEL_ERR].forEach(function (l) {
-    if (!GmailApp.getUserLabelByName(l)) GmailApp.createLabel(l);
-  });
+  [LABEL_IN, LABEL_DONE, LABEL_ERR].forEach(ensureLabel);
+  console.log('Listo: etiquetas creadas y "run" programado cada 30 minutos.');
 }
 
 function run() {
@@ -154,9 +154,34 @@ function run() {
   const dryRun = props.getProperty('DRY_RUN') !== 'false';
   if (!url || !secret) throw new Error('Faltan INGEST_URL / INGEST_SECRET en Script Properties');
 
-  const done = GmailApp.getUserLabelByName(LABEL_DONE);
-  const err = GmailApp.getUserLabelByName(LABEL_ERR);
-  const threads = GmailApp.search('label:' + LABEL_IN + ' -label:' + LABEL_DONE + ' newer_than:14d', 0, MAX_THREADS);
+  const inbox = GmailApp.getUserLabelByName(LABEL_IN);
+  if (!inbox) {
+    const similar = GmailApp.getUserLabels()
+      .map(function (l) {
+        return l.getName();
+      })
+      .filter(function (n) {
+        return /finanzas/i.test(n);
+      });
+    throw new Error(
+      'No existe la etiqueta "' + LABEL_IN + '" (exacta, en plural). Etiquetas parecidas: ' +
+        (similar.length ? similar.join(', ') : 'ninguna') +
+        '. Ejecuta install o renombra la etiqueta en Gmail.',
+    );
+  }
+  const done = ensureLabel(LABEL_DONE);
+  const err = ensureLabel(LABEL_ERR);
+  const cutoff = Date.now() - MAX_AGE_DAYS * 86400000;
+  const threads = inbox.getThreads(0, MAX_THREADS).filter(function (t) {
+    const processed = t.getLabels().some(function (l) {
+      return l.getName() === LABEL_DONE;
+    });
+    return !processed && t.getLastMessageDate().getTime() >= cutoff;
+  });
+  console.log(
+    'Hilos por procesar en "' + LABEL_IN + '" (últimos ' + MAX_AGE_DAYS + ' días): ' + threads.length +
+      (dryRun ? ' — DRY_RUN activo: no se envía nada' : ''),
+  );
 
   threads.forEach(function (thread) {
     let ok = true;
@@ -180,6 +205,10 @@ function run() {
     });
     if (!dryRun) thread.addLabel(ok ? done : err);
   });
+}
+
+function ensureLabel(name) {
+  return GmailApp.getUserLabelByName(name) || GmailApp.createLabel(name);
 }
 
 function send(url, secret, payload) {

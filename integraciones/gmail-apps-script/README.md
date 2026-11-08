@@ -36,10 +36,16 @@ HMAC, no con sesión).
    | `INGEST_SECRET` | el mismo secreto del paso 1                                        |
    | `DRY_RUN`       | `true` (primero solo prueba)                                       |
 
-3. Ejecuta `install` una vez y acepta los permisos (Gmail para leer/etiquetar, y conexiones
-   externas). Crea las etiquetas y un disparador cada 30 minutos.
-4. Ejecuta `run` y mira **Registro de ejecución**: con `DRY_RUN = true` solo muestra lo que
-   enviaría (monto, comercio, fecha, últimos 4 dígitos — nunca el texto del correo).
+3. Guarda el proyecto (Ctrl + S). En la barra de arriba del editor, junto a **Ejecutar** y
+   **Depurar**, hay un menú desplegable con el nombre de una función: elige `install` y pulsa
+   **Ejecutar**. Acepta los permisos (Gmail para leer/etiquetar, y conexiones externas; si sale
+   «Google no verificó esta app», es tu propio script: **Configuración avanzada → Ir a…**).
+   Crea las etiquetas y un disparador cada 30 minutos.
+4. En el mismo desplegable elige `run` → **Ejecutar** y mira **Registro de ejecución**. La
+   primera línea dice cuántos hilos encontró en `finanzas/comprobantes` (últimos 30 días); con
+   `DRY_RUN = true` luego muestra lo que enviaría (monto, comercio, fecha, últimos 4 dígitos —
+   nunca el texto del correo). Si la etiqueta no existe con ese nombre exacto (en plural), el
+   error lista las etiquetas parecidas que sí tienes.
 5. Si se ve bien, cambia `DRY_RUN` a `false`. Los comprobantes aparecen en la app en
    **Por revisar**.
 
