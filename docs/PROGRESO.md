@@ -4,30 +4,15 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-11-08
-**Fase actual:** Fases del plan terminadas (0–11 ✅). Siguiente: rediseño de la UI
-**Estado:** 🟢 App en producción; keep-alive diario y backup semanal cifrado funcionando
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño de la UI ✅ (sin desplegar)
+**Estado:** 🟡 Rediseño «Billete de Sarchí» terminado en local (revisión final: *ship*); falta el push, que despliega a producción
 
 ## Siguiente paso
 
-1. Rediseño completo de la UI (plan abajo):
-   - ✅ `PRODUCT.md` (`/impeccable init`) y dirección escogida: **Billete de Sarchí** (combinación pedida por el usuario: formato de billete + pigmentos/filete de carreta de Sarchí, sin la rueda por confusa). Contrato en `.impeccable/surfaces/src-app-applayout-tsx.md`; boceto elegido en `.impeccable/mocks/decision/fusion.html` (local, no se sube).
-   - ✅ Paso 1–2 (2026-11-08, sin push = sin deploy): tokens claro/oscuro (mismos nombres + `--note-*`, `--filete`), fuentes nuevas, barra inferior/lateral negro carreta, Inicio con billete (`Billete.tsx`, `billeteState.ts` con tests), franja Por revisar, presupuestos como franjas (`CategoryStrips.tsx`), selector ₡/$, montos sin céntimos en CRC (`formatMoneyHeadline`), barras de progreso con colores de estado. 183 tests + 8 E2E (axe claro/oscuro) en verde.
-   - ✅ Paso 3 (2026-11-08, sin push): Presupuesto con billete por moneda (también meses pasados/futuros: `monthProgressFor`), vocabulario único "Vas bien / Cerca del límite / Te pasaste", iconos decorativos neutros, transferencia en negro carreta, montos grandes con la fuente de números, aviso de otra moneda en crema de la paleta, colores por defecto nuevos (verde billete), ícono de la app y `theme-color` nuevos. 186 tests + 8 E2E (axe) en verde.
-   - Siguiente (paso 4): revisión final independiente (`impeccable-finish-reviewer`) con capturas 390/768/1440 claro/oscuro, aplicar sus correcciones, luego `DESIGN.md` (`impeccable-documenter`). Después: push = deploy (decisión del usuario).
-   - Capturas: script de datos de demo (inventados, solo BD local) en el scratchpad de la sesión; volver a crearlo si hace falta.
-2. Opcional: probar `restore-local.sh` con un `.age` real descargado de `finance-backups`.
-3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
-
-## Plan guardado: rediseño completo de la UI (opción 2, elegida por el usuario para más adelante)
-
-Nueva paleta, tipografía, formas, tarjetas y navegación (no solo cambio de colores). Estimado: 3–4 sesiones. Usar el skill Impeccable.
-
-1. **Dirección:** `/impeccable init` (PRODUCT.md con el usuario) → 2–3 direcciones visuales para escoger (variantes en vivo sobre la app real).
-2. **Sistema de diseño:** paleta claro/oscuro (variables en `src/index.css`), tipografía (posible reemplazo de Inter), radios, sombras, componentes base (botón, campos, tarjetas, pestañas, diálogos); limpiar ~26 hex y ~47 clases de color fijas en 10 archivos; revalidar paleta de gráficas (dataviz).
-3. **Pantallas:** ~30 rutas en teléfono/tablet/escritorio (`src/lib/layout.ts` ayuda); `/impeccable document` → DESIGN.md.
-4. **Pulido y verificación:** contraste AA, modo oscuro, capturas en 390/768/1280/1920, 175 tests + 8 E2E (axe).
-
-No cambia: funcionalidad, datos, colores propios de cada categoría (están en la BD), reglas de CLAUDE.md (≥ 44 px, AA, mobile-first).
+1. Usuario: decidir el push (`git push` = deploy en Vercel). Después, revisar en el teléfono: Inicio, registrar un gasto y volver a Inicio (el billete cuenta hacia abajo), modo oscuro, ícono nuevo (puede requerir reinstalar la PWA).
+2. Decisión pendiente del usuario: en el formulario, ¿mostrar solo las ~6 categorías más usadas + "Más"? (propuesta del revisor; cambia el flujo de registro, no se aplicó).
+3. Opcional: avisos y "Por revisar" usan ámbar de Tailwind (fuera de la paleta cerrada; anterior al rediseño): pasarlos a tokens.
+4. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
 
 ## Fase 0 — checklist
 
@@ -87,6 +72,8 @@ No cambia: funcionalidad, datos, colores propios de cada categoría (están en l
 - **Deploy key:** `Permission denied (publickey)` en Actions = la privada del secreto no corresponde a la deploy key o tiene passphrase; el README ahora verifica el par con `ssh -T` antes de usarlo.
 - **Guías:** paso a paso con enlaces directos, ubicación de botones, comandos PowerShell y "✅ Debe verse" (pedido del usuario).
 - **Rediseño — evitar** (usuario): parecer app de banco, gamificación, minimalismo vacío, interfaz recargada. Claro y oscuro con igual prioridad; estructura de Inicio y navegación libre (funcionalidad igual).
+- **Rediseño — decisiones** (detalle en `DESIGN.md`): rojo carreta solo para lo vivo/destructivo; en oscuro el relleno sigue rojo (#c8281e) y el texto rojo usa `--primary-ink`; naranja solo para "Vas justo"; gastos en tinta con "−" (U+2212); colones enteros sin ",00"; un solo vocabulario de estado; una sola animación (el billete cuenta desde lo último visto, en memoria, se borra al bloquear/cerrar sesión).
+- **Íconos PWA:** se generan de `public/favicon.svg` con `pnpm icons`; al regenerarlos hay que volver a incrustar su origen (`impeccable embed-prompt`).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
@@ -107,3 +94,4 @@ No cambia: funcionalidad, datos, colores propios de cada categoría (están en l
 - 2026-11-07 — Fase 9 ✅: Edge Function `ingest-receipt` (HMAC, idempotencia, rate limit), Apps Script con parsers BAC (SINPE recibido/enviado, pago de servicios, tarjeta), "Por revisar", reglas de comercio, Ajustes → Gmail, compras en otra moneda (0010); migraciones 0009–0010; validado por el usuario con correos reales.
 - 2026-11-08 — Fase 10 ✅: cola offline (IndexedDB), aviso de versión fuera de React (+ arreglo de "Actualizar" sin efecto), E2E Playwright + axe en CI, diseño de escritorio/tablet, borrado múltiple, animaciones, estilo más llamativo (Impeccable) y fondo decorativo.
 - 2026-11-08 — Fase 11 ✅: keep-alive diario, backup semanal cifrado (age) al repo privado `finance-backups` (primer backup en la nube OK), restauración probada en local, retención con pg_cron (0011 en la nube). Security Advisor: solo _Leaked Password Protection_ (requiere Pro) e info de `ingest_rate_limit` sin políticas (intencional: solo service_role).
+- 2026-11-08 — Rediseño de la UI ✅ (Impeccable): PRODUCT.md, dirección «Billete de Sarchí» escogida por el usuario (billete + Sarchí, sin rueda), tokens/fuentes/shell/Inicio/Presupuesto/Resumen, ícono nuevo, revisión final independiente (2 rondas de correcciones → *ship*) y DESIGN.md. 197 tests + 8 E2E (axe) en verde.
