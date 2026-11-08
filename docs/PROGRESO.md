@@ -5,14 +5,13 @@
 
 **Última actualización:** 2026-11-08
 **Fase actual:** Plan terminado (0–11 ✅) + rediseño de la UI ✅ (sin desplegar)
-**Estado:** 🟡 Rediseño «Billete de Sarchí» terminado en local (revisión final: *ship*); falta el push, que despliega a producción
+**Estado:** 🟢 Rediseño «Billete de Sarchí» desplegado (push 2026-11-08) + categorías más usadas en el formulario
 
 ## Siguiente paso
 
-1. Usuario: decidir el push (`git push` = deploy en Vercel). Después, revisar en el teléfono: Inicio, registrar un gasto y volver a Inicio (el billete cuenta hacia abajo), modo oscuro, ícono nuevo (puede requerir reinstalar la PWA).
-2. Decisión pendiente del usuario: en el formulario, ¿mostrar solo las ~6 categorías más usadas + "Más"? (propuesta del revisor; cambia el flujo de registro, no se aplicó).
-3. Opcional: avisos y "Por revisar" usan ámbar de Tailwind (fuera de la paleta cerrada; anterior al rediseño): pasarlos a tokens.
-4. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
+1. Usuario: revisar en el teléfono: Inicio, registrar un gasto y volver a Inicio (el billete cuenta hacia abajo), las 6 categorías más usadas + "Ver todas", modo oscuro, ícono nuevo (puede requerir reinstalar la PWA).
+2. Opcional: avisos y "Por revisar" usan ámbar de Tailwind (fuera de la paleta cerrada; anterior al rediseño): pasarlos a tokens.
+3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
 
 ## Fase 0 — checklist
 
@@ -73,6 +72,7 @@
 - **Guías:** paso a paso con enlaces directos, ubicación de botones, comandos PowerShell y "✅ Debe verse" (pedido del usuario).
 - **Rediseño — evitar** (usuario): parecer app de banco, gamificación, minimalismo vacío, interfaz recargada. Claro y oscuro con igual prioridad; estructura de Inicio y navegación libre (funcionalidad igual).
 - **Rediseño — decisiones** (detalle en `DESIGN.md`): rojo carreta solo para lo vivo/destructivo; en oscuro el relleno sigue rojo (#c8281e) y el texto rojo usa `--primary-ink`; naranja solo para "Vas justo"; gastos en tinta con "−" (U+2212); colones enteros sin ",00"; un solo vocabulario de estado; una sola animación (el billete cuenta desde lo último visto, en memoria, se borra al bloquear/cerrar sesión).
+- **Formulario: 6 categorías más usadas + "Ver todas"** (pedido del usuario): orden por movimientos de los últimos 3 meses (`v_category_spend`, sin datos nuevos ni nada en disco); la seleccionada siempre visible; con ≤ 6 se ven todas. La primera vez (sin historial) se ve el orden normal.
 - **Íconos PWA:** se generan de `public/favicon.svg` con `pnpm icons`; al regenerarlos hay que volver a incrustar su origen (`impeccable embed-prompt`).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 

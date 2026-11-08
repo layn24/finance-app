@@ -1,5 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Globe, LoaderCircle, Sparkles, Trash2, TriangleAlert, Wallet } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronUp,
+  Globe,
+  LoaderCircle,
+  Sparkles,
+  Trash2,
+  TriangleAlert,
+  Wallet,
+} from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
@@ -16,6 +25,8 @@ import { Select } from '@/components/ui/select'
 import { useAccounts, type Account } from '@/features/accounts/api'
 import { useCategories, useSeedCategories, type Category } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
+import { pickTopCategories } from './topCategories'
+import { useCategoryUsage } from './useCategoryUsage'
 import { toLocalDateKey } from '@/lib/dates'
 import { useDismissEmail, useUnparsedEmails, type UnparsedEmail } from '@/features/review/api'
 import {
@@ -41,6 +52,9 @@ const KINDS: { value: TxKind; label: string; param: string }[] = [
   { value: 'income', label: 'Ingreso', param: 'ingreso' },
   { value: 'transfer', label: 'Transferencia', param: 'transferencia' },
 ]
+
+/** Categories shown before "Ver todas": two rows of three on a phone (the selected one always among them). */
+const TOP_CATEGORIES = 6
 
 export function TransactionFormPage() {
   const { id } = useParams()
@@ -205,6 +219,9 @@ function TransactionForm({
   const original = foreignLabel(ingest)
   const remove = useDeleteTransaction()
   const seed = useSeedCategories()
+  const usage = useCategoryUsage()
+  // Phone-first: the most used categories first, the rest one tap away ("Ver todas").
+  const [allCategories, setAllCategories] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
   const today = toLocalDateKey(new Date())
   const pending = tx?.status === 'pending_review'
@@ -520,47 +537,79 @@ function TransactionForm({
               <Controller
                 control={control}
                 name="categoryId"
-                render={({ field }) => (
-                  <div
-                    role="radiogroup"
-                    aria-labelledby="tx-cat-label"
-                    aria-invalid={Boolean(errors.categoryId)}
-                    aria-describedby={errors.categoryId ? 'tx-cat-err' : undefined}
-                    className="grid grid-cols-3 gap-2 sm:grid-cols-4"
-                  >
-                    {kindCategories.map((c) => {
-                      const selected = field.value === c.id
-                      return (
-                        <button
-                          key={c.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={selected}
-                          onClick={() => field.onChange(selected ? '' : c.id)}
-                          className={cn(
-                            'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center text-xs font-medium transition-[background-color,border-color,box-shadow,transform] duration-200',
-                            selected
-                              ? 'font-semibold motion-safe:scale-[1.03]'
-                              : 'bg-card hover:bg-secondary',
-                          )}
-                          // The chosen category takes on its own color (text stays foreground).
-                          style={
-                            selected
-                              ? {
-                                  borderColor: c.color ?? 'var(--primary)',
-                                  backgroundColor: `color-mix(in oklab, ${c.color ?? 'var(--primary)'} 16%, var(--card))`,
-                                  boxShadow: `0 0 0 1px ${c.color ?? 'var(--primary)'}, 0 6px 14px -8px ${c.color ?? 'var(--primary)'}`,
-                                }
-                              : undefined
-                          }
-                        >
-                          <CategoryIcon icon={c.icon} color={c.color} className="size-9" />
-                          <span className="line-clamp-2 leading-tight">{c.name}</span>
-                        </button>
+                render={({ field }) => {
+                  const shown = allCategories
+                    ? kindCategories
+                    : pickTopCategories(
+                        kindCategories,
+                        usage.data ?? new Map<string, number>(),
+                        TOP_CATEGORIES,
+                        field.value,
                       )
-                    })}
-                  </div>
-                )}
+                  const hidden = kindCategories.length - shown.length
+                  return (
+                    <>
+                      <div
+                        role="radiogroup"
+                        aria-labelledby="tx-cat-label"
+                        aria-invalid={Boolean(errors.categoryId)}
+                        aria-describedby={errors.categoryId ? 'tx-cat-err' : undefined}
+                        className="grid grid-cols-3 gap-2 sm:grid-cols-4"
+                      >
+                        {shown.map((c) => {
+                          const selected = field.value === c.id
+                          return (
+                            <button
+                              key={c.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              onClick={() => field.onChange(selected ? '' : c.id)}
+                              className={cn(
+                                'flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border p-2 text-center text-xs font-medium transition-[background-color,border-color,box-shadow,transform] duration-200',
+                                selected
+                                  ? 'font-semibold motion-safe:scale-[1.03]'
+                                  : 'bg-card hover:bg-secondary',
+                              )}
+                              // The chosen category takes on its own color (text stays foreground).
+                              style={
+                                selected
+                                  ? {
+                                      borderColor: c.color ?? 'var(--primary)',
+                                      backgroundColor: `color-mix(in oklab, ${c.color ?? 'var(--primary)'} 16%, var(--card))`,
+                                      boxShadow: `0 0 0 1px ${c.color ?? 'var(--primary)'}, 0 6px 14px -8px ${c.color ?? 'var(--primary)'}`,
+                                    }
+                                  : undefined
+                              }
+                            >
+                              <CategoryIcon icon={c.icon} color={c.color} className="size-9" />
+                              <span className="line-clamp-2 leading-tight">{c.name}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                      {(hidden > 0 || allCategories) && kindCategories.length > TOP_CATEGORIES && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          aria-expanded={allCategories}
+                          onClick={() => setAllCategories((v) => !v)}
+                        >
+                          {allCategories ? (
+                            <>
+                              <ChevronUp aria-hidden /> Ver solo las más usadas
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown aria-hidden /> Ver todas las categorías (
+                              {kindCategories.length})
+                            </>
+                          )}
+                        </Button>
+                      )}
+                    </>
+                  )
+                }}
               />
             )}
             <FieldError id="tx-cat-err" message={errors.categoryId?.message} />

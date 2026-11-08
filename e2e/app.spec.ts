@@ -30,7 +30,8 @@ test('registers an expense in 4 taps and it shows up in Movimientos', async ({ p
   await open(page, '/')
   await page.getByRole('link', { name: 'Nuevo movimiento' }).click() // 1
   await page.getByLabel('Monto en CRC').fill('1 500') // 2
-  await page.getByRole('radio', { name: 'Supermercado' }).click() // 3
+  // The most used categories come first; a new user sees the usual order.
+  await page.getByRole('radio', { name: 'Combustible' }).click() // 3
   await page.getByRole('button', { name: 'Guardar' }).first().click() // 4
 
   await expect(page).toHaveURL(/\/movimientos$/)
@@ -52,6 +53,8 @@ test('offline: a new expense waits on the device and is sent when the signal ret
   await expect(page.getByText('Sin conexión.')).toBeVisible()
   await page.getByRole('link', { name: 'Nuevo movimiento' }).click()
   await page.getByLabel('Monto en CRC').fill('2 750')
+  // A category outside the first six: one more tap to show them all.
+  await page.getByRole('button', { name: /Ver todas las categorías/ }).click()
   await page.getByRole('radio', { name: 'Supermercado' }).click()
   await page.getByLabel(/Comercio/).fill('SODA SIN SENAL')
   await page.getByRole('button', { name: 'Guardar' }).first().click()
@@ -85,7 +88,7 @@ test('bulk delete: select two movements and delete them', async ({ page }) => {
   for (const name of ['BORRAR UNO', 'BORRAR DOS']) {
     await open(page, '/nuevo')
     await page.getByLabel('Monto en CRC').fill('100')
-    await page.getByRole('radio', { name: 'Supermercado' }).click()
+    await page.getByRole('radio', { name: 'Combustible' }).click()
     await page.getByLabel(/Comercio/).fill(name)
     await page.getByRole('button', { name: 'Guardar' }).first().click()
     await expect(page).toHaveURL(/\/movimientos$/)
