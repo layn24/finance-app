@@ -9,7 +9,9 @@
 
 ## Siguiente paso
 
-1. Rediseño completo de la UI (plan abajo): ✅ `PRODUCT.md` creado con el usuario (`/impeccable init`). Siguiente: 2–3 direcciones visuales (new-work de Impeccable) para escoger.
+1. Rediseño completo de la UI (plan abajo):
+   - ✅ `PRODUCT.md` (`/impeccable init`) y dirección escogida: **Billete de Sarchí** (combinación pedida por el usuario: formato de billete + pigmentos/filete de carreta de Sarchí, sin la rueda por confusa). Contrato en `.impeccable/surfaces/src-app-applayout-tsx.md`; boceto elegido en `.impeccable/mocks/decision/fusion.html` (local, no se sube).
+   - Siguiente: construir tokens (claro/oscuro), fuentes autoalojadas (Bricolage Grotesque + Atkinson Hyperlegible Next), shell (barra inferior negra carreta, (+) rojo) e Inicio con el billete; luego el resto de pantallas, revisión final (finish reviewer) y DESIGN.md.
 2. Opcional: probar `restore-local.sh` con un `.age` real descargado de `finance-backups`.
 3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
 
@@ -79,6 +81,7 @@ No cambia: funcionalidad, datos, colores propios de cada categoría (están en l
 - **Backup — pipefail:** el paso _Dump and encrypt_ usa `shell: bash` (activa `-o pipefail`) y comprueba que el archivo exista; antes un `backup.sh` fallido quedaba en verde por el `| tail`.
 - **Deploy key:** `Permission denied (publickey)` en Actions = la privada del secreto no corresponde a la deploy key o tiene passphrase; el README ahora verifica el par con `ssh -T` antes de usarlo.
 - **Guías:** paso a paso con enlaces directos, ubicación de botones, comandos PowerShell y "✅ Debe verse" (pedido del usuario).
+- **Rediseño — evitar** (usuario): parecer app de banco, gamificación, minimalismo vacío, interfaz recargada. Claro y oscuro con igual prioridad; estructura de Inicio y navegación libre (funcionalidad igual).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
