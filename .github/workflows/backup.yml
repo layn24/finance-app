@@ -37,6 +37,7 @@ jobs:
 
       - name: Dump and encrypt
         id: dump
+        shell: bash # explicit: adds -o pipefail, so a failing backup.sh fails the step
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
@@ -45,6 +46,10 @@ jobs:
             exit 1
           fi
           file="$(scripts/backup/backup.sh "$RUNNER_TEMP/out" "$SUPABASE_DB_URL" | tail -n 1)"
+          if [ ! -s "$file" ]; then
+            echo "::error::Backup file was not created"
+            exit 1
+          fi
           echo "file=$file" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
