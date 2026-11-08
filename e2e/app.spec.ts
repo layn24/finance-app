@@ -43,8 +43,8 @@ test('offline: a new expense waits on the device and is sent when the signal ret
 }) => {
   // Load accounts and categories while online (kept in memory only, never on disk).
   await open(page, '/nuevo')
-  await page.getByRole('link', { name: 'Inicio' }).click()
-  await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible()
+  await page.getByRole('link', { name: /^Inicio/ }).click()
+  await expect(page.getByRole('heading', { name: /^Inicio/, level: 1 })).toBeVisible()
 
   await context.setOffline(true)
   await expect(page.getByText('Sin conexión.')).toBeVisible()

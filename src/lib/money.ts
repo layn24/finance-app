@@ -26,6 +26,25 @@ export function formatMoney(amountMinor: number, currency: Currency): string {
   return formatter(currency).format(amountMinor / MINOR_FACTOR[currency])
 }
 
+const crcWhole = new Intl.NumberFormat('es-CR', {
+  style: 'currency',
+  currency: 'CRC',
+  maximumFractionDigits: 0,
+})
+
+/**
+ * For headline numbers (the billete): CRC without céntimos, truncated toward zero so it never
+ * shows more than there is; USD keeps its cents (they matter there).
+ */
+export function formatMoneyHeadline(amountMinor: number, currency: Currency): string {
+  if (currency !== 'CRC') return formatMoney(amountMinor, currency)
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
+  }
+  const whole = Math.trunc(amountMinor / MINOR_FACTOR.CRC)
+  return crcWhole.format(whole === 0 ? 0 : whole)
+}
+
 /**
  * Parses user input like "1 234,56", "1.234,56" or "1234.5" into integer minor units
  * using string arithmetic (no float multiplication). Returns null if invalid.

@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils'
 
 interface Props {
   title: string
+  /** Read before the title by screen readers only (e.g. "Inicio" when the title is the month). */
+  srPrefix?: string
   actions?: ReactNode
   /** Path for the back arrow (sub-pages). */
   back?: string
@@ -15,7 +17,7 @@ interface Props {
   narrow?: boolean
 }
 
-export function PageHeader({ title, actions, back, narrow }: Props) {
+export function PageHeader({ title, srPrefix, actions, back, narrow }: Props) {
   return (
     <header
       className={cn(
@@ -31,7 +33,10 @@ export function PageHeader({ title, actions, back, narrow }: Props) {
             </Link>
           </Button>
         )}
-        <h1 className="truncate text-2xl font-bold tracking-tight lg:text-3xl">{title}</h1>
+        <h1 className="truncate text-[1.75rem] leading-tight font-extrabold lg:text-3xl">
+          {srPrefix && <span className="sr-only">{srPrefix}, </span>}
+          {title}
+        </h1>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
     </header>

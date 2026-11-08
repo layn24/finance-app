@@ -13,19 +13,21 @@ function Tab({ item }: { item: NavItem }) {
       end={item.to === '/'}
       className={({ isActive }) =>
         cn(
-          'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors',
-          isActive ? 'font-semibold text-primary' : 'text-muted-foreground hover:text-foreground',
+          'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[12px] font-medium transition-colors focus-visible:outline-sidebar-highlight',
+          isActive
+            ? 'font-semibold text-sidebar-foreground'
+            : 'text-sidebar-muted hover:text-sidebar-foreground',
         )
       }
     >
       {({ isActive }) => (
         <>
-          {/* Active tab: the icon sits on a pill that grows in. */}
+          {/* Active tab: the icon sits on a Sarchí-yellow pill that grows in. */}
           <span
             className={cn(
               'flex h-7 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-300',
               isActive
-                ? 'bg-primary text-primary-foreground motion-safe:scale-100'
+                ? 'bg-sidebar-highlight text-sidebar-highlight-foreground motion-safe:scale-100'
                 : 'motion-safe:scale-90',
             )}
           >
@@ -45,7 +47,7 @@ export function BottomNav() {
     <nav
       aria-label="Navegación principal"
       hidden={typing}
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 bg-sidebar pb-[env(safe-area-inset-bottom)] text-sidebar-foreground lg:hidden dark:border-t dark:border-white/10"
     >
       <div className="mx-auto flex max-w-screen-md items-center gap-1 px-2">
         {bottomNav.left.map((item) => (
@@ -55,7 +57,7 @@ export function BottomNav() {
           <Link
             to="/nuevo"
             aria-label="Nuevo movimiento"
-            className="-mt-7 flex size-15 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_24px_-8px_rgb(15_118_110/0.65)] ring-4 ring-background transition-[transform,background-color] hover:bg-primary/90 motion-safe:hover:scale-105 motion-safe:active:scale-95"
+            className="-mt-7 flex size-15 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_18px_-6px_rgb(27_20_20/0.55)] ring-[6px] ring-background transition-[transform,background-color] hover:bg-primary/90 focus-visible:outline-sidebar-highlight motion-safe:hover:scale-105 motion-safe:active:scale-95"
           >
             <Plus className="size-7" aria-hidden />
           </Link>

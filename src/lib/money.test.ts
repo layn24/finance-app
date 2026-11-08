@@ -1,4 +1,4 @@
-import { formatMoney, minorToInput, parseMoneyInput } from './money'
+import { formatMoney, formatMoneyHeadline, minorToInput, parseMoneyInput } from './money'
 
 const norm = (s: string) => s.replace(/\s/g, ' ')
 
@@ -50,5 +50,15 @@ describe('minorToInput', () => {
     expect(minorToInput(1500000, 'CRC')).toBe('15000')
     expect(minorToInput(1050, 'USD')).toBe('10,50')
     expect(minorToInput(5, 'USD')).toBe('0,05')
+  })
+})
+
+describe('formatMoneyHeadline', () => {
+  it('drops céntimos for CRC, truncating toward zero', () => {
+    expect(norm(formatMoneyHeadline(28_073_099, 'CRC'))).toBe('₡280 730')
+    expect(norm(formatMoneyHeadline(-650_050, 'CRC'))).toBe('-₡6 500')
+  })
+  it('keeps cents for USD', () => {
+    expect(norm(formatMoneyHeadline(4_299, 'USD'))).toContain('42,99')
   })
 })

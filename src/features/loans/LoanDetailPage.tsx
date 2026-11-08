@@ -122,7 +122,7 @@ export function LoanDetailPage() {
                 <div
                   className={cn(
                     'h-full rounded-full',
-                    state === 'paid' ? 'bg-income' : 'bg-primary',
+                    state === 'paid' ? 'bg-income' : 'bg-foreground',
                   )}
                   style={{ width: `${Math.min(paidPct, 100)}%` }}
                 />

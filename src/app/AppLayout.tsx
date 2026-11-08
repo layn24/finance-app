@@ -9,7 +9,6 @@ export function AppLayout() {
   const { pathname } = useLocation()
   return (
     <div className="flex min-h-dvh">
-      <div aria-hidden className="app-backdrop" />
       <SideNav />
       <main className="w-full min-w-0 flex-1 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-28 md:px-6 lg:px-8 lg:pb-10">
         <div className="mx-auto w-full max-w-screen-xl">

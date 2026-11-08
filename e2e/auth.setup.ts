@@ -14,6 +14,6 @@ setup('login with password + TOTP (Android viewport)', async ({ page }) => {
   await page.getByLabel('Código de 6 dígitos').fill(await freshTotp(main.secret))
   await page.getByLabel('Código de 6 dígitos').press('Enter')
 
-  await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Inicio/, level: 1 })).toBeVisible()
   await page.context().storageState({ path: STORAGE_FILE })
 })

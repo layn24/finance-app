@@ -13,7 +13,7 @@ test('signing out asks for login again and leaves no session behind', async ({ p
   await page.getByRole('button', { name: 'Entrar' }).click()
   await page.getByLabel('Código de 6 dígitos').fill(await freshTotp(logout.secret))
   await page.getByLabel('Código de 6 dígitos').press('Enter')
-  await expect(page.getByRole('heading', { name: 'Inicio', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /^Inicio/, level: 1 })).toBeVisible()
 
   await page.getByRole('link', { name: 'Más' }).click()
   await page.getByRole('button', { name: 'Cerrar sesión' }).click()

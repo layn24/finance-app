@@ -202,7 +202,7 @@ function LoanCard({ loan }: { loan: LoanBalance }) {
           className="h-3 w-full overflow-hidden rounded-full bg-secondary"
         >
           <div
-            className={cn('h-full rounded-full', state === 'paid' ? 'bg-income' : 'bg-primary')}
+            className={cn('h-full rounded-full', state === 'paid' ? 'bg-income' : 'bg-foreground')}
             style={{ width: `${Math.min(paidPct, 100)}%` }}
           />
         </div>

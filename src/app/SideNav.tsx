@@ -4,19 +4,19 @@ import { Link, NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
 import { sideNav } from './nav'
 
-/** Desktop navigation on the deep brand surface (colors: --sidebar-* in index.css). */
+/** Desktop navigation on carreta black (colors: --sidebar-* in index.css). */
 export function SideNav() {
   return (
-    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 bg-sidebar p-4 text-sidebar-foreground lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 bg-sidebar p-4 text-sidebar-foreground lg:flex dark:border-r dark:border-white/10">
       <div className="flex items-center gap-3 px-2 pt-2">
         <span className="flex size-10 items-center justify-center rounded-xl bg-sidebar-highlight text-sidebar-highlight-foreground">
           <Wallet className="size-5" aria-hidden />
         </span>
-        <span className="text-lg font-bold tracking-tight">Finanzas</span>
+        <span className="font-display text-xl font-extrabold tracking-tight">Finanzas</span>
       </div>
       <Link
         to="/nuevo"
-        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sidebar-highlight px-4 text-sm font-semibold text-sidebar-highlight-foreground shadow-[0_8px_20px_-10px_rgb(94_234_212/0.6)] transition-[transform,box-shadow] duration-150 hover:shadow-[0_10px_24px_-10px_rgb(94_234_212/0.8)] focus-visible:outline-sidebar-highlight motion-safe:active:scale-[0.97]"
+        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-[transform,background-color] duration-150 hover:bg-primary/90 focus-visible:outline-sidebar-highlight motion-safe:active:scale-[0.97]"
       >
         <Plus className="size-5" aria-hidden /> Nuevo movimiento
       </Link>

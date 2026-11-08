@@ -45,4 +45,4 @@ React 19 + Vite + TypeScript (strict) · Tailwind v4 + shadcn/ui + lucide-react 
 
 ## Diseño
 
-Moderno y sencillo (ver mockups): fondo claro neutro, tarjetas con radio 16–20 px, color primario verde azulado (`#0F766E`), rojo suave para gastos/alertas, verde para ingresos, tipografía Inter (autoalojada), números tabulares, modo oscuro.
+Dirección «Billete de Sarchí» (contrato en `.impeccable/surfaces/src-app-applayout-tsx.md`; `DESIGN.md` al terminar el rediseño): el mes se lee como un billete (lo que queda en grande sobre un campo verde / naranja / rojo carreta según el estado, siempre con icono + texto), pigmentos de carreta de Sarchí (negro carreta para la navegación, rojo carreta `#B42318` para (+) y estados vivos, amarillo Sarchí para filete y pestaña activa), categorías con su propio color, Bricolage Grotesque (números y títulos) + Atkinson Hyperlegible Next (texto), autoalojadas, números tabulares, modo oscuro con la misma prioridad. Sin gradientes, vidrio ni bordes laterales de color.

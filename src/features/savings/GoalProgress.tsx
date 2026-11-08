@@ -17,7 +17,7 @@ export function GoalBar({ plan, label }: { plan: GoalPlan; label: string }) {
       className="h-3 w-full overflow-hidden rounded-full bg-secondary"
     >
       <div
-        className={cn('h-full rounded-full', plan.state === 'done' ? 'bg-income' : 'bg-primary')}
+        className={cn('h-full rounded-full', plan.state === 'done' ? 'bg-income' : 'bg-note-ok')}
         style={{ width: `${width}%` }}
       />
     </div>

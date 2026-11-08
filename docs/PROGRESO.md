@@ -11,7 +11,9 @@
 
 1. Rediseño completo de la UI (plan abajo):
    - ✅ `PRODUCT.md` (`/impeccable init`) y dirección escogida: **Billete de Sarchí** (combinación pedida por el usuario: formato de billete + pigmentos/filete de carreta de Sarchí, sin la rueda por confusa). Contrato en `.impeccable/surfaces/src-app-applayout-tsx.md`; boceto elegido en `.impeccable/mocks/decision/fusion.html` (local, no se sube).
-   - Siguiente: construir tokens (claro/oscuro), fuentes autoalojadas (Bricolage Grotesque + Atkinson Hyperlegible Next), shell (barra inferior negra carreta, (+) rojo) e Inicio con el billete; luego el resto de pantallas, revisión final (finish reviewer) y DESIGN.md.
+   - ✅ Paso 1–2 (2026-11-08, sin push = sin deploy): tokens claro/oscuro (mismos nombres + `--note-*`, `--filete`), fuentes nuevas, barra inferior/lateral negro carreta, Inicio con billete (`Billete.tsx`, `billeteState.ts` con tests), franja Por revisar, presupuestos como franjas (`CategoryStrips.tsx`), selector ₡/$, montos sin céntimos en CRC (`formatMoneyHeadline`), barras de progreso con colores de estado. 183 tests + 8 E2E (axe claro/oscuro) en verde.
+   - Siguiente (paso 3): recorrer las demás pantallas (Presupuesto: unificar "En rango/Alerta" con "Vas bien/Vas justo"; iconos decorativos en rojo → neutros; filas de movimientos; formularios; Resumen/gráficas con paleta nueva validada) en 390/768/1440, claro y oscuro. Paso 4: finish reviewer + DESIGN.md (`/impeccable document`).
+   - Capturas: script de datos de demo (inventados, solo BD local) en el scratchpad de la sesión; volver a crearlo si hace falta.
 2. Opcional: probar `restore-local.sh` con un `.age` real descargado de `finance-backups`.
 3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
 
@@ -63,9 +65,11 @@ No cambia: funcionalidad, datos, colores propios de cada categoría (están en l
 - **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
 - **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
-- **Fuente:** Inter autoalojada (`@fontsource-variable/inter`), solo subconjuntos latin + latin-ext (₡ está en latin-ext) para no precachear 600 KB.
+- **Fuentes:** Bricolage Grotesque + Atkinson Hyperlegible Next autoalojadas, solo latin + latin-ext (~113 KB). Atkinson no trae ₡: Bricolage va segunda en la pila de texto y pone el ₡ siempre.
+- **Billete:** "Vas justo" con ≥ 80 % usado o gasto > 1,1 × la parte del mes transcurrida; "Te pasaste" si gasto > límite. Sin presupuesto en la moneda: balance del mes en negro carreta + enlace para definirlo.
+- **Archivos:** en Windows `billete.ts` y `Billete.tsx` chocan (mayúsculas): la lógica vive en `billeteState.ts`.
 - **Tema oscuro:** clase `.dark` aplicada desde el bundle (sin script inline, por CSP `script-src 'self'`).
-- **Dependencias fuera del stack (justificar en PR):** `@fontsource-variable/inter` (fuente autoalojada), `@vite-pwa/assets-generator` (dev, genera iconos), `prettier`, `eslint-config-prettier`, `jsdom`, `@testing-library/*`, `tw-animate-css` (requerido por shadcn).
+- **Dependencias fuera del stack (justificar en PR):** `@fontsource-variable/bricolage-grotesque` + `@fontsource-variable/atkinson-hyperlegible-next` (fuentes autoalojadas; reemplazan Inter), `@vite-pwa/assets-generator` (dev, genera iconos), `prettier`, `eslint-config-prettier`, `jsdom`, `@testing-library/*`, `tw-animate-css` (requerido por shadcn).
 - **vercel.json:** los `source` no admiten grupos de captura anidados; validar patrones nuevos con `path-to-regexp@6`.
 - **Git:** finales de línea LF (`.gitattributes`); identidad local `Layn Hodgson` con correo noreply de GitHub.
 - **Prettier** no toca `*.md`, `.claude/`, `setup/` (para no reformatear documentos).

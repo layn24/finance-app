@@ -1,14 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  ChevronRight,
-  Circle,
-  CircleCheck,
-  Inbox,
-  LayoutDashboard,
-} from 'lucide-react'
-import { useMemo, type ReactNode } from 'react'
+import { ChevronRight, Circle, CircleCheck, LayoutDashboard } from 'lucide-react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { OfflineBlock } from '@/components/QueryState'
@@ -16,8 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { accountKindMeta, useAccountBalances, useAccounts } from '@/features/accounts/api'
 import { useBudgetProgress } from '@/features/budgets/api'
-import { BudgetBar, BudgetStateBadge } from '@/features/budgets/BudgetBar'
-import { budgetStatus, summarizeBudgets } from '@/features/budgets/status'
+import { Billete, BilleteSinPresupuesto } from '@/features/budgets/Billete'
+import { CategoryStrips } from '@/features/budgets/CategoryStrips'
+import { summarizeBudgets } from '@/features/budgets/status'
 import { useCategories, useSeedCategories } from '@/features/categories/api'
 import { useSavingsGoals } from '@/features/savings/api'
 import { GoalBar } from '@/features/savings/GoalProgress'
@@ -26,7 +19,7 @@ import { useReviewCount } from '@/features/review/api'
 import { useRecentTransactions } from '@/features/summary/api'
 import { TransactionRow } from '@/features/transactions/TransactionRow'
 import { useOnline } from '@/hooks/useOnline'
-import { monthKey, toLocalDateKey } from '@/lib/dates'
+import { APP_TIME_ZONE, monthKey, toLocalDateKey } from '@/lib/dates'
 import { CURRENCIES, formatMoney, type Currency } from '@/lib/money'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
@@ -46,12 +39,20 @@ function useMonthSummary(month: string) {
   })
 }
 
+const monthTitleFmt = new Intl.DateTimeFormat('es-CR', { timeZone: APP_TIME_ZONE, month: 'long' })
+
+function monthTitle(now = new Date()) {
+  const m = monthTitleFmt.format(now)
+  return m.charAt(0).toUpperCase() + m.slice(1)
+}
+
 export function HomePage() {
   const accounts = useAccounts()
   const categories = useCategories()
   const balances = useAccountBalances()
   const month = monthKey()
   const summary = useMonthSummary(month)
+  const progress = useBudgetProgress(month)
   const online = useOnline()
 
   const needsAccounts = accounts.data?.length === 0
@@ -61,139 +62,145 @@ export function HomePage() {
   const currencies: Currency[] = CURRENCIES.filter(
     (c) => c === 'CRC' || active.some((a) => a.currency === c),
   )
+  const [picked, setPicked] = useState<Currency>('CRC')
+  const currency = currencies.includes(picked) ? picked : 'CRC'
+
+  const categoryMap = useMemo(
+    () => new Map((categories.data ?? []).map((c) => [c.id, c])),
+    [categories.data],
+  )
+  const totals = progress.data
+    ? summarizeBudgets(progress.data).find((t) => t.currency === currency)
+    : undefined
+  const row = summary.data?.find((r) => r.currency === currency)
 
   return (
     <>
       <PageHeader
-        title="Inicio"
+        title={monthTitle()}
+        srPrefix="Inicio"
         actions={
-          <Button asChild variant="outline">
-            <Link to="/resumen">
-              <LayoutDashboard aria-hidden /> Ver resumen
-            </Link>
-          </Button>
+          <>
+            {currencies.length > 1 && (
+              <CurrencyToggle value={currency} options={currencies} onChange={setPicked} />
+            )}
+            <Button asChild variant="outline" className="hidden lg:inline-flex">
+              <Link to="/resumen">
+                <LayoutDashboard aria-hidden /> Ver resumen
+              </Link>
+            </Button>
+          </>
         }
       />
-      <div className="flex flex-col gap-4">
-        <ReviewNotice />
+      {/* Phone: one column. Desktop: the billete + budgets on the left, the rest on the right. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-3">
+          {(needsAccounts || needsCategories) && (
+            <SetupCard needsAccounts={needsAccounts} needsCategories={needsCategories} />
+          )}
 
-        {(needsAccounts || needsCategories) && (
-          <SetupCard needsAccounts={needsAccounts} needsCategories={needsCategories} />
-        )}
+          {!online && !summary.data && <OfflineBlock />}
 
-        {!online && !summary.data && <OfflineBlock />}
+          {progress.data &&
+            summary.data &&
+            (totals ? (
+              <Billete currency={currency} limit={totals.limit} spent={totals.spent} />
+            ) : (
+              <BilleteSinPresupuesto
+                currency={currency}
+                income={Number(row?.income_minor ?? 0)}
+                expense={Number(row?.expense_minor ?? 0)}
+              />
+            ))}
 
-        {summary.data && (
-          <div
-            className={cn(
-              currencies.length > 1 &&
-                // Phone: swipe between currencies (the next one peeks in). Desktop: side by side.
-                '-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 [&>*]:w-[86%] [&>*]:shrink-0 [&>*]:snap-start lg:[&>*]:w-auto',
-            )}
-          >
-            {currencies.map((currency) => {
-              const row = summary.data?.find((r) => r.currency === currency)
-              return (
-                <BalanceHero
-                  key={currency}
-                  currency={currency}
-                  income={Number(row?.income_minor ?? 0)}
-                  expense={Number(row?.expense_minor ?? 0)}
-                />
-              )
-            })}
-          </div>
-        )}
+          <ReviewBand />
 
-        {/* Phone: one column (budget, recent, savings, accounts). Desktop: recent on the left,
-            the rest on the right. `contents` lets `order` work on the phone layout. */}
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
-          <div className="stagger contents lg:flex lg:flex-col lg:gap-4">
-            <RecentCard month={month} className="order-2" />
-          </div>
-          <div className="stagger contents lg:flex lg:flex-col lg:gap-4">
-            <BudgetSummaryCard month={month} className="order-1" />
-            <SavingsSummaryCard className="order-3" />
-            {active.length > 0 && (
-              <Card className="order-4">
-                <CardHeader className="flex-row items-center justify-between pb-2">
-                  <CardTitle>Cuentas</CardTitle>
-                  <Button asChild variant="link" className="px-0">
-                    <Link to="/ajustes/cuentas">Ver todas</Link>
-                  </Button>
-                </CardHeader>
-                <div className="divide-y border-t">
-                  {active.map((a) => {
-                    const Icon = accountKindMeta(a.kind).icon
-                    const balance = balances.data?.get(a.id)
-                    return (
-                      <Link
-                        key={a.id}
-                        to={`/movimientos?cuenta=${a.id}`}
-                        className="flex min-h-14 items-center gap-3 px-5 py-2 hover:bg-secondary"
-                      >
-                        <Icon className="size-5 text-muted-foreground" aria-hidden />
-                        <span className="flex-1 truncate">{a.name}</span>
-                        {balance !== undefined && (
-                          <span
-                            className={cn('tabular font-medium', balance < 0 && 'text-expense')}
-                          >
-                            {formatMoney(balance, a.currency)}
-                          </span>
-                        )}
-                        <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
-                      </Link>
-                    )
-                  })}
-                </div>
-              </Card>
-            )}
-          </div>
+          {progress.data && totals && (
+            <section aria-labelledby="home-budgets" className="mt-2 flex flex-col gap-2">
+              <div className="flex min-h-11 items-center justify-between gap-2 px-1">
+                <h2 id="home-budgets" className="text-lg font-bold">
+                  Presupuestos
+                </h2>
+                <Button asChild variant="link" className="px-0">
+                  <Link to="/presupuesto">Ver todos</Link>
+                </Button>
+              </div>
+              <CategoryStrips rows={progress.data} currency={currency} categories={categoryMap} />
+            </section>
+          )}
+        </div>
+
+        <div className="stagger flex flex-col gap-4">
+          <RecentCard month={month} />
+          <SavingsSummaryCard />
+          {active.length > 0 && (
+            <Card>
+              <CardHeader className="flex-row items-center justify-between pb-2">
+                <CardTitle>Cuentas</CardTitle>
+                <Button asChild variant="link" className="px-0">
+                  <Link to="/ajustes/cuentas">Ver todas</Link>
+                </Button>
+              </CardHeader>
+              <div className="divide-y border-t">
+                {active.map((a) => {
+                  const Icon = accountKindMeta(a.kind).icon
+                  const balance = balances.data?.get(a.id)
+                  return (
+                    <Link
+                      key={a.id}
+                      to={`/movimientos?cuenta=${a.id}`}
+                      className="flex min-h-14 items-center gap-3 px-5 py-2 hover:bg-secondary"
+                    >
+                      <Icon className="size-5 text-muted-foreground" aria-hidden />
+                      <span className="flex-1 truncate">{a.name}</span>
+                      {balance !== undefined && (
+                        <span className={cn('tabular font-medium', balance < 0 && 'text-expense')}>
+                          {formatMoney(balance, a.currency)}
+                        </span>
+                      )}
+                      <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+                    </Link>
+                  )
+                })}
+              </div>
+            </Card>
+          )}
         </div>
       </div>
     </>
   )
 }
 
-/** The month's balance: the one number this screen is about, on the brand surface. */
-function BalanceHero({
-  currency,
-  income,
-  expense,
+/** ₡ / $ segmented control: switches the billete and the budget strips. */
+function CurrencyToggle({
+  value,
+  options,
+  onChange,
 }: {
-  currency: Currency
-  income: number
-  expense: number
+  value: Currency
+  options: Currency[]
+  onChange: (c: Currency) => void
 }) {
-  const balance = income - expense
   return (
-    <section
-      aria-label={`Balance del mes en ${currency}`}
-      className="hero-surface rounded-[20px] p-5 shadow-[0_14px_32px_-14px_rgb(15_118_110/0.55)] sm:p-6"
-    >
-      <p className="text-sm font-medium text-hero-muted">Balance del mes ({currency})</p>
-      <p className="tabular mt-1 text-4xl font-bold tracking-tight sm:text-5xl">
-        {formatMoney(balance, currency)}
-      </p>
-      <dl className="mt-5 grid grid-cols-2 gap-2 sm:gap-3">
-        <div className="rounded-2xl bg-black/15 px-3 py-2.5">
-          <dt className="flex items-center gap-1 text-xs font-medium text-hero-muted">
-            <ArrowUpRight className="size-4" aria-hidden /> Ingresos
-          </dt>
-          <dd className="tabular truncate text-base font-semibold sm:text-lg">
-            {formatMoney(income, currency)}
-          </dd>
-        </div>
-        <div className="rounded-2xl bg-black/15 px-3 py-2.5">
-          <dt className="flex items-center gap-1 text-xs font-medium text-hero-muted">
-            <ArrowDownRight className="size-4" aria-hidden /> Gastos
-          </dt>
-          <dd className="tabular truncate text-base font-semibold sm:text-lg">
-            {formatMoney(expense, currency)}
-          </dd>
-        </div>
-      </dl>
-    </section>
+    <div role="group" aria-label="Moneda" className="flex rounded-full bg-secondary p-1">
+      {options.map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-pressed={c === value}
+          aria-label={c === 'CRC' ? 'Colones' : 'Dólares'}
+          onClick={() => onChange(c)}
+          className={cn(
+            'min-h-11 min-w-12 rounded-full px-3 text-base font-bold transition-colors',
+            c === value
+              ? 'bg-foreground text-background'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {c === 'CRC' ? '₡' : '$'}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -243,44 +250,6 @@ function SetupCard({
             )}
           </Step>
         </ol>
-      </CardContent>
-    </Card>
-  )
-}
-
-function BudgetSummaryCard({ month, className }: { month: string; className?: string }) {
-  const progress = useBudgetProgress(month)
-  if (!progress.data) return null
-  const totals = summarizeBudgets(progress.data)
-  return (
-    <Card className={className}>
-      <CardHeader className="flex-row items-center justify-between pb-2">
-        <CardTitle>Presupuesto del mes</CardTitle>
-        <Button asChild variant="link" className="px-0">
-          <Link to="/presupuesto">{totals.length ? 'Ver detalle' : 'Crear presupuesto'}</Link>
-        </Button>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {totals.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Aún no tienes presupuesto este mes. Define cuánto quieres gastar por categoría.
-          </p>
-        ) : (
-          totals.map((t) => {
-            const status = budgetStatus(t.spent, t.limit)
-            return (
-              <div key={t.currency} className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="tabular text-sm text-muted-foreground">
-                    {formatMoney(t.spent, t.currency)} de {formatMoney(t.limit, t.currency)}
-                  </span>
-                  <BudgetStateBadge status={status} />
-                </div>
-                <BudgetBar status={status} label={`Gasto vs. presupuesto ${t.currency}`} />
-              </div>
-            )
-          })
-        )}
       </CardContent>
     </Card>
   )
@@ -362,21 +331,25 @@ function RecentCard({ month, className }: { month: string; className?: string })
   )
 }
 
-function ReviewNotice() {
+/** Gmail imports waiting: a carreta-black band with the count in Sarchí yellow. */
+function ReviewBand() {
   const count = useReviewCount()
   if (count === 0) return null
   return (
     <Link
       to="/revisar"
-      className="flex min-h-14 items-center gap-3 rounded-[18px] border border-primary/40 bg-accent px-4 py-3 text-accent-foreground hover:bg-accent/80"
+      className="flex min-h-14 items-center gap-3 rounded-2xl bg-sidebar px-4 py-3 text-sidebar-foreground transition-colors hover:bg-sidebar/90 dark:ring-1 dark:ring-white/10"
     >
-      <Inbox className="size-5 shrink-0" aria-hidden />
-      <span className="flex-1 font-medium">
-        {count === 1
-          ? 'Tienes 1 comprobante por revisar'
-          : `Tienes ${count} comprobantes por revisar`}
+      <span className="numeral flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-highlight text-base font-extrabold text-sidebar-highlight-foreground">
+        {count}
       </span>
-      <ChevronRight className="size-5 shrink-0" aria-hidden />
+      <span className="flex-1 font-semibold">
+        {count === 1 ? 'Movimiento por revisar' : 'Movimientos por revisar'}
+        <span className="block text-sm font-normal text-sidebar-muted">Llegaron desde Gmail</span>
+      </span>
+      <span className="inline-flex items-center gap-1 font-bold text-sidebar-highlight">
+        Revisar <ChevronRight className="size-5" aria-hidden />
+      </span>
     </Link>
   )
 }

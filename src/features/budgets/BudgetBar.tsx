@@ -3,10 +3,11 @@ import { CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { STATE_LABEL, type BudgetStatus } from './status'
 
+/* Same pigments as the billete: green = on track, naranja = close, rojo carreta = over. */
 const BAR: Record<BudgetStatus['state'], string> = {
-  ok: 'bg-primary',
-  warning: 'bg-amber-500',
-  over: 'bg-expense',
+  ok: 'bg-income',
+  warning: 'bg-note-tight',
+  over: 'bg-primary',
 }
 
 /** Keeps "110 %" together when the badge wraps. */
@@ -14,9 +15,9 @@ const NBSP = String.fromCharCode(160)
 
 const ICON = { ok: CircleCheck, warning: TriangleAlert, over: OctagonAlert } as const
 const TEXT: Record<BudgetStatus['state'], string> = {
-  ok: 'text-primary',
-  warning: 'text-amber-700 dark:text-amber-400',
-  over: 'text-expense',
+  ok: 'text-income',
+  warning: 'text-expense',
+  over: 'text-primary',
 }
 
 /** Progress bar + state with icon and text (never color alone). */

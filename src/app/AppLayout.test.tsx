@@ -24,7 +24,7 @@ beforeEach(() => {
 describe('AppLayout', () => {
   it('renders the home page with navigation and the new-transaction button', async () => {
     renderAt('/')
-    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Inicio/ })).toBeInTheDocument()
     expect(screen.getAllByRole('navigation', { name: 'Navegación principal' })).toHaveLength(2)
     // Bottom nav (+) and side nav button; CSS picks one per breakpoint.
     const newLinks = screen.getAllByRole('link', { name: /Nuevo movimiento/ })
@@ -65,7 +65,7 @@ describe('route guards', () => {
 
   it('keeps an aal2 user away from the login page', async () => {
     const router = renderAt('/login')
-    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /^Inicio/ })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
   })
 
@@ -73,6 +73,6 @@ describe('route guards', () => {
     localStorage.setItem('lock.lastActivity', String(Date.now() - 6 * 60_000))
     renderAt('/')
     expect(await screen.findByRole('heading', { name: 'App bloqueada' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: 'Inicio' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /^Inicio/ })).not.toBeInTheDocument()
   })
 })
