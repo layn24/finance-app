@@ -9,7 +9,7 @@
 
 ## Siguiente paso
 
-1. Revisar CI del PR de `chore/pending-work` y que el usuario lo mergee; luego probar "Eliminar todos mis datos" en producción solo si el usuario quiere (borra sus datos reales: exportar antes). Migración 0012 ya aplicada en la nube (2026-12-20). Falta confirmar que el usuario tiene la clave privada `age`.
+1. PR #9 con CI en verde: el usuario lo mergea; luego probar "Eliminar todos mis datos" en producción solo si el usuario quiere (borra sus datos reales: exportar antes). Migración 0012 ya aplicada en la nube (2026-12-20). Falta confirmar que el usuario tiene la clave privada `age`.
 2. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
 
 ## Pendientes en curso (2026-12-20)
@@ -58,6 +58,7 @@
 - **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
 - **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
+- **Supabase CLI 3.7 en CI y local** (`backup.yml` sigue en 3.0.0): la versión debe coincidir para que el chequeo de tipos generados no falle; 3.7 marca no nulas las columnas agregadas de las vistas.
 - **Fuentes:** Bricolage Grotesque + Atkinson Hyperlegible Next autoalojadas, solo latin + latin-ext (~113 KB). Atkinson no trae ₡: Bricolage va segunda en la pila de texto y pone el ₡ siempre.
 - **Billete:** "Vas justo" con ≥ 80 % usado o gasto > 1,1 × la parte del mes transcurrida; "Te pasaste" si gasto > límite. Sin presupuesto en la moneda: balance del mes en negro carreta + enlace para definirlo.
 - **Archivos:** en Windows `billete.ts` y `Billete.tsx` chocan (mayúsculas): la lógica vive en `billeteState.ts`.
