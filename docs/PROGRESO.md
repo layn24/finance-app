@@ -9,16 +9,15 @@
 
 ## Siguiente paso
 
-1. Con permiso del usuario: push de `chore/pending-work` y PR. **Antes de desplegar**: aplicar la migración 0012 en la nube (`supabase db push --remote`; migraciones primero, código después). Falta confirmar que el usuario tiene la clave privada `age`.
-2. Usuario (opcional): instalar Google Chrome (instalación de máquina, requiere admin) para el MCP `playwright`; mientras tanto E2E local con `E2E_BUNDLED_CHROMIUM=1`.
-3. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
+1. Revisar CI del PR de `chore/pending-work` y que el usuario lo mergee; luego probar "Eliminar todos mis datos" en producción solo si el usuario quiere (borra sus datos reales: exportar antes). Migración 0012 ya aplicada en la nube (2026-12-20). Falta confirmar que el usuario tiene la clave privada `age`.
+2. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
 
 ## Pendientes en curso (2026-12-20)
 
 - [x] Equipo nuevo: Node 22 (scoop `nodejs22`), Supabase CLI 3.7, dependencias e identidad de git local
 - [x] Dependabot integrado (29 npm + 2 acciones) y avisos altos/críticos de `cross-spawn`/Vite corregidos (solo herramientas de desarrollo)
 - [x] Exportación completa en Ajustes (JSON con todas las tablas, CSV de todos los movimientos) y CSV mensual sin tope de 1000 filas — probada con E2E nuevo (`e2e/export.spec.ts`: JSON con las 12 tablas, CSV completo y mensual)
-- [x] WSL 2 + Docker funcionando en el equipo nuevo; pgTAP y E2E corridos en la rama
+- [x] WSL 2 + Docker + Chrome funcionando en el equipo nuevo; pgTAP y E2E corridos en la rama; `gh` (scoop) y Supabase CLI con sesión y proyecto enlazado
 - [x] "Eliminar todos mis datos" (Ajustes): migración 0012, pgTAP con dos usuarios (`09_…`), unitarios y E2E con usuario propio (`delete-data.spec.ts`, TOTP real)
 - [ ] modo privado · [ ] tokens de avisos
 
