@@ -25,6 +25,7 @@ import { MfaVerifyPage } from '@/features/auth/MfaVerifyPage'
 import { FullScreenLoader } from '@/components/FullScreenLoader'
 import { AppLayout } from './AppLayout'
 import { AppProviders } from './AppProviders'
+import { PrivacyAware } from './PrivacyAware'
 import { ErrorPage } from './pages/ErrorPage'
 import { HomePage } from './pages/HomePage'
 import { MorePage } from './pages/MorePage'
@@ -68,41 +69,48 @@ export const routes: RouteObject[] = [
           {
             element: <AppLayout />,
             children: [
-              { index: true, element: <HomePage /> },
+              { index: true, element: <PrivacyAware page={HomePage} /> },
               {
                 path: 'resumen',
                 // Lazy: keeps Recharts out of the main bundle.
                 lazy: async () => ({
-                  Component: (await import('@/features/summary/SummaryPage')).SummaryPage,
+                  element: (
+                    <PrivacyAware
+                      page={(await import('@/features/summary/SummaryPage')).SummaryPage}
+                    />
+                  ),
                 }),
               },
-              { path: 'movimientos', element: <TransactionsPage /> },
-              { path: 'movimientos/:id', element: <TransactionFormPage /> },
-              { path: 'nuevo', element: <TransactionFormPage /> },
-              { path: 'ajustes/cuentas', element: <AccountsPage /> },
-              { path: 'ajustes/cuentas/nueva', element: <AccountFormPage /> },
-              { path: 'ajustes/cuentas/:id', element: <AccountFormPage /> },
-              { path: 'ajustes/categorias', element: <CategoriesPage /> },
-              { path: 'ajustes/categorias/nueva', element: <CategoryFormPage /> },
-              { path: 'ajustes/categorias/:id', element: <CategoryFormPage /> },
-              { path: 'ajustes/reglas', element: <RulesPage /> },
-              { path: 'ajustes/reglas/nueva', element: <RuleFormPage /> },
-              { path: 'ajustes/reglas/:id', element: <RuleFormPage /> },
-              { path: 'ajustes/gmail', element: <GmailPage /> },
-              { path: 'revisar', element: <ReviewPage /> },
-              { path: 'presupuesto', element: <BudgetPage /> },
-              { path: 'presupuesto/nuevo', element: <BudgetFormPage /> },
-              { path: 'presupuesto/:id', element: <BudgetFormPage /> },
-              { path: 'ahorros', element: <SavingsPage /> },
-              { path: 'ahorros/nueva', element: <GoalFormPage /> },
-              { path: 'ahorros/:id', element: <GoalDetailPage /> },
-              { path: 'ahorros/:id/editar', element: <GoalFormPage /> },
-              { path: 'prestamos', element: <LoansPage /> },
-              { path: 'prestamos/nuevo', element: <LoanFormPage /> },
-              { path: 'prestamos/:id', element: <LoanDetailPage /> },
-              { path: 'prestamos/:id/editar', element: <LoanFormPage /> },
-              { path: 'mas', element: <MorePage /> },
-              { path: 'ajustes', element: <SettingsPage /> },
+              { path: 'movimientos', element: <PrivacyAware page={TransactionsPage} /> },
+              { path: 'movimientos/:id', element: <PrivacyAware page={TransactionFormPage} /> },
+              { path: 'nuevo', element: <PrivacyAware page={TransactionFormPage} /> },
+              { path: 'ajustes/cuentas', element: <PrivacyAware page={AccountsPage} /> },
+              { path: 'ajustes/cuentas/nueva', element: <PrivacyAware page={AccountFormPage} /> },
+              { path: 'ajustes/cuentas/:id', element: <PrivacyAware page={AccountFormPage} /> },
+              { path: 'ajustes/categorias', element: <PrivacyAware page={CategoriesPage} /> },
+              {
+                path: 'ajustes/categorias/nueva',
+                element: <PrivacyAware page={CategoryFormPage} />,
+              },
+              { path: 'ajustes/categorias/:id', element: <PrivacyAware page={CategoryFormPage} /> },
+              { path: 'ajustes/reglas', element: <PrivacyAware page={RulesPage} /> },
+              { path: 'ajustes/reglas/nueva', element: <PrivacyAware page={RuleFormPage} /> },
+              { path: 'ajustes/reglas/:id', element: <PrivacyAware page={RuleFormPage} /> },
+              { path: 'ajustes/gmail', element: <PrivacyAware page={GmailPage} /> },
+              { path: 'revisar', element: <PrivacyAware page={ReviewPage} /> },
+              { path: 'presupuesto', element: <PrivacyAware page={BudgetPage} /> },
+              { path: 'presupuesto/nuevo', element: <PrivacyAware page={BudgetFormPage} /> },
+              { path: 'presupuesto/:id', element: <PrivacyAware page={BudgetFormPage} /> },
+              { path: 'ahorros', element: <PrivacyAware page={SavingsPage} /> },
+              { path: 'ahorros/nueva', element: <PrivacyAware page={GoalFormPage} /> },
+              { path: 'ahorros/:id', element: <PrivacyAware page={GoalDetailPage} /> },
+              { path: 'ahorros/:id/editar', element: <PrivacyAware page={GoalFormPage} /> },
+              { path: 'prestamos', element: <PrivacyAware page={LoansPage} /> },
+              { path: 'prestamos/nuevo', element: <PrivacyAware page={LoanFormPage} /> },
+              { path: 'prestamos/:id', element: <PrivacyAware page={LoanDetailPage} /> },
+              { path: 'prestamos/:id/editar', element: <PrivacyAware page={LoanFormPage} /> },
+              { path: 'mas', element: <PrivacyAware page={MorePage} /> },
+              { path: 'ajustes', element: <PrivacyAware page={SettingsPage} /> },
             ],
           },
         ],

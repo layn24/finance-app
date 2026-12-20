@@ -12,7 +12,49 @@ import {
   setLockTimeout,
   type LockTimeoutMinutes,
 } from '@/features/lock/lockStorage'
+import { setHideAmounts, usePrivacy } from '@/lib/privacy'
 import { cn } from '@/lib/utils'
+
+/** "Modo privado": the preference stays on this device; the eye in each header reveals. */
+function PrivateModeSwitch() {
+  const { hidePref } = usePrivacy()
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-0.5">
+        <p id="private-mode-label" className="text-sm font-medium">
+          Ocultar montos
+        </p>
+        <p id="private-mode-hint" className="text-sm text-muted-foreground">
+          Muestra ₡ •••• en vez de las cifras. Toca el ojo arriba para verlas 30 segundos.
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={hidePref}
+        aria-labelledby="private-mode-label"
+        aria-describedby="private-mode-hint"
+        onClick={() => setHideAmounts(!hidePref)}
+        className="flex min-h-11 min-w-14 shrink-0 items-center justify-center"
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'flex h-7 w-12 items-center rounded-full border-2 p-0.5 transition-colors',
+            hidePref ? 'border-primary bg-primary' : 'border-input bg-muted',
+          )}
+        >
+          <span
+            className={cn(
+              'size-5 rounded-full bg-card shadow-sm transition-transform motion-reduce:transition-none',
+              hidePref && 'translate-x-5',
+            )}
+          />
+        </span>
+      </button>
+    </div>
+  )
+}
 
 export function SecuritySettings() {
   const { email } = useAuth()
@@ -67,6 +109,7 @@ export function SecuritySettings() {
           </p>
         )}
       </div>
+      <PrivateModeSwitch />
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={lock}>
           <Lock aria-hidden />

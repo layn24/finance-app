@@ -1,3 +1,5 @@
+import { amountsHidden } from './privacy'
+
 export const CURRENCIES = ['CRC', 'USD'] as const
 export type Currency = (typeof CURRENCIES)[number]
 
@@ -24,6 +26,13 @@ const crcWhole = new Intl.NumberFormat('es-CR', {
 /** Typographic minus (U+2212) instead of the hyphen Intl emits, so every negative matches. */
 const minus = (s: string) => s.replace(/^-/, '−')
 
+/** Shown instead of an amount in "modo privado": no sign and no hint of its length. */
+export const MASK = '••••'
+const SYMBOL: Record<Currency, string> = { CRC: '₡', USD: '$' }
+export function maskedMoney(currency: string): string {
+  return `${SYMBOL[currency as Currency] ?? currency}\u00a0${MASK}`
+}
+
 /**
  * Formats an integer amount in minor units. Money is never stored as floats;
  * the only division happens here, for display. Whole colones drop ",00" (céntimos only
@@ -33,6 +42,7 @@ export function formatMoney(amountMinor: number, currency: Currency): string {
   if (!Number.isSafeInteger(amountMinor)) {
     throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
   }
+  if (amountsHidden()) return maskedMoney(currency)
   if (currency === 'CRC' && amountMinor % MINOR_FACTOR.CRC === 0) {
     return minus(crcWhole.format(amountMinor / MINOR_FACTOR.CRC))
   }
@@ -48,6 +58,7 @@ export function formatMoneyHeadline(amountMinor: number, currency: Currency): st
   if (!Number.isSafeInteger(amountMinor)) {
     throw new RangeError(`amountMinor must be a safe integer, got ${amountMinor}`)
   }
+  if (amountsHidden()) return maskedMoney(currency)
   const whole = Math.trunc(amountMinor / MINOR_FACTOR.CRC)
   return minus(crcWhole.format(whole === 0 ? 0 : whole))
 }
@@ -92,6 +103,7 @@ export function minorToInput(amountMinor: number, currency: Currency): string {
  * an email, in hundredths of the unit. These never become balances.
  */
 export function formatForeign(hundredths: number, code: string): string {
+  if (amountsHidden()) return maskedMoney(code)
   const whole = Math.trunc(hundredths / 100)
   const cents = String(hundredths % 100).padStart(2, '0')
   try {
