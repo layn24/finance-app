@@ -9,7 +9,7 @@
 
 ## Siguiente paso
 
-1. Usuario: instalar WSL 2 y Docker Desktop (administrador + reinicio) y confirmar en GitHub → Actions que Backup y Keep-alive siguen en verde. Reiniciar Claude Code para que conecte el MCP de Playwright.
+1. Usuario: instalar WSL 2 (reinicio en curso el 2026-12-20) y Docker Desktop. Backup y Keep-alive en verde (confirmado por el usuario). Falta confirmar que tiene la clave privada `age`.
 2. Correr pgTAP y E2E en la rama; probar la exportación con `probar-pwa`; con permiso del usuario, push.
 3. Etapa 2 (resto): "Eliminar todos mis datos" — migración 0012 (`security definer`, solo `auth.uid()`, TOTP reciente comprobado en la base) + pgTAP con dos usuarios. Conserva el usuario y su MFA.
 4. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
@@ -88,7 +88,7 @@
 
 ## Problemas abiertos
 
-- **Visibilidad del repo por confirmar:** GitHub responde 404 sin sesión (2026-12-20), así que parece privado; los documentos dicen público.
+- **Repo público** otra vez (2026-12-20; el usuario lo había puesto privado un tiempo). En repos públicos GitHub puede desactivar los workflows programados tras 60 días sin actividad: revisar Backup y Keep-alive si pasa mucho sin commits.
 - Recordatorio: si el usuario dejó el bloqueo en "Nunca" para pruebas, volver a 5 min antes de usar la app con normalidad.
 
 ## Historial
