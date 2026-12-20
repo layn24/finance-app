@@ -3,15 +3,23 @@
 > Claude Code lee este archivo al iniciar cada sesión y lo actualiza al terminar tareas. Ver reglas en `CLAUDE.md` → "Continuidad entre sesiones".
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
-**Última actualización:** 2026-11-08
-**Fase actual:** Plan terminado (0–11 ✅) + rediseño de la UI ✅ (sin desplegar)
-**Estado:** 🟢 Rediseño «Billete de Sarchí» desplegado (push 2026-11-08) + categorías más usadas en el formulario
+**Última actualización:** 2026-12-20
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ (desplegado). En curso: pendientes de SEGURIDAD §8/§3 en la rama local `chore/pending-work` (sin push)
+**Estado:** 🟢 Rama en verde en local (234 pgTAP, 215 unitarios, 10 E2E). Sin push.
 
 ## Siguiente paso
 
-1. Usuario: revisar en el teléfono: Inicio, registrar un gasto y volver a Inicio (el billete cuenta hacia abajo), las 6 categorías más usadas + "Ver todas", modo oscuro, ícono nuevo (puede requerir reinstalar la PWA).
-2. Opcional: avisos y "Por revisar" usan ámbar de Tailwind (fuera de la paleta cerrada; anterior al rediseño): pasarlos a tokens.
-3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
+1. PR #9 con CI en verde: el usuario lo mergea; luego probar "Eliminar todos mis datos" en producción solo si el usuario quiere (borra sus datos reales: exportar antes). Migración 0012 ya aplicada en la nube (2026-12-20). Falta confirmar que el usuario tiene la clave privada `age`.
+2. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
+
+## Pendientes en curso (2026-12-20)
+
+- [x] Equipo nuevo: Node 22 (scoop `nodejs22`), Supabase CLI 3.7, dependencias e identidad de git local
+- [x] Dependabot integrado (29 npm + 2 acciones) y avisos altos/críticos de `cross-spawn`/Vite corregidos (solo herramientas de desarrollo)
+- [x] Exportación completa en Ajustes (JSON con todas las tablas, CSV de todos los movimientos) y CSV mensual sin tope de 1000 filas — probada con E2E nuevo (`e2e/export.spec.ts`: JSON con las 12 tablas, CSV completo y mensual)
+- [x] WSL 2 + Docker + Chrome funcionando en el equipo nuevo; pgTAP y E2E corridos en la rama; `gh` (scoop) y Supabase CLI con sesión y proyecto enlazado
+- [x] "Eliminar todos mis datos" (Ajustes): migración 0012, pgTAP con dos usuarios (`09_…`), unitarios y E2E con usuario propio (`delete-data.spec.ts`, TOTP real)
+- [ ] modo privado · [ ] tokens de avisos
 
 ## Fase 0 — checklist
 
@@ -20,7 +28,7 @@
 - [x] Proyecto Vercel: `finance-app-tau-lac.vercel.app` (env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`)
 - [x] Node (v24 instalado; CI usa 22) y pnpm (vía `corepack pnpm`, v12)
 - [x] Supabase CLI 3.0.0 (scoop) y Docker Desktop (`%LOCALAPPDATA%\Programs\DockerDesktop`, hay que abrirlo antes de `supabase start`)
-- [x] Google Chrome instalado; Playwright MCP funciona
+- [x] Google Chrome instalado; Playwright MCP funciona (equipo anterior; en el nuevo falta Chrome: winget solo lo instala para toda la máquina)
 
 ## Decisiones tomadas
 
@@ -50,6 +58,7 @@
 - **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
 - **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
+- **Supabase CLI 3.7 en CI y local** (`backup.yml` sigue en 3.0.0): la versión debe coincidir para que el chequeo de tipos generados no falle; 3.7 marca no nulas las columnas agregadas de las vistas.
 - **Fuentes:** Bricolage Grotesque + Atkinson Hyperlegible Next autoalojadas, solo latin + latin-ext (~113 KB). Atkinson no trae ₡: Bricolage va segunda en la pila de texto y pone el ₡ siempre.
 - **Billete:** "Vas justo" con ≥ 80 % usado o gasto > 1,1 × la parte del mes transcurrida; "Te pasaste" si gasto > límite. Sin presupuesto en la moneda: balance del mes en negro carreta + enlace para definirlo.
 - **Archivos:** en Windows `billete.ts` y `Billete.tsx` chocan (mayúsculas): la lógica vive en `billeteState.ts`.
@@ -76,10 +85,13 @@
 - **Transiciones** (pedido del usuario, 2026-11-08; revierte el "un solo momento" del revisor): pantallas entran según su lugar (pestañas en orden, subpantallas desde la derecha, atrás desde la izquierda; escritorio solo sube), listas escalonadas una vez, barras que se llenan, color del billete que se funde. Reducir movimiento: solo fundidos de 150 ms.
 - **Scroll y foco al navegar:** `ScrollRestoration` (pantalla nueva arriba, "atrás" restaura); el foco pasa al título (`h1`) de la pantalla nueva sin mover el scroll. Filtros y cambio de mes usan `preventScrollReset`. Antes el scroll quedaba abajo al cambiar de vista (reportado por el usuario).
 - **Íconos PWA:** se generan de `public/favicon.svg` con `pnpm icons`; al regenerarlos hay que volver a incrustar su origen (`impeccable embed-prompt`).
+- **Eliminar todos mis datos:** el TOTP reciente se comprueba en la base con el claim `amr` del JWT (≤ 5 min); verificado contra Auth local que un `challengeAndVerify` en sesión aal2 renueva ese timestamp. `security definer` porque `email_ingest_log` no admite DELETE del cliente (allow-list en `00_schema_security`). Conserva usuario y MFA; el perfil vuelve a valores por defecto. Lógica en `wipeData.ts` (choque de mayúsculas con `DeleteAllData.tsx` en Windows).
+- **`<dialog>` dispara `close` también al cerrarlo por código:** en flujos de varios pasos, `onCancel` solo debe actuar si ese paso sigue activo (lo atrapó el E2E).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
 
+- **Repo público** otra vez (2026-12-20; el usuario lo había puesto privado un tiempo). En repos públicos GitHub puede desactivar los workflows programados tras 60 días sin actividad: revisar Backup y Keep-alive si pasa mucho sin commits.
 - Recordatorio: si el usuario dejó el bloqueo en "Nunca" para pruebas, volver a 5 min antes de usar la app con normalidad.
 
 ## Historial

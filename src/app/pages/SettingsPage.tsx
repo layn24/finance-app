@@ -2,6 +2,8 @@ import { ChevronRight, Mail, Shapes, Wallet, Wand2 } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { DeleteAllData } from '@/features/settings/DeleteAllData'
+import { ExportData } from '@/features/settings/ExportData'
 import { SecuritySettings } from '@/features/settings/SecuritySettings'
 import { ThemeSelector } from '@/features/settings/ThemeSelector'
 import { LIST_GRID, LIST_ITEM } from '@/lib/layout'
@@ -49,6 +51,24 @@ export function SettingsPage() {
           </CardHeader>
           <CardContent>
             <ThemeSelector />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Tus datos</CardTitle>
+            <CardDescription>Descarga una copia en este dispositivo.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ExportData />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Eliminar datos</CardTitle>
+            <CardDescription>Empieza de cero sin perder tu acceso.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DeleteAllData />
           </CardContent>
         </Card>
       </div>

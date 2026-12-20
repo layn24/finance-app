@@ -109,8 +109,8 @@ Añadir también `<meta name="robots" content="noindex,nofollow">` y `robots.txt
 
 ## 8. Privacidad y tus datos
 
-- Exportar todos los datos (CSV/JSON) desde Ajustes. _Pendiente: hoy hay CSV por mes en Resumen; el respaldo semanal cubre la copia completa._
-- Botón "Eliminar todos mis datos" (con doble confirmación + TOTP). _Pendiente._
+- Exportar todos los datos (CSV/JSON) desde Ajustes. JSON con todas las tablas y CSV de todos los movimientos, generados en el dispositivo y sin cifrar (la app lo advierte).
+- Botón "Eliminar todos mis datos" en Ajustes: doble confirmación + código TOTP nuevo. `delete_all_my_data()` (migración 0012, `security definer` justificado) borra solo filas de `auth.uid()`, exige aal2 y un `totp` de ≤ 5 min en el claim `amr` del JWT (lo firma Auth; el cliente no puede falsificarlo). Conserva el usuario y su MFA; el perfil vuelve a valores por defecto. En el dispositivo vacía la cola offline y la caché. Tests: pgTAP con dos usuarios + E2E.
 - No se guardan cuerpos de correos, ni números completos de tarjeta (solo últimos 4).
 - Retención de `email_ingest_log`: 90 días (job diario `finanzas-retention` con `pg_cron`, migración 0011).
 
@@ -121,11 +121,11 @@ Revisado en la Fase 11 (2026-11-08):
 - [x] Signups desactivados — verificado en producción: `signup` responde 422 `signup_disabled`
 - [x] MFA obligatorio funcionando — aal2 en todas las políticas; E2E con TOTP
 - [x] Tests RLS pasan (usuario B no ve datos de A; `anon` no ve nada) — 216 pgTAP; en producción `anon` recibe 42501
-- [ ] Security Advisor de Supabase sin alertas — revisar en el panel tras las migraciones 0009–0011
+- [x] Security Advisor revisado tras 0011 — solo quedan _Leaked Password Protection_ (requiere Pro) e info de `ingest_rate_limit` sin políticas (intencional)
 - [x] Headers verificados — CSP, HSTS (preload), X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP
 - [x] `service_role` no aparece en el bundle — chequeo en CI
 - [x] Ingesta: firma inválida → 401, replay → 401, duplicado → no inserta — tests Deno + E2E local
-- [ ] Backup generado y restauración probada — restauración probada en local; falta la primera ejecución en la nube (configuración del usuario)
+- [x] Backup generado en la nube y restauración probada en local
 - [x] Cerrar sesión borra caché local — E2E `logout.spec.ts`
 
-Pendientes conocidos fuera del checklist: exportación completa y "Eliminar todos mis datos" (§8), modo privado y desbloqueo con WebAuthn (§3).
+Pendientes conocidos fuera del checklist: modo privado y desbloqueo con WebAuthn (§3).

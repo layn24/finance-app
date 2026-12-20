@@ -9,8 +9,9 @@ export default async function globalSetup(): Promise<void> {
   const run = Date.now().toString(36)
   const main = await createUser(env, `e2e-${run}@example.test`)
   const logout = await createUser(env, `e2e-logout-${run}@example.test`)
+  const wipe = await createUser(env, `e2e-wipe-${run}@example.test`)
   mkdirSync(dirname(STATE_FILE), { recursive: true })
-  writeFileSync(STATE_FILE, JSON.stringify({ main, logout }))
+  writeFileSync(STATE_FILE, JSON.stringify({ main, logout, wipe }))
 }
 
 async function call(url: string, init: RequestInit): Promise<Record<string, unknown>> {

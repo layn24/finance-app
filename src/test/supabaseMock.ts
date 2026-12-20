@@ -16,13 +16,14 @@ export const writes: { table: string; op: string; payload?: unknown }[] = []
 /**
  * Chainable PostgREST-like builder; awaiting yields the table rows. Only `eq` filters apply,
  * and only to rows that have that column (fixtures can omit columns they don't care about);
- * every other filter is ignored.
+ * `range` pages the rows; every other filter is ignored.
  */
 function builder(table: string) {
   let op = 'select'
   let single = false
   let counting = false
   const eqs: [string, unknown][] = []
+  let range: [number, number] | null = null
   const b: Record<string, unknown> = {}
   b.select = (_cols?: string, opts?: { count?: string }) => {
     counting = Boolean(opts?.count)
@@ -32,20 +33,11 @@ function builder(table: string) {
     eqs.push([column, value])
     return b
   }
-  for (const m of [
-    'neq',
-    'or',
-    'in',
-    'is',
-    'not',
-    'order',
-    'range',
-    'limit',
-    'gte',
-    'gt',
-    'lte',
-    'lt',
-  ]) {
+  b.range = (from: number, to: number) => {
+    range = [from, to]
+    return b
+  }
+  for (const m of ['neq', 'or', 'in', 'is', 'not', 'order', 'limit', 'gte', 'gt', 'lte', 'lt']) {
     b[m] = () => b
   }
   b.maybeSingle = () => {
@@ -71,7 +63,14 @@ function builder(table: string) {
         op === 'select'
           ? counting
             ? { data: null, count: rows.length, error: null }
-            : { data: single ? (rows[0] ?? null) : rows, error: null }
+            : {
+                data: single
+                  ? (rows[0] ?? null)
+                  : range
+                    ? rows.slice(range[0], range[1] + 1)
+                    : rows,
+                error: null,
+              }
           : { data: null, error: null },
       ),
     )

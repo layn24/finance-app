@@ -21,9 +21,11 @@ interface Props {
   /** Returns an error message to show, or null on success. */
   onSubmit: (code: string) => Promise<string | null>
   disabled?: boolean
+  /** Red submit button, for a code that confirms an irreversible action. */
+  destructive?: boolean
 }
 
-export function TotpCodeForm({ submitLabel, onSubmit, disabled }: Props) {
+export function TotpCodeForm({ submitLabel, onSubmit, disabled, destructive }: Props) {
   const id = useId()
   const [serverError, setServerError] = useState<string | null>(null)
   const {
@@ -68,7 +70,12 @@ export function TotpCodeForm({ submitLabel, onSubmit, disabled }: Props) {
           {serverError}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={disabled || isSubmitting}>
+      <Button
+        type="submit"
+        size="lg"
+        variant={destructive ? 'destructive' : 'default'}
+        disabled={disabled || isSubmitting}
+      >
         {isSubmitting && <LoaderCircle className="animate-spin" aria-hidden />}
         {submitLabel}
       </Button>

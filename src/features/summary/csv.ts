@@ -22,8 +22,8 @@ const KIND: Record<TxLike['kind'], string> = {
 }
 const STATUS: Record<string, string> = { confirmed: 'Confirmado', pending_review: 'Por revisar' }
 
-/** CSV of a month's movements. Expenses are negative so a spreadsheet SUM gives the balance. */
-export function buildMonthCsv(
+/** CSV of movements. Expenses are negative so a spreadsheet SUM gives the balance. */
+export function buildTransactionsCsv(
   rows: TxLike[],
   accounts: { id: string; name: string }[],
   categories: { id: string; name: string }[],

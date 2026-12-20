@@ -24,6 +24,7 @@ import { useCategories } from '@/features/categories/api'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
 import { TransactionRow } from '@/features/transactions/TransactionRow'
 import { addMonths, formatMonth, monthKey, parseMonthParam, toLocalDateKey } from '@/lib/dates'
+import { downloadText } from '@/lib/download'
 import { CURRENCIES, formatMoney, formatMoneyHeadline, type Currency } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import {
@@ -34,7 +35,7 @@ import {
   useTrendData,
 } from './api'
 import { CategoryRanking } from './CategoryRanking'
-import { buildMonthCsv } from './csv'
+import { buildTransactionsCsv } from './csv'
 import {
   compareToPreviousMonth,
   monthsEndingAt,
@@ -488,13 +489,8 @@ function ExportButton({ month }: { month: string }) {
           setError(false)
           try {
             const rows = await fetchMonthTransactions(month)
-            const csv = buildMonthCsv(rows, accounts.data ?? [], categories.data ?? [])
-            const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-            const a = document.createElement('a')
-            a.href = url
-            a.download = `movimientos-${month.slice(0, 7)}.csv`
-            a.click()
-            URL.revokeObjectURL(url)
+            const csv = buildTransactionsCsv(rows, accounts.data ?? [], categories.data ?? [])
+            downloadText(`movimientos-${month.slice(0, 7)}.csv`, csv, 'text/csv')
           } catch {
             setError(true)
           } finally {

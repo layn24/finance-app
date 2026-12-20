@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { addMonths } from '@/lib/dates'
+import { fetchAll } from '@/lib/fetchAll'
 import type { Currency } from '@/lib/money'
 import { supabase } from '@/lib/supabase'
 
@@ -101,15 +102,17 @@ export function useRecentTransactions(month: string, currency?: Currency, limit 
 }
 
 /** Every movement of the month for the CSV export (fetched on demand). */
-export async function fetchMonthTransactions(month: string) {
+export function fetchMonthTransactions(month: string) {
   const { from, to } = monthBounds(month)
-  const { data, error } = await supabase
-    .from('transactions')
-    .select(TX_COLUMNS)
-    .neq('status', 'discarded')
-    .gte('occurred_at', from)
-    .lt('occurred_at', to)
-    .order('occurred_at')
-  if (error) throw error
-  return data
+  return fetchAll((first, last) =>
+    supabase
+      .from('transactions')
+      .select(TX_COLUMNS)
+      .neq('status', 'discarded')
+      .gte('occurred_at', from)
+      .lt('occurred_at', to)
+      .order('occurred_at')
+      .order('id')
+      .range(first, last),
+  )
 }
