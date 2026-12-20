@@ -22,7 +22,11 @@ dice dónde hacer clic y qué deberías ver al final.
    scoop install rage
    rage-keygen -o finanzas-backup-key.txt
    ```
-2. ✅ Debe verse una línea `Public key: age1...` (62 caracteres).
+   Si PowerShell bloquea `scoop` ("running scripts is disabled"), usa `scoop.cmd install rage`
+   o, una sola vez, `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+2. ✅ Debe verse una línea `Public key: age1pq1...` (clave post-cuántica, ~1960 caracteres;
+   `rage` ≥ 0.13 la genera por defecto). CI la usa con `age` v1.4.0 (`backup.yml`); el `age`
+   de `apt` en Ubuntu es demasiado viejo para ella.
 3. Pega esa clave **pública** en `scripts/backup/age-recipients.txt` (una por línea, puede ir
    al repo) y haz commit + push.
 4. Guarda `finanzas-backup-key.txt` (clave **privada**) en tu gestor de contraseñas **y** en

@@ -17,6 +17,7 @@ concurrency:
 env:
   BACKUP_REPO: layn24/finance-backups
   KEEP: 12 # weekly backups kept in the private repo
+  AGE_VERSION: v1.4.0
 
 jobs:
   backup:
@@ -33,7 +34,19 @@ jobs:
         with:
           version: 3.0.0
 
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+      # Official age release pinned by SHA-256: Ubuntu's apt age is older than 1.3 and can't
+      # encrypt to post-quantum (age1pq1…) recipients.
+      - name: Install age ${{ env.AGE_VERSION }}
+        env:
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          tarball="age-${AGE_VERSION}-linux-amd64.tar.gz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/FiloSottile/age/releases/download/${AGE_VERSION}/${tarball}"
+          echo "${AGE_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/age/age" /usr/local/bin/age
+          age --version
 
       - name: Dump and encrypt
         id: dump
