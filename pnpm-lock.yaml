@@ -173,8 +173,8 @@ importers:
         specifier: 5.3.2
         version: 5.3.2
       '@hookform/resolvers':
-        specifier: ^7.0.21
-        version: 7.0.21(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+        specifier: ^7.0.22
+        version: 7.0.22(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
       '@radix-ui/react-slot':
         specifier: ^1.5.3
         version: 1.5.3(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -182,8 +182,8 @@ importers:
         specifier: ^2.120.1
         version: 2.120.1
       '@tanstack/react-query':
-        specifier: ^5.108.7
-        version: 5.108.7(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^5.108.8
+        version: 5.108.8(@types/react@19.3.4)(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -191,8 +191,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       lucide-react:
-        specifier: ^1.93.0
-        version: 1.93.0(@types/react@19.3.4)(react@19.3.1)
+        specifier: ^1.94.0
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -881,8 +881,8 @@ packages:
   '@fontsource-variable/bricolage-grotesque@5.3.2':
     resolution: {integrity: sha512-Q4zdPkiFwxUc4xSvYU5fUrmBErcyiB/Il1ovE91Esz5GG/IzVHRK5GJsYmc/TINqlWnoM8UVqJkpjP7x2awYIQ==}
 
-  '@hookform/resolvers@7.0.21':
-    resolution: {integrity: sha512-QVKkPu7XL1a+OmTy6+83aDB2wKEO2/MZQtsleqImpQ396sGAPGg9TGnM2oz8H7FJhRdHIsMzpMAvZUAV+keWqg==}
+  '@hookform/resolvers@7.0.22':
+    resolution: {integrity: sha512-Wmto+c1F6cpP1NUfGImUqFczpZDvUgpoE7HHXTNDfWVLheLFcoEiXfqC3OQ5YCXyYrBY9I1Sv/N/RXNNTfjCHg==}
     peerDependencies:
       '@standard-schema/spec': ^1.0.0
       '@vinejs/vine': ^2.0.0 || ^3.0.0 || ^4.0.0
@@ -1663,11 +1663,11 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tanstack/query-core@5.108.7':
-    resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
+  '@tanstack/query-core@5.108.8':
+    resolution: {integrity: sha512-oApytzRNEEVTo+dA+a0vWyhFyQ5ohCo/4en6mSbm6pAdfB1jt2UAlIndfQXdaIyiup9RC8c5kd7UoRzQqQWUkQ==}
 
-  '@tanstack/react-query@5.108.7':
-    resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
+  '@tanstack/react-query@5.108.8':
+    resolution: {integrity: sha512-SR6awJE2mGumbo3n2qRa77YNYkMAczyeuDPuHPhnXGZNb5V48zEz2w2i9Lk9vXFwqNU6IAuOnkSGC8ytft5erg==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -2782,8 +2782,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.93.0:
-    resolution: {integrity: sha512-/G3G0jHhAYLAvx693YoDupWHSZlheTIF66t25dnhxi8vfd2DrT6DcsuF1toZyst6iQLLGDp15Q6PKDb7tdwoyQ==}
+  lucide-react@1.94.0:
+    resolution: {integrity: sha512-24k8ZpNKUwjFWDVjNwywaE6Do7tWZNidqAk2oRWxvRd8u6xVOnmrcqUHpnwAJey76Kv3HHGZb0F/doLvuunJSQ==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -4348,7 +4348,7 @@ snapshots:
 
   '@fontsource-variable/bricolage-grotesque@5.3.2': {}
 
-  '@hookform/resolvers@7.0.21(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
+  '@hookform/resolvers@7.0.22(@standard-schema/spec@1.1.0)(ajv@8.20.0)(react-hook-form@7.93.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
       react-hook-form: 7.93.0(@types/react@19.3.4)(react@19.3.1)
@@ -4841,11 +4841,11 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.4(@types/node@26.6.12)(jiti@2.7.0)(terser@5.51.4)
 
-  '@tanstack/query-core@5.108.7': {}
+  '@tanstack/query-core@5.108.8': {}
 
-  '@tanstack/react-query@5.108.7(@types/react@19.3.4)(react@19.3.1)':
+  '@tanstack/react-query@5.108.8(@types/react@19.3.4)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.7
+      '@tanstack/query-core': 5.108.8
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -6016,7 +6016,7 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.93.0(@types/react@19.3.4)(react@19.3.1):
+  lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
