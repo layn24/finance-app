@@ -217,7 +217,7 @@ function LoanCard({ loan }: { loan: LoanBalance }) {
           <p
             className={cn(
               'flex items-start gap-1.5 text-sm',
-              overdue ? 'font-medium text-amber-700 dark:text-amber-400' : 'text-foreground',
+              overdue ? 'font-medium text-warning-ink' : 'text-foreground',
             )}
           >
             <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />

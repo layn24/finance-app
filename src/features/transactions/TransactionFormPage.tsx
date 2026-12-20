@@ -452,7 +452,7 @@ function TransactionForm({
               {missingCurrency ? (
                 <div
                   role="alert"
-                  className="flex flex-col gap-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
+                  className="flex flex-col gap-3 rounded-xl border border-warning-border bg-warning-surface p-4 text-warning-surface-foreground"
                 >
                   <div className="flex gap-2">
                     <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />

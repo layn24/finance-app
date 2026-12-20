@@ -16,7 +16,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="mb-3 flex items-start gap-2 rounded-xl border border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
+      className="mb-3 flex items-start gap-2 rounded-xl border border-warning-border bg-warning-surface px-3 py-2 text-sm text-warning-surface-foreground"
     >
       {online ? (
         <CloudUpload className="mt-0.5 size-4 shrink-0" aria-hidden />

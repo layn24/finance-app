@@ -63,7 +63,7 @@ export function TransactionRow({ tx, accounts, categories, selection }: Props) {
           {amount}
         </span>
         {tx.status === 'pending_review' && (
-          <span className="rounded-full bg-amber-100 px-2 text-xs font-medium text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">
+          <span className="rounded-full bg-warning-muted px-2 text-xs font-medium text-warning-muted-foreground">
             Por revisar
           </span>
         )}

@@ -4,13 +4,14 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-12-20
-**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ (PR #9 mergeado, 0012 en la nube). En curso: clave nueva de backup (PR #11)
-**Estado:** 🟢 CI en verde; backup con la clave nueva probado desde la rama
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (modo privado y tokens de avisos, rama `feat/private-mode` sobre la de PR #11)
+**Estado:** 🟢 En verde en local (219 unitarios, 11 E2E con Chrome)
 
 ## Siguiente paso
 
 1. Usuario: mergear PR #11 **antes del domingo** (el backup programado corre desde `main`, que aún tiene la clave vieja) y probar que descifra el backup nuevo con su clave privada.
-2. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
+2. Con permiso del usuario: push de `feat/private-mode` y PR (tras mergear #11 solo muestra sus propios cambios).
+3. Opcional: desbloqueo con huella (WebAuthn). TWA descartado por ahora.
 
 ## Pendientes en curso (2026-12-20)
 
@@ -19,7 +20,8 @@
 - [x] Exportación completa en Ajustes (JSON con todas las tablas, CSV de todos los movimientos) y CSV mensual sin tope de 1000 filas — probada con E2E nuevo (`e2e/export.spec.ts`: JSON con las 12 tablas, CSV completo y mensual)
 - [x] WSL 2 + Docker + Chrome funcionando en el equipo nuevo; pgTAP y E2E corridos en la rama; `gh` (scoop) y Supabase CLI con sesión y proyecto enlazado
 - [x] "Eliminar todos mis datos" (Ajustes): migración 0012, pgTAP con dos usuarios (`09_…`), unitarios y E2E con usuario propio (`delete-data.spec.ts`, TOTP real)
-- [ ] modo privado · [ ] tokens de avisos
+- [x] Modo privado: `₡ ••••` en todos los montos (formateadores + eje del gráfico), ojo en el encabezado (30 s), interruptor en Ajustes → Seguridad; unitarios + E2E `private-mode.spec.ts`
+- [x] Avisos ámbar → tokens `--warning-*` (9 archivos, sin `amber-` en `src`); colores medidos iguales a los anteriores en claro y oscuro; documentado en DESIGN.md
 
 ## Fase 0 — checklist
 
@@ -88,6 +90,7 @@
 - **Íconos PWA:** se generan de `public/favicon.svg` con `pnpm icons`; al regenerarlos hay que volver a incrustar su origen (`impeccable embed-prompt`).
 - **Eliminar todos mis datos:** el TOTP reciente se comprueba en la base con el claim `amr` del JWT (≤ 5 min); verificado contra Auth local que un `challengeAndVerify` en sesión aal2 renueva ese timestamp. `security definer` porque `email_ingest_log` no admite DELETE del cliente (allow-list en `00_schema_security`). Conserva usuario y MFA; el perfil vuelve a valores por defecto. Lógica en `wipeData.ts` (choque de mayúsculas con `DeleteAllData.tsx` en Windows).
 - **`<dialog>` dispara `close` también al cerrarlo por código:** en flujos de varios pasos, `onCancel` solo debe actuar si ese paso sigue activo (lo atrapó el E2E).
+- **Modo privado en un solo lugar:** `formatMoney`/`formatMoneyHeadline`/`formatForeign` leen `amountsHidden()` (`src/lib/privacy.ts`), así nada nuevo se escapa; las rutas pasan por `PrivacyAware` porque los `element` de React Router son objetos estables y React no re-renderizaría las pantallas (sin remontar: no se pierde lo escrito). Lo que formatee dinero con `Intl` propio debe enmascarar aparte (hoy solo el eje de `TrendChart`).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
