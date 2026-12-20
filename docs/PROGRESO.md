@@ -4,12 +4,12 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-12-20
-**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ (desplegado). En curso: pendientes de SEGURIDAD §8/§3 en la rama local `chore/pending-work` (sin push)
-**Estado:** 🟢 Rama en verde en local (234 pgTAP, 215 unitarios, 10 E2E). Sin push.
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ (PR #9 mergeado, 0012 en la nube). En curso: clave nueva de backup (PR #11)
+**Estado:** 🟢 CI en verde; backup con la clave nueva probado desde la rama
 
 ## Siguiente paso
 
-1. PR #9 con CI en verde: el usuario lo mergea; luego probar "Eliminar todos mis datos" en producción solo si el usuario quiere (borra sus datos reales: exportar antes). Migración 0012 ya aplicada en la nube (2026-12-20). Falta confirmar que el usuario tiene la clave privada `age`.
+1. Usuario: mergear PR #11 **antes del domingo** (el backup programado corre desde `main`, que aún tiene la clave vieja) y probar que descifra el backup nuevo con su clave privada.
 2. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
 
 ## Pendientes en curso (2026-12-20)
@@ -58,6 +58,7 @@
 - **Rollover de un mes:** lo no gastado del mes anterior (si ese mes tenía presupuesto) se suma; sin arrastre encadenado ni negativo. Simple y predecible.
 - **Búsqueda:** el texto se sanea (sin `,()*%_"':\`) antes de ir dentro de `or=(...)` de PostgREST; los ids de filtros se validan como UUID.
 - **TypeScript 6.0** (no 7): typescript-eslint aún no soporta TS 7.
+- **Clave `age` nueva (2026-12-20):** la privada anterior se perdió; los 7 backups viejos eran ilegibles y se borraron (historial de `finance-backups` reiniciado, deploy key intacta). La nueva es post-cuántica (`age1pq1…`, `rage` 0.13); CI instala `age` v1.4.0 fijado por SHA-256 porque el de `apt` no la soporta. La privada solo en el gestor de contraseñas + USB del usuario.
 - **Supabase CLI 3.7 en CI y local** (`backup.yml` sigue en 3.0.0): la versión debe coincidir para que el chequeo de tipos generados no falle; 3.7 marca no nulas las columnas agregadas de las vistas.
 - **Fuentes:** Bricolage Grotesque + Atkinson Hyperlegible Next autoalojadas, solo latin + latin-ext (~113 KB). Atkinson no trae ₡: Bricolage va segunda en la pila de texto y pone el ₡ siempre.
 - **Billete:** "Vas justo" con ≥ 80 % usado o gasto > 1,1 × la parte del mes transcurrida; "Te pasaste" si gasto > límite. Sin presupuesto en la moneda: balance del mes en negro carreta + enlace para definirlo.
