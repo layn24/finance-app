@@ -111,6 +111,13 @@ export async function removeQueued(id: string): Promise<void> {
   await refreshQueue()
 }
 
+/** Drops every queued movement (after "Eliminar todos mis datos": nothing may sync back). */
+export async function clearQueue(): Promise<void> {
+  const items = await backend.all().catch(() => [])
+  await Promise.all(items.map((item) => backend.remove(item.id)))
+  await refreshQueue()
+}
+
 export function useQueuedTransactions(): QueuedTx[] {
   return useSyncExternalStore(
     (l) => {

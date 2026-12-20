@@ -5,14 +5,13 @@
 
 **Última actualización:** 2026-12-20
 **Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ (desplegado). En curso: pendientes de SEGURIDAD §8/§3 en la rama local `chore/pending-work` (sin push)
-**Estado:** 🟢 Rama en verde en local (216 pgTAP, 211 unitarios, 9 E2E). Sin push.
+**Estado:** 🟢 Rama en verde en local (234 pgTAP, 215 unitarios, 10 E2E). Sin push.
 
 ## Siguiente paso
 
-1. Con permiso del usuario: push de `chore/pending-work` y PR. Falta confirmar que el usuario tiene la clave privada `age`.
+1. Con permiso del usuario: push de `chore/pending-work` y PR. **Antes de desplegar**: aplicar la migración 0012 en la nube (`supabase db push --remote`; migraciones primero, código después). Falta confirmar que el usuario tiene la clave privada `age`.
 2. Usuario (opcional): instalar Google Chrome (instalación de máquina, requiere admin) para el MCP `playwright`; mientras tanto E2E local con `E2E_BUNDLED_CHROMIUM=1`.
-3. Etapa 2 (resto): "Eliminar todos mis datos" — migración 0012 (`security definer`, solo `auth.uid()`, TOTP reciente comprobado en la base) + pgTAP con dos usuarios. Conserva el usuario y su MFA.
-4. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
+3. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
 
 ## Pendientes en curso (2026-12-20)
 
@@ -20,7 +19,8 @@
 - [x] Dependabot integrado (29 npm + 2 acciones) y avisos altos/críticos de `cross-spawn`/Vite corregidos (solo herramientas de desarrollo)
 - [x] Exportación completa en Ajustes (JSON con todas las tablas, CSV de todos los movimientos) y CSV mensual sin tope de 1000 filas — probada con E2E nuevo (`e2e/export.spec.ts`: JSON con las 12 tablas, CSV completo y mensual)
 - [x] WSL 2 + Docker funcionando en el equipo nuevo; pgTAP y E2E corridos en la rama
-- [ ] "Eliminar todos mis datos" · [ ] modo privado · [ ] tokens de avisos
+- [x] "Eliminar todos mis datos" (Ajustes): migración 0012, pgTAP con dos usuarios (`09_…`), unitarios y E2E con usuario propio (`delete-data.spec.ts`, TOTP real)
+- [ ] modo privado · [ ] tokens de avisos
 
 ## Fase 0 — checklist
 
@@ -85,6 +85,8 @@
 - **Transiciones** (pedido del usuario, 2026-11-08; revierte el "un solo momento" del revisor): pantallas entran según su lugar (pestañas en orden, subpantallas desde la derecha, atrás desde la izquierda; escritorio solo sube), listas escalonadas una vez, barras que se llenan, color del billete que se funde. Reducir movimiento: solo fundidos de 150 ms.
 - **Scroll y foco al navegar:** `ScrollRestoration` (pantalla nueva arriba, "atrás" restaura); el foco pasa al título (`h1`) de la pantalla nueva sin mover el scroll. Filtros y cambio de mes usan `preventScrollReset`. Antes el scroll quedaba abajo al cambiar de vista (reportado por el usuario).
 - **Íconos PWA:** se generan de `public/favicon.svg` con `pnpm icons`; al regenerarlos hay que volver a incrustar su origen (`impeccable embed-prompt`).
+- **Eliminar todos mis datos:** el TOTP reciente se comprueba en la base con el claim `amr` del JWT (≤ 5 min); verificado contra Auth local que un `challengeAndVerify` en sesión aal2 renueva ese timestamp. `security definer` porque `email_ingest_log` no admite DELETE del cliente (allow-list en `00_schema_security`). Conserva usuario y MFA; el perfil vuelve a valores por defecto. Lógica en `wipeData.ts` (choque de mayúsculas con `DeleteAllData.tsx` en Windows).
+- **`<dialog>` dispara `close` también al cerrarlo por código:** en flujos de varios pasos, `onCancel` solo debe actuar si ese paso sigue activo (lo atrapó el E2E).
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos

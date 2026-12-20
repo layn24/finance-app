@@ -332,7 +332,7 @@ isOneToOne: false
                   ]
                 },"v_budget_progress": {
                   Row: {
-                    "budget_id": string,"budget_minor": number,"carry_minor": number | null,"category_id": string,"currency": Database["public"]['Enums']["currency_code"],"month": string,"rollover": boolean,"spent_minor": number | null,"user_id": string
+                    "budget_id": string,"budget_minor": number,"carry_minor": number | null,"category_id": string,"currency": Database["public"]['Enums']["currency_code"],"month": string,"rollover": boolean,"spent_minor": number,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -346,7 +346,7 @@ isOneToOne: false
                   ]
                 },"v_category_spend": {
                   Row: {
-                    "category_id": string | null,"currency": Database["public"]['Enums']["currency_code"],"month": string | null,"spent_minor": number | null,"tx_count": number | null,"user_id": string
+                    "category_id": string | null,"currency": Database["public"]['Enums']["currency_code"],"month": string | null,"spent_minor": number | null,"tx_count": number,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -360,7 +360,7 @@ isOneToOne: false
                   ]
                 },"v_daily_summary": {
                   Row: {
-                    "currency": Database["public"]['Enums']["currency_code"],"day": string | null,"expense_minor": number | null,"income_minor": number | null,"user_id": string
+                    "currency": Database["public"]['Enums']["currency_code"],"day": string | null,"expense_minor": number,"income_minor": number,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -368,7 +368,7 @@ isOneToOne: false
                   ]
                 },"v_loan_balance": {
                   Row: {
-                    "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"due_date": string | null,"installment_minor": number | null,"last_payment_at": string | null,"loan_id": string,"note": string | null,"outstanding_minor": number | null,"paid_fees_minor": number | null,"paid_interest_minor": number | null,"paid_principal_minor": number | null,"payment_day": number | null,"payments_count": number | null,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"user_id": string
+                    "annual_rate_bps": number,"counterparty": string,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"direction": Database["public"]['Enums']["loan_direction"],"due_date": string | null,"installment_minor": number | null,"last_payment_at": string | null,"loan_id": string,"note": string | null,"outstanding_minor": number | null,"paid_fees_minor": number,"paid_interest_minor": number,"paid_principal_minor": number,"payment_day": number | null,"payments_count": number,"principal_minor": number,"start_date": string,"status": Database["public"]['Enums']["loan_status"],"term_months": number | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -376,7 +376,7 @@ isOneToOne: false
                   ]
                 },"v_monthly_summary": {
                   Row: {
-                    "currency": Database["public"]['Enums']["currency_code"],"expense_minor": number | null,"income_minor": number | null,"month": string | null,"user_id": string
+                    "currency": Database["public"]['Enums']["currency_code"],"expense_minor": number,"income_minor": number,"month": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -384,7 +384,7 @@ isOneToOne: false
                   ]
                 },"v_savings_progress": {
                   Row: {
-                    "account_id": string | null,"archived": boolean,"color": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"goal_id": string,"icon": string | null,"last_movement_at": string | null,"name": string,"saved_minor": number | null,"target_date": string | null,"target_minor": number,"user_id": string
+                    "account_id": string | null,"archived": boolean,"color": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"goal_id": string,"icon": string | null,"last_movement_at": string | null,"name": string,"saved_minor": number,"target_date": string | null,"target_minor": number,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -405,8 +405,14 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "delete_loan_payment":
+            "delete_all_my_data":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"delete_loan_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
+                           },
+"has_recent_totp":
+{ Args: { "max_age_seconds"?: number }; Returns: boolean
                            },
 "ingest_rate_cleanup":
 { Args: Record<PropertyKey, never>; Returns: undefined

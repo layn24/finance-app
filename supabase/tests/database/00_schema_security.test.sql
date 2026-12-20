@@ -123,8 +123,10 @@ select is(
     select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.prosecdef order by 1
   ),
-  array['handle_new_user']::text[],
-  'la única función security definer es handle_new_user'
+  -- delete_all_my_data (0012): borra email_ingest_log, que authenticated no puede tocar; solo
+  -- actúa sobre auth.uid() y exige aal2 + TOTP reciente (ver 09_delete_all_my_data).
+  array['delete_all_my_data', 'handle_new_user']::text[],
+  'security definer solo en handle_new_user y delete_all_my_data (justificadas)'
 );
 
 select is(

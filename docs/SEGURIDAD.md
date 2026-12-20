@@ -110,7 +110,7 @@ Añadir también `<meta name="robots" content="noindex,nofollow">` y `robots.txt
 ## 8. Privacidad y tus datos
 
 - Exportar todos los datos (CSV/JSON) desde Ajustes. JSON con todas las tablas y CSV de todos los movimientos, generados en el dispositivo y sin cifrar (la app lo advierte).
-- Botón "Eliminar todos mis datos" (con doble confirmación + TOTP). _Pendiente._
+- Botón "Eliminar todos mis datos" en Ajustes: doble confirmación + código TOTP nuevo. `delete_all_my_data()` (migración 0012, `security definer` justificado) borra solo filas de `auth.uid()`, exige aal2 y un `totp` de ≤ 5 min en el claim `amr` del JWT (lo firma Auth; el cliente no puede falsificarlo). Conserva el usuario y su MFA; el perfil vuelve a valores por defecto. En el dispositivo vacía la cola offline y la caché. Tests: pgTAP con dos usuarios + E2E.
 - No se guardan cuerpos de correos, ni números completos de tarjeta (solo últimos 4).
 - Retención de `email_ingest_log`: 90 días (job diario `finanzas-retention` con `pg_cron`, migración 0011).
 
@@ -128,4 +128,4 @@ Revisado en la Fase 11 (2026-11-08):
 - [x] Backup generado en la nube y restauración probada en local
 - [x] Cerrar sesión borra caché local — E2E `logout.spec.ts`
 
-Pendientes conocidos fuera del checklist: "Eliminar todos mis datos" (§8), modo privado y desbloqueo con WebAuthn (§3).
+Pendientes conocidos fuera del checklist: modo privado y desbloqueo con WebAuthn (§3).
