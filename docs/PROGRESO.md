@@ -3,15 +3,23 @@
 > Claude Code lee este archivo al iniciar cada sesión y lo actualiza al terminar tareas. Ver reglas en `CLAUDE.md` → "Continuidad entre sesiones".
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
-**Última actualización:** 2026-11-08
-**Fase actual:** Plan terminado (0–11 ✅) + rediseño de la UI ✅ (sin desplegar)
-**Estado:** 🟢 Rediseño «Billete de Sarchí» desplegado (push 2026-11-08) + categorías más usadas en el formulario
+**Última actualización:** 2026-12-20
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ (desplegado). En curso: pendientes de SEGURIDAD §8/§3 en la rama local `chore/pending-work` (sin push)
+**Estado:** 🟡 Equipo nuevo: faltan WSL 2 y Docker para correr pgTAP y E2E
 
 ## Siguiente paso
 
-1. Usuario: revisar en el teléfono: Inicio, registrar un gasto y volver a Inicio (el billete cuenta hacia abajo), las 6 categorías más usadas + "Ver todas", modo oscuro, ícono nuevo (puede requerir reinstalar la PWA).
-2. Opcional: avisos y "Por revisar" usan ámbar de Tailwind (fuera de la paleta cerrada; anterior al rediseño): pasarlos a tokens.
-3. Pendientes opcionales de SEGURIDAD §8/§3: exportación completa, "Eliminar todos mis datos", modo privado, WebAuthn; TWA (opcional del plan).
+1. Usuario: instalar WSL 2 y Docker Desktop (administrador + reinicio) y confirmar en GitHub → Actions que Backup y Keep-alive siguen en verde. Reiniciar Claude Code para que conecte el MCP de Playwright.
+2. Correr pgTAP y E2E en la rama; probar la exportación con `probar-pwa`; con permiso del usuario, push.
+3. Etapa 2 (resto): "Eliminar todos mis datos" — migración 0012 (`security definer`, solo `auth.uid()`, TOTP reciente comprobado en la base) + pgTAP con dos usuarios. Conserva el usuario y su MFA.
+4. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
+
+## Pendientes en curso (2026-12-20)
+
+- [x] Equipo nuevo: Node 22 (scoop `nodejs22`), Supabase CLI 3.7, dependencias e identidad de git local
+- [x] Dependabot integrado (29 npm + 2 acciones) y avisos altos/críticos de `cross-spawn`/Vite corregidos (solo herramientas de desarrollo)
+- [x] Exportación completa en Ajustes (JSON con todas las tablas, CSV de todos los movimientos) y CSV mensual sin tope de 1000 filas — falta probarla en navegador
+- [ ] "Eliminar todos mis datos" · [ ] modo privado · [ ] tokens de avisos
 
 ## Fase 0 — checklist
 
@@ -80,6 +88,7 @@
 
 ## Problemas abiertos
 
+- **Visibilidad del repo por confirmar:** GitHub responde 404 sin sesión (2026-12-20), así que parece privado; los documentos dicen público.
 - Recordatorio: si el usuario dejó el bloqueo en "Nunca" para pruebas, volver a 5 min antes de usar la app con normalidad.
 
 ## Historial
