@@ -13,8 +13,10 @@ const android = {
   ...devices['Pixel 7'],
   locale: 'es-CR',
   timezoneId: 'America/Costa_Rica',
-  // Locally reuse the installed Chrome; CI installs Playwright's Chromium.
-  ...(CI ? {} : { channel: 'chrome' }),
+  // Locally reuse the installed Chrome; CI installs Playwright's Chromium. Without Chrome
+  // (it needs admin rights on Windows), set E2E_BUNDLED_CHROMIUM=1 after
+  // `pnpm exec playwright install chromium`.
+  ...(CI || process.env.E2E_BUNDLED_CHROMIUM ? {} : { channel: 'chrome' }),
 }
 
 export default defineConfig({

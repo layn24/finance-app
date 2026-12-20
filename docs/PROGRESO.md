@@ -5,12 +5,12 @@
 
 **Última actualización:** 2026-12-20
 **Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ (desplegado). En curso: pendientes de SEGURIDAD §8/§3 en la rama local `chore/pending-work` (sin push)
-**Estado:** 🟡 Equipo nuevo: faltan WSL 2 y Docker para correr pgTAP y E2E
+**Estado:** 🟢 Rama en verde en local (216 pgTAP, 211 unitarios, 9 E2E). Sin push.
 
 ## Siguiente paso
 
-1. Usuario: instalar WSL 2 (reinicio en curso el 2026-12-20) y Docker Desktop. Backup y Keep-alive en verde (confirmado por el usuario). Falta confirmar que tiene la clave privada `age`.
-2. Correr pgTAP y E2E en la rama; probar la exportación con `probar-pwa`; con permiso del usuario, push.
+1. Con permiso del usuario: push de `chore/pending-work` y PR. Falta confirmar que el usuario tiene la clave privada `age`.
+2. Usuario (opcional): instalar Google Chrome (instalación de máquina, requiere admin) para el MCP `playwright`; mientras tanto E2E local con `E2E_BUNDLED_CHROMIUM=1`.
 3. Etapa 2 (resto): "Eliminar todos mis datos" — migración 0012 (`security definer`, solo `auth.uid()`, TOTP reciente comprobado en la base) + pgTAP con dos usuarios. Conserva el usuario y su MFA.
 4. Etapa 3: modo privado (ocultar montos) y avisos ámbar (9 archivos) a tokens. Opcional después: WebAuthn. TWA descartado por ahora.
 
@@ -18,7 +18,8 @@
 
 - [x] Equipo nuevo: Node 22 (scoop `nodejs22`), Supabase CLI 3.7, dependencias e identidad de git local
 - [x] Dependabot integrado (29 npm + 2 acciones) y avisos altos/críticos de `cross-spawn`/Vite corregidos (solo herramientas de desarrollo)
-- [x] Exportación completa en Ajustes (JSON con todas las tablas, CSV de todos los movimientos) y CSV mensual sin tope de 1000 filas — falta probarla en navegador
+- [x] Exportación completa en Ajustes (JSON con todas las tablas, CSV de todos los movimientos) y CSV mensual sin tope de 1000 filas — probada con E2E nuevo (`e2e/export.spec.ts`: JSON con las 12 tablas, CSV completo y mensual)
+- [x] WSL 2 + Docker funcionando en el equipo nuevo; pgTAP y E2E corridos en la rama
 - [ ] "Eliminar todos mis datos" · [ ] modo privado · [ ] tokens de avisos
 
 ## Fase 0 — checklist
@@ -28,7 +29,7 @@
 - [x] Proyecto Vercel: `finance-app-tau-lac.vercel.app` (env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `ENABLE_EXPERIMENTAL_COREPACK=1`)
 - [x] Node (v24 instalado; CI usa 22) y pnpm (vía `corepack pnpm`, v12)
 - [x] Supabase CLI 3.0.0 (scoop) y Docker Desktop (`%LOCALAPPDATA%\Programs\DockerDesktop`, hay que abrirlo antes de `supabase start`)
-- [x] Google Chrome instalado; Playwright MCP funciona
+- [x] Google Chrome instalado; Playwright MCP funciona (equipo anterior; en el nuevo falta Chrome: winget solo lo instala para toda la máquina)
 
 ## Decisiones tomadas
 
