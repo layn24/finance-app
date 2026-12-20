@@ -1,6 +1,7 @@
 import { clearLastSeen } from '@/features/budgets/lastSeen'
 import { clearLockState } from '@/features/lock/lockStorage'
 import { clearTxPrefs } from '@/features/transactions/prefs'
+import { concealAmounts } from '@/lib/privacy'
 import { queryClient } from '@/lib/queryClient'
 import { supabase } from '@/lib/supabase'
 
@@ -14,6 +15,7 @@ export async function signOutAndClear(): Promise<void> {
   if (error) await supabase.auth.signOut({ scope: 'local' })
   queryClient.clear()
   clearLastSeen()
+  concealAmounts()
   clearLockState()
   clearTxPrefs()
   await clearLocalData()

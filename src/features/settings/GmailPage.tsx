@@ -161,7 +161,7 @@ function SecretCard() {
           <>
             <p
               role="status"
-              className="flex gap-2 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 dark:border-amber-500/60 dark:bg-amber-950/40 dark:text-amber-100"
+              className="flex gap-2 rounded-xl border border-warning-border bg-warning-surface p-3 text-sm text-warning-surface-foreground"
             >
               <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
               Cópialo ahora: no se vuelve a mostrar. Hasta que lo pongas en los dos lugares, los

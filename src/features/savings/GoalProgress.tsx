@@ -62,7 +62,7 @@ export function GoalPlanLine({ plan, currency }: { plan: GoalPlan; currency: Cur
       )
     case 'overdue':
       return (
-        <p className={cn(base, 'text-amber-700 dark:text-amber-400')}>
+        <p className={cn(base, 'text-warning-ink')}>
           <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             La fecha ya pasó y faltan{' '}

@@ -195,6 +195,9 @@ A closed oxcart-enamel palette on a cool neutral ground: one black, one red, thr
 - **Sarchí Yellow** (`sarchi-yellow`): what is current or counted, on black. Used for the filete, the active bottom-nav pill, the active sidebar icon, the Por revisar count disc and its "Revisar" link, the billete's "today" tick, and the focus outline on black surfaces. `yellow-wash` (dark: `yellow-wash-dark`) is its pale form, used as the hover fill for ghost and outline buttons.
 - **Azul Sarchí** (`azul-sarchi`, dark `azul-sarchi-dark`): the budget series in charts only. It pairs with carreta ink for the spending series.
 
+### Warnings
+- **Amber warning** (`--warning-*` tokens in `src/index.css`, Tailwind `warning-*`): non-budget warnings only — overdue loans, offline, missing account or category in Por revisar, "Nunca" bloquear, Gmail setup. `warning-ink` for text on the page; `warning-surface` + `warning-surface-foreground` + `warning-border` for a boxed notice (always with an icon); `warning-muted` + `warning-muted-foreground` for a small label. Light and dark values are Tailwind amber (AA verified). Never naranja, which stays reserved for "Vas justo".
+
 ### Neutral
 - **Carreta Black** (`carreta-black`): the ink of the whole app. Used for body text, expense amounts, the chart spending series, and the shell (bottom nav, sidebar, Por revisar band, no-budget billete). In dark mode the shell goes one step deeper (`carreta-black-deep`) so it still reads as a frame against `night-ground`.
 - **Cool Ground** (`ground`): the page background. **Paper** (`paper`): cards, strips, inputs, popovers.

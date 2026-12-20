@@ -135,7 +135,7 @@ export function LoanDetailPage() {
                 <p
                   className={cn(
                     'flex items-start gap-1.5 text-sm',
-                    next.date < today ? 'font-medium text-amber-700 dark:text-amber-400' : '',
+                    next.date < today ? 'font-medium text-warning-ink' : '',
                   )}
                 >
                   <CalendarClock className="mt-0.5 size-4 shrink-0" aria-hidden />

@@ -1,10 +1,27 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { NARROW_PAGE } from '@/lib/layout'
+import { concealAmounts, revealAmounts, usePrivacy } from '@/lib/privacy'
 import { cn } from '@/lib/utils'
+
+/** "Modo privado": one tap shows the amounts for a while, another hides them again. */
+function PrivacyToggle() {
+  const { hidePref, hidden } = usePrivacy()
+  if (!hidePref) return null
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label={hidden ? 'Mostrar montos' : 'Ocultar montos'}
+      onClick={hidden ? revealAmounts : concealAmounts}
+    >
+      {hidden ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
+    </Button>
+  )
+}
 
 interface Props {
   title: string
@@ -38,7 +55,10 @@ export function PageHeader({ title, srPrefix, actions, back, narrow }: Props) {
           {title}
         </h1>
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      <div className="flex shrink-0 items-center gap-2">
+        <PrivacyToggle />
+        {actions}
+      </div>
     </header>
   )
 }

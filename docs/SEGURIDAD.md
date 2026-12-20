@@ -40,7 +40,7 @@
 - Biometría vía **WebAuthn** (credencial de plataforma) solo como _desbloqueo local_, no reemplaza la sesión de Supabase.
 - **Service worker:** cachear solo el _app shell_ (JS/CSS/iconos). **No** cachear respuestas de la API de Supabase. La cola offline de movimientos nuevos vive en IndexedDB y se borra al sincronizar y al cerrar sesión.
 - Al cerrar sesión: `signOut({ scope: 'global' })`, `queryClient.clear()`, borrar IndexedDB y caches del SW con datos.
-- Ocultar montos opcionalmente ("modo privado", toque para mostrar).
+- **Modo privado** (Ajustes → Seguridad → Ocultar montos): las cifras se ven como `₡ ••••` (sin signo ni largo) en listas, billete, gráficos y `aria-label`. El ojo del encabezado las muestra 30 s; se vuelven a ocultar al pasar a segundo plano, bloquear o cerrar sesión. Preferencia solo en el dispositivo. Las exportaciones no se enmascaran.
 - Sin analítica, sin Sentry con datos, sin fuentes/CDN de terceros (fuentes autoalojadas).
 - Validación con zod en cada formulario; nunca construir HTML con datos del usuario.
 
@@ -128,4 +128,4 @@ Revisado en la Fase 11 (2026-11-08):
 - [x] Backup generado en la nube y restauración probada en local
 - [x] Cerrar sesión borra caché local — E2E `logout.spec.ts`
 
-Pendientes conocidos fuera del checklist: modo privado y desbloqueo con WebAuthn (§3).
+Pendiente conocido fuera del checklist: desbloqueo con WebAuthn (§3, opcional).

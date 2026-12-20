@@ -130,21 +130,11 @@ export function ReviewPage() {
                     </div>
                     <dl className="grid grid-cols-2 gap-x-3 text-sm">
                       <dt className="text-muted-foreground">Cuenta</dt>
-                      <dd
-                        className={cn(
-                          'truncate text-right',
-                          !account && 'text-amber-700 dark:text-amber-400',
-                        )}
-                      >
+                      <dd className={cn('truncate text-right', !account && 'text-warning-ink')}>
                         {account?.name ?? 'Falta elegirla'}
                       </dd>
                       <dt className="text-muted-foreground">Categoría</dt>
-                      <dd
-                        className={cn(
-                          'truncate text-right',
-                          !category && 'text-amber-700 dark:text-amber-400',
-                        )}
-                      >
+                      <dd className={cn('truncate text-right', !category && 'text-warning-ink')}>
                         {category?.name ?? 'Falta elegirla'}
                       </dd>
                     </dl>

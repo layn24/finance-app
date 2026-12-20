@@ -11,12 +11,14 @@ import {
 } from 'recharts'
 
 import { formatMonth } from '@/lib/dates'
-import { formatMoney, type Currency } from '@/lib/money'
+import { formatMoney, MASK, type Currency } from '@/lib/money'
+import { usePrivacy } from '@/lib/privacy'
 import type { TrendPoint } from './summary'
 
 const compact = new Intl.NumberFormat('es-CR', { notation: 'compact', maximumFractionDigits: 1 })
 /** Axis ticks only (display): minor units → compact major units, e.g. 120 mil. */
 const tick = (minor: number) => compact.format(minor / 100)
+const hiddenTick = () => MASK
 
 const AXIS_TEXT = { fill: 'var(--color-muted-foreground)', fontSize: 12 }
 
@@ -25,6 +27,7 @@ const AXIS_TEXT = { fill: 'var(--color-muted-foreground)', fontSize: 12 }
  * the same currency. Colors are the validated chart pair (--chart-spend / --chart-budget).
  */
 export function TrendChart({ data, currency }: { data: TrendPoint[]; currency: Currency }) {
+  const { hidden } = usePrivacy()
   const hasBudget = data.some((d) => d.budget !== null)
   return (
     <figure className="flex flex-col gap-3">
@@ -55,7 +58,7 @@ export function TrendChart({ data, currency }: { data: TrendPoint[]; currency: C
               tick={AXIS_TEXT}
             />
             <YAxis
-              tickFormatter={tick}
+              tickFormatter={hidden ? hiddenTick : tick}
               width={52}
               tickLine={false}
               axisLine={false}
