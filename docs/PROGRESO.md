@@ -4,13 +4,13 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-12-20
-**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (PRs #11 y #12 mergeados) + refresco de listas ✅ (PR #13) · recurrentes ✅ (migración 0013 ya en la nube; PR sobre `main`) · huella: rehaciéndola como desbloqueo local
-**Estado:** 🟢 En verde en local (pgTAP 256; E2E y unitarios en verde)
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (PRs #11 y #12 mergeados) + refresco de listas ✅ (PR #13) + recurrentes ✅ (PR #17, migración 0013 en la nube) + huella local ✅ (PR #18)
+**Estado:** 🟢 En verde (pgTAP 256, 227 unitarios, E2E en verde local y en CI)
 
 ## Siguiente paso
 
-1. Huella como desbloqueo **local** (WebAuthn del navegador, sin Supabase): Supabase en la nube responde «Enabling of MFA with WebAuthn not currently supported» (2026-12-20), así que el PR #14 (factor MFA) se cierra.
-2. Recurrentes: con permiso, commit/PR y aplicar la migración 0013 en la nube (`supabase db push --remote`).
+1. Usuario: probar en el teléfono Ajustes → Seguridad → Activar huella y Ajustes → Recurrentes (crear uno y ver que aparezca en Por revisar o directo en movimientos).
+2. Usuario: cerrar sin mergear los PRs #14 (huella con MFA de Supabase) y #16 (revert innecesario: el #15 se había mergeado en la rama de la huella, no en `main`); borrar el token de Supabase que se expuso en el chat.
 3. Usuario: probar que descifra el backup nuevo con su clave privada. Más bancos en Gmail: después (hoy usa uno solo).
 
 ## Pendientes en curso (2026-12-20)
@@ -23,6 +23,7 @@
 - [x] Modo privado: `₡ ••••` en todos los montos (formateadores + eje del gráfico), ojo en el encabezado (30 s), interruptor en Ajustes → Seguridad; unitarios + E2E `private-mode.spec.ts`
 - [x] Listas que no se refrescaban al cambiar la categoría (sobre todo «Por revisar» al confirmar una importación desde el formulario): todas las mutaciones de movimientos usan `src/lib/invalidateMovements.ts` (transacciones, revisar, préstamos, borrar categoría); E2E `review-refresh.spec.ts` falla sin el arreglo y pasa con él
 - [x] Movimientos recurrentes: migración 0013 (`recurring_transactions` con RLS + aal2, frecuencia semanal/mensual/anual calculada desde la fecha de inicio sin arrastrar el día, `generate_recurring_transactions()` idempotente, pg_cron diario 00:15 CR, también al abrir la app y al guardar), pantalla Ajustes → Recurrentes, «Hacer recurrente» desde un movimiento, sección propia en Por revisar, exportación y «Eliminar todos mis datos» incluyen la tabla; pgTAP `10_recurring` + E2E `recurring.spec.ts` + axe
+- [x] Desbloqueo con huella **local** (WebAuthn del navegador, sin Supabase): Ajustes → Seguridad → Activar/Quitar huella; la pantalla de bloqueo ofrece huella o código; se exige verificación del usuario (bit UV) y la credencial guardada; se olvida al cerrar sesión. Unitarios + E2E `passkey.spec.ts` (autenticador virtual de Chrome, en `localhost`)
 - [x] Avisos ámbar → tokens `--warning-*` (9 archivos, sin `amber-` en `src`); colores medidos iguales a los anteriores en claro y oscuro; documentado en DESIGN.md
 
 ## Fase 0 — checklist
@@ -42,7 +43,7 @@
 - **Seguridad:** RLS forzado en todas las tablas + MFA obligatorio (aal2); signups desactivados. _Leaked password protection_ no disponible en Free (requiere Pro); se compensa con MFA + contraseña única de gestor.
 - **Montos:** enteros en unidad mínima (céntimos), CRC y USD. Parseo: 1–2 dígitos tras el último separador = decimales; grupos de 3 = miles.
 - **Bloqueo: opciones 60 min y "Nunca"** (pedido del usuario para probar más rápido, en vez de desactivar MFA, que habría requerido tocar RLS en producción). "Nunca" muestra un aviso; MFA sigue obligatorio al iniciar sesión.
-- **Desbloqueo con TOTP** en vez de PIN local: no hay que guardar/hashear un PIN en el dispositivo y el factor ya existe. WebAuthn (biometría) queda para la Fase 10. Al bloquear se desmonta la app y se limpia la caché de consultas.
+- **Desbloqueo con TOTP** en vez de PIN local: no hay que guardar/hashear un PIN en el dispositivo y el factor ya existe. La huella llegó después como desbloqueo local (ver abajo). Al bloquear se desmonta la app y se limpia la caché de consultas.
 - **`@hookform/resolvers`** (fuera del stack listado): puente oficial react-hook-form ↔ zod.
 - **Sin librería de QR:** Supabase devuelve el QR como SVG `data:` (permitido por `img-src data:`).
 - **Supabase CLI 3:** `supabase db push` apunta a la BD **local** por defecto; para la nube: `supabase link --project-ref <ref>` y `supabase db push --remote`. Migraciones primero, código después.
@@ -93,6 +94,9 @@
 - **Eliminar todos mis datos:** el TOTP reciente se comprueba en la base con el claim `amr` del JWT (≤ 5 min); verificado contra Auth local que un `challengeAndVerify` en sesión aal2 renueva ese timestamp. `security definer` porque `email_ingest_log` no admite DELETE del cliente (allow-list en `00_schema_security`). Conserva usuario y MFA; el perfil vuelve a valores por defecto. Lógica en `wipeData.ts` (choque de mayúsculas con `DeleteAllData.tsx` en Windows).
 - **`<dialog>` dispara `close` también al cerrarlo por código:** en flujos de varios pasos, `onCancel` solo debe actuar si ese paso sigue activo (lo atrapó el E2E).
 - **Modo privado en un solo lugar:** `formatMoney`/`formatMoneyHeadline`/`formatForeign` leen `amountsHidden()` (`src/lib/privacy.ts`), así nada nuevo se escapa; las rutas pasan por `PrivacyAware` porque los `element` de React Router son objetos estables y React no re-renderizaría las pantallas (sin remontar: no se pierde lo escrito). Lo que formatee dinero con `Intl` propio debe enmascarar aparte (hoy solo el eje de `TrendChart`).
+- **Huella = desbloqueo local, no factor MFA (2026-12-20):** Supabase en la nube rechaza activar MFA WebAuthn («not currently supported»). La passkey vive solo en el navegador y solo reemplaza al TOTP en la pantalla de bloqueo; iniciar sesión y «Eliminar todos mis datos» siguen pidiendo TOTP (aal2). Plataforma + `userVerification: 'required'` (sin llaves USB).
+- **Recurrentes:** próxima fecha = inicio + n × intervalo (columna generada), así 31 ene → 28 feb → 31 mar sin arrastre; se generan por pg_cron (00:15 CR), al abrir la app y al guardar; tope 60 por plantilla y corrida; `auto_confirm` decide si van a Por revisar.
+- **PRs apilados:** mergear un PR cuya base es otra rama no llega a `main`; abrir los PRs siempre contra `main` salvo que se pida lo contrario.
 - **Memoria de Claude Code:** memoria automática integrada + este archivo. Sin plugins de terceros.
 
 ## Problemas abiertos
