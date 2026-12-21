@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
@@ -11,17 +12,25 @@ vi.mock('@/lib/supabase', async () => ({
 
 function renderSettings() {
   render(
-    <AuthContext value={{ status: 'ready', email: 'yo@example.com', refresh: async () => {} }}>
-      <LockContext value={{ lock: vi.fn() }}>
-        <SecuritySettings />
-      </LockContext>
-    </AuthContext>,
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthContext value={{ status: 'ready', email: 'yo@example.com', refresh: async () => {} }}>
+        <LockContext value={{ lock: vi.fn() }}>
+          <SecuritySettings />
+        </LockContext>
+      </AuthContext>
+    </QueryClientProvider>,
   )
 }
 
 beforeEach(() => localStorage.clear())
 
 describe('SecuritySettings', () => {
+  it('without a fingerprint reader it keeps the code and offers no passkey button', async () => {
+    renderSettings()
+    expect(await screen.findByText(/no tiene huella ni bloqueo de pantalla/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Activar huella' })).not.toBeInTheDocument()
+  })
+
   it('offers 1, 5, 15, 30, 60 min and Nunca, with 5 min by default', () => {
     renderSettings()
     const options = screen.getAllByRole('radio').map((r) => r.textContent)
