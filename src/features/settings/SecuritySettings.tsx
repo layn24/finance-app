@@ -1,9 +1,16 @@
-import { Lock, TriangleAlert } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Fingerprint, Lock, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/features/auth/auth-context'
 import { LogoutButton } from '@/features/auth/LogoutButton'
+import {
+  clearPasskey,
+  hasPasskey,
+  passkeySupported,
+  registerPasskey,
+} from '@/features/auth/passkey'
 import { useLock } from '@/features/lock/lock-context'
 import {
   getLockTimeout,
@@ -52,6 +59,92 @@ function PrivateModeSwitch() {
           />
         </span>
       </button>
+    </div>
+  )
+}
+
+/** Fingerprint unlock for this device (a passkey; the code keeps working everywhere). */
+function PasskeySetting() {
+  const qc = useQueryClient()
+  const status = useQuery({
+    queryKey: ['auth', 'passkey-setting'],
+    queryFn: async () => ({
+      supported: await passkeySupported(),
+      active: hasPasskey(),
+    }),
+  })
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<string | null>(null)
+  if (!status.data) return null
+  const { supported, active } = status.data
+
+  const run = async (action: () => Promise<string | null>) => {
+    setBusy(true)
+    setMessage(null)
+    try {
+      setMessage(await action())
+    } catch {
+      setMessage('No se pudo completar. Revisa tu conexión.')
+    } finally {
+      setBusy(false)
+      await qc.invalidateQueries({ queryKey: ['auth'] })
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-0.5">
+        <p className="text-sm font-medium">Desbloquear con huella</p>
+        <p id="passkey-hint" className="text-sm text-muted-foreground">
+          {!supported
+            ? 'Este dispositivo no tiene huella ni bloqueo de pantalla compatible. Sigue usando el código.'
+            : active
+              ? 'Activado en este dispositivo. El código sigue sirviendo y se pide siempre para eliminar tus datos. Se desactiva al cerrar sesión.'
+              : 'Usa la huella (o el bloqueo de pantalla) de este teléfono en vez del código al desbloquear.'}
+        </p>
+      </div>
+      {supported && (
+        <div>
+          {active ? (
+            <Button
+              variant="outline"
+              disabled={busy}
+              aria-describedby="passkey-hint"
+              onClick={() =>
+                run(async () => {
+                  clearPasskey()
+                  return 'Huella desactivada en este dispositivo.'
+                })
+              }
+            >
+              <Fingerprint aria-hidden />
+              Quitar huella
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              disabled={busy}
+              aria-describedby="passkey-hint"
+              onClick={() =>
+                run(async () => {
+                  const result = await registerPasskey()
+                  return result.ok
+                    ? 'Huella activada. Úsala la próxima vez que se bloquee.'
+                    : result.message
+                })
+              }
+            >
+              <Fingerprint aria-hidden />
+              {busy ? 'Esperando la huella…' : 'Activar huella'}
+            </Button>
+          )}
+        </div>
+      )}
+      {message && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {message}
+        </p>
+      )}
     </div>
   )
 }
@@ -109,6 +202,7 @@ export function SecuritySettings() {
           </p>
         )}
       </div>
+      <PasskeySetting />
       <PrivateModeSwitch />
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={lock}>
