@@ -59,7 +59,19 @@ export function ReviewPage() {
       </>
     )
 
-  const txs = pending.data
+  // One section per origin: Gmail imports and recurring movements waiting for their amount.
+  const groups = [
+    {
+      key: 'email',
+      title: 'Importados de Gmail',
+      txs: pending.data.filter((t) => t.source !== 'recurring'),
+    },
+    {
+      key: 'recurring',
+      title: 'Recurrentes por confirmar',
+      txs: pending.data.filter((t) => t.source === 'recurring'),
+    },
+  ].filter((g) => g.txs.length > 0)
   const foreign = unparsed.data.filter((e) => e.original_currency && e.original_amount_minor)
   const emails = unparsed.data.filter((e) => !e.original_currency)
   const run = async (fn: () => Promise<unknown>) => {
@@ -84,7 +96,7 @@ export function ReviewPage() {
           </p>
         )}
 
-        {txs.length === 0 && emails.length === 0 && foreign.length === 0 ? (
+        {groups.length === 0 && emails.length === 0 && foreign.length === 0 ? (
           <EmptyBlock icon={CircleCheck} title="Todo al día">
             <p className="text-sm text-muted-foreground">
               Los comprobantes que lleguen a Gmail aparecerán aquí para que los confirmes.
@@ -95,10 +107,10 @@ export function ReviewPage() {
           </EmptyBlock>
         ) : null}
 
-        {txs.length > 0 && (
-          <section aria-labelledby="pending-title" className="flex flex-col gap-2">
-            <h2 id="pending-title" className="px-1 text-sm font-medium text-muted-foreground">
-              Importados de Gmail ({txs.length})
+        {groups.map(({ key, title, txs }) => (
+          <section key={key} aria-labelledby={`pending-${key}`} className="flex flex-col gap-2">
+            <h2 id={`pending-${key}`} className="px-1 text-sm font-medium text-muted-foreground">
+              {title} ({txs.length})
             </h2>
             <div className={CARD_GRID}>
               {txs.map((tx) => {
@@ -176,7 +188,7 @@ export function ReviewPage() {
               })}
             </div>
           </section>
-        )}
+        ))}
 
         {foreign.length > 0 && (
           <section aria-labelledby="foreign-title" className="flex flex-col gap-2">

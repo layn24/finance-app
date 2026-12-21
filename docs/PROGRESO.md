@@ -4,14 +4,14 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-12-20
-**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (PRs #11 y #12 mergeados) · arreglo de refresco de listas en rama `fix/refresh-after-category`
-**Estado:** 🟢 En verde en local (220 unitarios, 12 E2E con Chrome)
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (PRs #11 y #12 mergeados) + refresco de listas ✅ (PR #13) · recurrentes ✅ (migración 0013 ya en la nube; PR sobre `main`) · huella: rehaciéndola como desbloqueo local
+**Estado:** 🟢 En verde en local (pgTAP 256; E2E y unitarios en verde)
 
 ## Siguiente paso
 
-1. Con permiso del usuario: commit, push y PR del arreglo de refresco (ver abajo).
-2. Usuario: probar que descifra el backup nuevo con su clave privada.
-3. Opcional: desbloqueo con huella (WebAuthn). TWA descartado por ahora.
+1. Huella como desbloqueo **local** (WebAuthn del navegador, sin Supabase): Supabase en la nube responde «Enabling of MFA with WebAuthn not currently supported» (2026-12-20), así que el PR #14 (factor MFA) se cierra.
+2. Recurrentes: con permiso, commit/PR y aplicar la migración 0013 en la nube (`supabase db push --remote`).
+3. Usuario: probar que descifra el backup nuevo con su clave privada. Más bancos en Gmail: después (hoy usa uno solo).
 
 ## Pendientes en curso (2026-12-20)
 
@@ -22,6 +22,7 @@
 - [x] "Eliminar todos mis datos" (Ajustes): migración 0012, pgTAP con dos usuarios (`09_…`), unitarios y E2E con usuario propio (`delete-data.spec.ts`, TOTP real)
 - [x] Modo privado: `₡ ••••` en todos los montos (formateadores + eje del gráfico), ojo en el encabezado (30 s), interruptor en Ajustes → Seguridad; unitarios + E2E `private-mode.spec.ts`
 - [x] Listas que no se refrescaban al cambiar la categoría (sobre todo «Por revisar» al confirmar una importación desde el formulario): todas las mutaciones de movimientos usan `src/lib/invalidateMovements.ts` (transacciones, revisar, préstamos, borrar categoría); E2E `review-refresh.spec.ts` falla sin el arreglo y pasa con él
+- [x] Movimientos recurrentes: migración 0013 (`recurring_transactions` con RLS + aal2, frecuencia semanal/mensual/anual calculada desde la fecha de inicio sin arrastrar el día, `generate_recurring_transactions()` idempotente, pg_cron diario 00:15 CR, también al abrir la app y al guardar), pantalla Ajustes → Recurrentes, «Hacer recurrente» desde un movimiento, sección propia en Por revisar, exportación y «Eliminar todos mis datos» incluyen la tabla; pgTAP `10_recurring` + E2E `recurring.spec.ts` + axe
 - [x] Avisos ámbar → tokens `--warning-*` (9 archivos, sin `amber-` en `src`); colores medidos iguales a los anteriores en claro y oscuro; documentado en DESIGN.md
 
 ## Fase 0 — checklist

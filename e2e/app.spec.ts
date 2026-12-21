@@ -15,6 +15,8 @@ const ROUTES = [
   '/ajustes',
   '/ajustes/cuentas',
   '/ajustes/categorias',
+  '/ajustes/recurrentes',
+  '/ajustes/recurrentes/nuevo',
   '/ajustes/reglas',
   '/ajustes/gmail',
 ]
@@ -70,6 +72,7 @@ test('offline: a new expense waits on the device and is sent when the signal ret
 })
 
 test('tablet and desktop widths (768, 1280, 1920): no horizontal scroll', async ({ page }) => {
+  test.setTimeout(90_000) // every route × 3 widths, each waiting for its data
   const problems: string[] = []
   for (const width of [768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 })
