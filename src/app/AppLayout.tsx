@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { OfflineBanner } from '@/features/offline/OfflineBanner'
+import { generateDueRecurring } from '@/features/recurring/api'
 import { BottomNav } from './BottomNav'
 import { ReloadPrompt } from './ReloadPrompt'
 import { routeDirection, type RouteDirection } from './routeDirection'
@@ -37,8 +38,22 @@ function useFocusTitleOnNavigate(pathname: string) {
   return main
 }
 
+/**
+ * Recurring movements due since the nightly job (or created while the app was closed) appear
+ * as soon as the app opens. Once per mount; the database job remains the source of truth.
+ */
+function useGenerateDueRecurring() {
+  const ran = useRef(false)
+  useEffect(() => {
+    if (ran.current || !navigator.onLine) return
+    ran.current = true
+    generateDueRecurring().catch(() => {}) // offline or locked: the nightly job covers it
+  }, [])
+}
+
 export function AppLayout() {
   const { pathname } = useLocation()
+  useGenerateDueRecurring()
   const dir = useRouteDirection(pathname)
   const main = useFocusTitleOnNavigate(pathname)
   return (

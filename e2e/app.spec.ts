@@ -15,6 +15,8 @@ const ROUTES = [
   '/ajustes',
   '/ajustes/cuentas',
   '/ajustes/categorias',
+  '/ajustes/recurrentes',
+  '/ajustes/recurrentes/nuevo',
   '/ajustes/reglas',
   '/ajustes/gmail',
 ]
