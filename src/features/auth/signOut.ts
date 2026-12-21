@@ -1,5 +1,6 @@
 import { clearLastSeen } from '@/features/budgets/lastSeen'
 import { clearLockState } from '@/features/lock/lockStorage'
+import { clearPasskey } from './passkey'
 import { clearTxPrefs } from '@/features/transactions/prefs'
 import { concealAmounts } from '@/lib/privacy'
 import { queryClient } from '@/lib/queryClient'
@@ -17,6 +18,7 @@ export async function signOutAndClear(): Promise<void> {
   clearLastSeen()
   concealAmounts()
   clearLockState()
+  clearPasskey()
   clearTxPrefs()
   await clearLocalData()
 }

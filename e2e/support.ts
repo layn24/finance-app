@@ -73,7 +73,7 @@ export interface TestUser {
 export const STATE_FILE = resolve(import.meta.dirname, '.auth', 'users.json')
 export const STORAGE_FILE = resolve(import.meta.dirname, '.auth', 'storage.json')
 
-type Users = { main: TestUser; logout: TestUser; wipe: TestUser }
+type Users = { main: TestUser; logout: TestUser; wipe: TestUser; passkey: TestUser }
 
 export function users(): Users {
   if (!existsSync(STATE_FILE)) throw new Error('global setup did not run')
@@ -81,5 +81,6 @@ export function users(): Users {
   usedWindows.set(u.main.secret, u.main.usedWindow)
   usedWindows.set(u.logout.secret, u.logout.usedWindow)
   usedWindows.set(u.wipe.secret, u.wipe.usedWindow)
+  usedWindows.set(u.passkey.secret, u.passkey.usedWindow)
   return u
 }

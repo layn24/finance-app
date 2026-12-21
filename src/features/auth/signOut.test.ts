@@ -20,6 +20,7 @@ beforeEach(() => {
     delete: cacheDelete,
   })
   localStorage.setItem('lock.lastActivity', '1')
+  localStorage.setItem('passkey.credentialId', 'abc')
 })
 
 afterEach(() => vi.unstubAllGlobals())
@@ -34,6 +35,7 @@ describe('signOutAndClear', () => {
     expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith('offline-queue')
     expect(cacheDelete).toHaveBeenCalledExactlyOnceWith('api-data')
     expect(localStorage.getItem('lock.lastActivity')).toBeNull()
+    expect(localStorage.getItem('passkey.credentialId')).toBeNull() // fingerprint unlock forgotten
   })
 
   it('falls back to a local sign-out when the global one fails (offline)', async () => {

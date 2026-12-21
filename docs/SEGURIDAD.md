@@ -36,8 +36,8 @@
 ## 3. Frontend / PWA
 
 - Solo la `anon key` en el cliente (es pública por diseño; la seguridad está en RLS).
-- Sesión en `localStorage` (por defecto de supabase-js) **+** bloqueo por inactividad: al bloquear se oculta la UI y se exige PIN/biometría; tras N intentos fallidos se hace `signOut()`.
-- Biometría vía **WebAuthn** (credencial de plataforma) solo como _desbloqueo local_, no reemplaza la sesión de Supabase.
+- Sesión en `localStorage` (por defecto de supabase-js) **+** bloqueo por inactividad: al bloquear se oculta la UI y se exige el código TOTP o la huella; tras 5 códigos fallidos se hace `signOut()`.
+- **Huella** (Ajustes → Seguridad → Activar huella): desbloqueo **local** con una passkey de plataforma guardada solo en el teléfono (WebAuthn del navegador, `userVerification: 'required'` y se comprueba el bit UV: huella o bloqueo de pantalla, nunca solo presencia). No pasa por Supabase: los proyectos en la nube aún no admiten WebAuthn como factor MFA (2026-12). Solo se guarda el id de la credencial (no es secreto); se olvida al cerrar sesión. El código TOTP sigue sirviendo, y es obligatorio para iniciar sesión y para "Eliminar todos mis datos". La passkey queda ligada al dominio exacto (WebAuthn no acepta IPs: el E2E usa `localhost`).
 - **Service worker:** cachear solo el _app shell_ (JS/CSS/iconos). **No** cachear respuestas de la API de Supabase. La cola offline de movimientos nuevos vive en IndexedDB y se borra al sincronizar y al cerrar sesión.
 - Al cerrar sesión: `signOut({ scope: 'global' })`, `queryClient.clear()`, borrar IndexedDB y caches del SW con datos.
 - **Modo privado** (Ajustes → Seguridad → Ocultar montos): las cifras se ven como `₡ ••••` (sin signo ni largo) en listas, billete, gráficos y `aria-label`. El ojo del encabezado las muestra 30 s; se vuelven a ocultar al pasar a segundo plano, bloquear o cerrar sesión. Preferencia solo en el dispositivo. Las exportaciones no se enmascaran.
@@ -128,4 +128,4 @@ Revisado en la Fase 11 (2026-11-08):
 - [x] Backup generado en la nube y restauración probada en local
 - [x] Cerrar sesión borra caché local — E2E `logout.spec.ts`
 
-Pendiente conocido fuera del checklist: desbloqueo con WebAuthn (§3, opcional).
+- [x] Desbloqueo con huella (WebAuthn) — E2E `passkey.spec.ts` con autenticador virtual de Chrome
