@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { parseMoneyInput } from '@/lib/money'
+import { invalidateMovements } from '@/lib/invalidateMovements'
 import { supabase } from '@/lib/supabase'
 import type { Database, Enums, Tables, TablesInsert } from '@/types/database'
 import { dueDate, frenchInstallment } from './amortization'
@@ -65,10 +66,7 @@ function useInvalidateLoans() {
     Promise.all([
       qc.invalidateQueries({ queryKey: loanKeys.all }),
       // Linked movements change balances, budgets and monthly totals.
-      qc.invalidateQueries({ queryKey: ['transactions'] }),
-      qc.invalidateQueries({ queryKey: ['account-balances'] }),
-      qc.invalidateQueries({ queryKey: ['monthly-summary'] }),
-      qc.invalidateQueries({ queryKey: ['budgets'] }),
+      invalidateMovements(qc),
     ])
 }
 

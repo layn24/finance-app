@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { invalidateMovements } from '@/lib/invalidateMovements'
 import { supabase } from '@/lib/supabase'
 import type { Enums, Tables, TablesInsert } from '@/types/database'
 
@@ -50,10 +51,9 @@ export function useDeleteCategory() {
     onSuccess: () =>
       Promise.all([
         qc.invalidateQueries({ queryKey: categoryKeys.all }),
-        // Movements keep existing but lose their category (on delete set null).
-        qc.invalidateQueries({ queryKey: ['transactions'] }),
-        // Its budgets are deleted (on delete cascade).
-        qc.invalidateQueries({ queryKey: ['budgets'] }),
+        // Movements keep existing but lose their category (on delete set null) and its
+        // budgets are deleted (on delete cascade).
+        invalidateMovements(qc),
       ]),
   })
 }
