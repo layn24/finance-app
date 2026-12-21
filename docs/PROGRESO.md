@@ -4,13 +4,13 @@
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
 **Última actualización:** 2026-12-20
-**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (modo privado y tokens de avisos, rama `feat/private-mode` sobre la de PR #11)
-**Estado:** 🟢 En verde en local (219 unitarios, 11 E2E con Chrome)
+**Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (PRs #11 y #12 mergeados) · arreglo de refresco de listas en rama `fix/refresh-after-category`
+**Estado:** 🟢 En verde en local (220 unitarios, 12 E2E con Chrome)
 
 ## Siguiente paso
 
-1. Usuario: mergear PR #11 **antes del domingo** (el backup programado corre desde `main`, que aún tiene la clave vieja) y probar que descifra el backup nuevo con su clave privada.
-2. Con permiso del usuario: push de `feat/private-mode` y PR (tras mergear #11 solo muestra sus propios cambios).
+1. Con permiso del usuario: commit, push y PR del arreglo de refresco (ver abajo).
+2. Usuario: probar que descifra el backup nuevo con su clave privada.
 3. Opcional: desbloqueo con huella (WebAuthn). TWA descartado por ahora.
 
 ## Pendientes en curso (2026-12-20)
@@ -21,6 +21,7 @@
 - [x] WSL 2 + Docker + Chrome funcionando en el equipo nuevo; pgTAP y E2E corridos en la rama; `gh` (scoop) y Supabase CLI con sesión y proyecto enlazado
 - [x] "Eliminar todos mis datos" (Ajustes): migración 0012, pgTAP con dos usuarios (`09_…`), unitarios y E2E con usuario propio (`delete-data.spec.ts`, TOTP real)
 - [x] Modo privado: `₡ ••••` en todos los montos (formateadores + eje del gráfico), ojo en el encabezado (30 s), interruptor en Ajustes → Seguridad; unitarios + E2E `private-mode.spec.ts`
+- [x] Listas que no se refrescaban al cambiar la categoría (sobre todo «Por revisar» al confirmar una importación desde el formulario): todas las mutaciones de movimientos usan `src/lib/invalidateMovements.ts` (transacciones, revisar, préstamos, borrar categoría); E2E `review-refresh.spec.ts` falla sin el arreglo y pasa con él
 - [x] Avisos ámbar → tokens `--warning-*` (9 archivos, sin `amber-` en `src`); colores medidos iguales a los anteriores en claro y oscuro; documentado en DESIGN.md
 
 ## Fase 0 — checklist

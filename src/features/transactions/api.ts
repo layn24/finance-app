@@ -1,7 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { accountKeys } from '@/features/accounts/api'
 import { isNetworkError, queueTransaction } from '@/features/offline/sync'
+import { invalidateMovements } from '@/lib/invalidateMovements'
 import { supabase } from '@/lib/supabase'
 import type { Enums, Tables, TablesInsert } from '@/types/database'
 
@@ -135,13 +135,7 @@ export function useTransaction(id: string | undefined) {
 
 function useInvalidateTransactions() {
   const qc = useQueryClient()
-  return () =>
-    Promise.all([
-      qc.invalidateQueries({ queryKey: txKeys.all }),
-      qc.invalidateQueries({ queryKey: accountKeys.balances }),
-      qc.invalidateQueries({ queryKey: ['monthly-summary'] }),
-      qc.invalidateQueries({ queryKey: ['budgets'] }),
-    ])
+  return () => invalidateMovements(qc)
 }
 
 export function useSaveTransaction() {

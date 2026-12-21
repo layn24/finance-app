@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { invalidateMovements } from '@/lib/invalidateMovements'
 import { supabase } from '@/lib/supabase'
 import type { Tables } from '@/types/database'
 
@@ -92,17 +93,7 @@ export function useIngestLog(limit = 20) {
 
 function useInvalidateAfterReview() {
   const qc = useQueryClient()
-  return () =>
-    Promise.all(
-      [
-        reviewKeys.all,
-        ['transactions'],
-        ['account-balances'],
-        ['monthly-summary'],
-        ['budgets'],
-        ['summary'],
-      ].map((queryKey) => qc.invalidateQueries({ queryKey })),
-    )
+  return () => invalidateMovements(qc)
 }
 
 export function useSetTransactionStatus() {
