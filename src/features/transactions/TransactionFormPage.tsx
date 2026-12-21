@@ -4,6 +4,7 @@ import {
   ChevronUp,
   Globe,
   LoaderCircle,
+  Repeat,
   Sparkles,
   Trash2,
   TriangleAlert,
@@ -717,6 +718,13 @@ function TransactionForm({
           {pending ? 'Confirmar' : 'Guardar'}
         </Button>
 
+        {tx && tx.kind !== 'transfer' && !tx.loan_payment_id && !pending && (
+          <Button asChild variant="outline" className="lg:col-start-1">
+            <Link to={`/ajustes/recurrentes/nuevo?desde=${tx.id}`}>
+              <Repeat aria-hidden /> Hacer recurrente
+            </Link>
+          </Button>
+        )}
         {tx && (
           <Button
             type="button"

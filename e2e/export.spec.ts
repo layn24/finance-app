@@ -48,6 +48,7 @@ test('exports everything (JSON + CSV) from Ajustes and the month CSV from Resume
       'loans',
       'merchant_rules',
       'profiles',
+      'recurring_transactions',
       'savings_goals',
       'savings_movements',
       'transactions',

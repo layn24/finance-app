@@ -211,6 +211,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"recurring_transactions": {
+                  Row: {
+                    "account_id": string,"active": boolean,"amount_minor": number,"auto_confirm": boolean,"category_id": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"end_date": string | null,"frequency": Database["public"]['Enums']["recurrence_freq"],"id": string,"kind": Database["public"]['Enums']["tx_kind"],"merchant": string | null,"next_date": string | null,"note": string | null,"occurrences": number,"start_date": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_id": string,"active"?: boolean,"amount_minor": number,"auto_confirm"?: boolean,"category_id"?: string | null,"created_at"?: string,"currency": Database["public"]['Enums']["currency_code"],"end_date"?: string | null,"frequency"?: Database["public"]['Enums']["recurrence_freq"],"id"?: string,"kind": Database["public"]['Enums']["tx_kind"],"merchant"?: string | null,"next_date"?: never,"note"?: string | null,"occurrences"?: number,"start_date": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "account_id"?: string,"active"?: boolean,"amount_minor"?: number,"auto_confirm"?: boolean,"category_id"?: string | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"end_date"?: string | null,"frequency"?: Database["public"]['Enums']["recurrence_freq"],"id"?: string,"kind"?: Database["public"]['Enums']["tx_kind"],"merchant"?: string | null,"next_date"?: never,"note"?: string | null,"occurrences"?: number,"start_date"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recurring_transactions_user_id_account_id_fkey"
+      columns: ["user_id","account_id"]
+isOneToOne: false
+      referencedRelation: "accounts"
+      referencedColumns: ["user_id","id"]
+    },{
+      foreignKeyName: "recurring_transactions_user_id_account_id_fkey"
+      columns: ["user_id","account_id"]
+isOneToOne: false
+      referencedRelation: "v_account_balances"
+      referencedColumns: ["user_id","account_id"]
+    },{
+      foreignKeyName: "recurring_transactions_user_id_category_id_fkey"
+      columns: ["user_id","category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["user_id","id"]
+    }
+                  ]
                 },"savings_goals": {
                   Row: {
                     "account_id": string | null,"archived": boolean,"color": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"icon": string | null,"id": string,"name": string,"target_date": string | null,"target_minor": number,"updated_at": string,"user_id": string
@@ -265,14 +297,14 @@ isOneToOne: false
                   ]
                 },"transactions": {
                   Row: {
-                    "account_id": string | null,"amount_minor": number,"category_id": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"id": string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id": string | null,"merchant": string | null,"message_id_hash": string | null,"note": string | null,"occurred_at": string,"savings_movement_id": string | null,"source": Database["public"]['Enums']["tx_source"],"status": Database["public"]['Enums']["tx_status"],"to_account_id": string | null,"to_amount_minor": number | null,"updated_at": string,"user_id": string
+                    "account_id": string | null,"amount_minor": number,"category_id": string | null,"created_at": string,"currency": Database["public"]['Enums']["currency_code"],"id": string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id": string | null,"merchant": string | null,"message_id_hash": string | null,"note": string | null,"occurred_at": string,"recurring_id": string | null,"savings_movement_id": string | null,"source": Database["public"]['Enums']["tx_source"],"status": Database["public"]['Enums']["tx_status"],"to_account_id": string | null,"to_amount_minor": number | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "account_id"?: string | null,"amount_minor": number,"category_id"?: string | null,"created_at"?: string,"currency": Database["public"]['Enums']["currency_code"],"id"?: string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"to_amount_minor"?: number | null,"updated_at"?: string,"user_id"?: string
+                    "account_id"?: string | null,"amount_minor": number,"category_id"?: string | null,"created_at"?: string,"currency": Database["public"]['Enums']["currency_code"],"id"?: string,"kind": Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"recurring_id"?: string | null,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"to_amount_minor"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "account_id"?: string | null,"amount_minor"?: number,"category_id"?: string | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"id"?: string,"kind"?: Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"to_amount_minor"?: number | null,"updated_at"?: string,"user_id"?: string
+                    "account_id"?: string | null,"amount_minor"?: number,"category_id"?: string | null,"created_at"?: string,"currency"?: Database["public"]['Enums']["currency_code"],"id"?: string,"kind"?: Database["public"]['Enums']["tx_kind"],"loan_payment_id"?: string | null,"merchant"?: string | null,"message_id_hash"?: string | null,"note"?: string | null,"occurred_at"?: string,"recurring_id"?: string | null,"savings_movement_id"?: string | null,"source"?: Database["public"]['Enums']["tx_source"],"status"?: Database["public"]['Enums']["tx_status"],"to_account_id"?: string | null,"to_amount_minor"?: number | null,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -280,6 +312,12 @@ isOneToOne: false
       columns: ["user_id","loan_payment_id"]
 isOneToOne: false
       referencedRelation: "loan_payments"
+      referencedColumns: ["user_id","id"]
+    },{
+      foreignKeyName: "transactions_recurring_fk"
+      columns: ["user_id","recurring_id"]
+isOneToOne: false
+      referencedRelation: "recurring_transactions"
       referencedColumns: ["user_id","id"]
     },{
       foreignKeyName: "transactions_savings_mov_fk"
@@ -411,6 +449,9 @@ isOneToOne: false
 "delete_loan_payment":
 { Args: { "p_payment_id": string }; Returns: undefined
                            },
+"generate_recurring_transactions":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "has_recent_totp":
 { Args: { "max_age_seconds"?: number }; Returns: boolean
                            },
@@ -437,7 +478,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "account_kind": "cash"|"checking"|"savings"|"credit_card"|"digital_wallet","category_kind": "expense"|"income","currency_code": "CRC"|"USD","ingest_result": "created"|"duplicate"|"unparsed"|"rejected"|"error","loan_direction": "borrowed"|"lent","loan_status": "active"|"paid"|"cancelled","tx_kind": "expense"|"income"|"transfer","tx_source": "manual"|"email"|"import","tx_status": "confirmed"|"pending_review"|"discarded"
+            "account_kind": "cash"|"checking"|"savings"|"credit_card"|"digital_wallet","category_kind": "expense"|"income","currency_code": "CRC"|"USD","ingest_result": "created"|"duplicate"|"unparsed"|"rejected"|"error","loan_direction": "borrowed"|"lent","loan_status": "active"|"paid"|"cancelled","recurrence_freq": "weekly"|"monthly"|"yearly","tx_kind": "expense"|"income"|"transfer","tx_source": "manual"|"email"|"import"|"recurring","tx_status": "confirmed"|"pending_review"|"discarded"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -557,7 +598,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "account_kind": ["cash", "checking", "savings", "credit_card", "digital_wallet"],"category_kind": ["expense", "income"],"currency_code": ["CRC", "USD"],"ingest_result": ["created", "duplicate", "unparsed", "rejected", "error"],"loan_direction": ["borrowed", "lent"],"loan_status": ["active", "paid", "cancelled"],"tx_kind": ["expense", "income", "transfer"],"tx_source": ["manual", "email", "import"],"tx_status": ["confirmed", "pending_review", "discarded"]
+            "account_kind": ["cash", "checking", "savings", "credit_card", "digital_wallet"],"category_kind": ["expense", "income"],"currency_code": ["CRC", "USD"],"ingest_result": ["created", "duplicate", "unparsed", "rejected", "error"],"loan_direction": ["borrowed", "lent"],"loan_status": ["active", "paid", "cancelled"],"recurrence_freq": ["weekly", "monthly", "yearly"],"tx_kind": ["expense", "income", "transfer"],"tx_source": ["manual", "email", "import", "recurring"],"tx_status": ["confirmed", "pending_review", "discarded"]
           }
         }
 } as const
