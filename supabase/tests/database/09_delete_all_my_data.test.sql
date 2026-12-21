@@ -52,8 +52,6 @@ begin
     insert into public.email_ingest_log (user_id, message_id_hash, result, transaction_id)
       values (s.uid, repeat('a', 64), 'created', (s.p || '-0000-0000-0000-0000000000d1')::uuid);
     insert into public.exchange_rates (user_id, day, usd_to_crc) values (s.uid, '2026-12-01', 505.1234);
-    insert into public.recurring_transactions (user_id, kind, account_id, amount_minor, currency, start_date)
-      values (s.uid, 'expense', (s.p || '-0000-0000-0000-0000000000a1')::uuid, 500000, 'CRC', '2030-01-01');
   end loop;
 end $$;
 
@@ -69,13 +67,12 @@ create function pg_temp.rows_of(p_uid uuid) returns int language sql as $$
        + (select count(*) from public.loan_payments where user_id = p_uid)
        + (select count(*) from public.merchant_rules where user_id = p_uid)
        + (select count(*) from public.email_ingest_log where user_id = p_uid)
-       + (select count(*) from public.recurring_transactions where user_id = p_uid)
        + (select count(*) from public.exchange_rates where user_id = p_uid)
 $$;
 grant execute on function pg_temp.rows_of(uuid) to authenticated;
 
-select is(pg_temp.rows_of('11111111-1111-1111-1111-111111111111'), 14, 'A tiene datos en todas las tablas');
-select is(pg_temp.rows_of('22222222-2222-2222-2222-222222222222'), 14, 'B tiene datos en todas las tablas');
+select is(pg_temp.rows_of('11111111-1111-1111-1111-111111111111'), 13, 'A tiene datos en todas las tablas');
+select is(pg_temp.rows_of('22222222-2222-2222-2222-222222222222'), 13, 'B tiene datos en todas las tablas');
 
 -- JWT de A con un `amr` dado (timestamps relativos a now()).
 create function pg_temp.as_a(p_aal text, p_amr jsonb) returns void language sql as $$
@@ -111,7 +108,7 @@ select pg_temp.as_a('aal2', jsonb_build_array(jsonb_build_object('method', 'totp
 select is(public.has_recent_totp(), false, 'timestamp no numérico → sin TOTP reciente');
 
 reset role;
-select is(pg_temp.rows_of('11111111-1111-1111-1111-111111111111'), 14, 'tras los rechazos A conserva todo');
+select is(pg_temp.rows_of('11111111-1111-1111-1111-111111111111'), 13, 'tras los rechazos A conserva todo');
 
 -- anon no puede ejecutarla
 set local role anon;
@@ -128,7 +125,7 @@ select lives_ok('select public.delete_all_my_data()', 'repetirlo no falla (sin d
 
 reset role;
 select is(pg_temp.rows_of('11111111-1111-1111-1111-111111111111'), 0, 'A ya no tiene filas en ninguna tabla');
-select is(pg_temp.rows_of('22222222-2222-2222-2222-222222222222'), 14, 'B conserva todos sus datos');
+select is(pg_temp.rows_of('22222222-2222-2222-2222-222222222222'), 13, 'B conserva todos sus datos');
 select results_eq(
   $$ select display_name, auto_lock_minutes::int, base_currency::text from public.profiles
      where user_id = '11111111-1111-1111-1111-111111111111' $$,

@@ -1,4 +1,4 @@
-import { ChevronRight, Mail, Repeat, Shapes, Wallet, Wand2 } from 'lucide-react'
+import { ChevronRight, Mail, Shapes, Wallet, Wand2 } from 'lucide-react'
 import { Link } from 'react-router'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,7 +19,6 @@ export function SettingsPage() {
           {[
             { to: '/ajustes/cuentas', label: 'Cuentas', icon: Wallet },
             { to: '/ajustes/categorias', label: 'Categorías', icon: Shapes },
-            { to: '/ajustes/recurrentes', label: 'Recurrentes', icon: Repeat },
             { to: '/ajustes/reglas', label: 'Reglas de comercio', icon: Wand2 },
             { to: '/ajustes/gmail', label: 'Gmail', icon: Mail },
           ].map(({ to, label, icon: Icon }) => (

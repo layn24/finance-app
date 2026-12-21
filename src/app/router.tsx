@@ -14,8 +14,6 @@ import { GoalDetailPage } from '@/features/savings/GoalDetailPage'
 import { GoalFormPage } from '@/features/savings/GoalFormPage'
 import { SavingsPage } from '@/features/savings/SavingsPage'
 import { ReviewPage } from '@/features/review/ReviewPage'
-import { RecurringFormPage } from '@/features/recurring/RecurringFormPage'
-import { RecurringPage } from '@/features/recurring/RecurringPage'
 import { RuleFormPage } from '@/features/rules/RuleFormPage'
 import { RulesPage } from '@/features/rules/RulesPage'
 import { GmailPage } from '@/features/settings/GmailPage'
@@ -99,15 +97,6 @@ export const routes: RouteObject[] = [
               { path: 'ajustes/reglas/nueva', element: <PrivacyAware page={RuleFormPage} /> },
               { path: 'ajustes/reglas/:id', element: <PrivacyAware page={RuleFormPage} /> },
               { path: 'ajustes/gmail', element: <PrivacyAware page={GmailPage} /> },
-              { path: 'ajustes/recurrentes', element: <PrivacyAware page={RecurringPage} /> },
-              {
-                path: 'ajustes/recurrentes/nuevo',
-                element: <PrivacyAware page={RecurringFormPage} />,
-              },
-              {
-                path: 'ajustes/recurrentes/:id',
-                element: <PrivacyAware page={RecurringFormPage} />,
-              },
               { path: 'revisar', element: <PrivacyAware page={ReviewPage} /> },
               { path: 'presupuesto', element: <PrivacyAware page={BudgetPage} /> },
               { path: 'presupuesto/nuevo', element: <PrivacyAware page={BudgetFormPage} /> },

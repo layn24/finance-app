@@ -22,7 +22,6 @@ const TABLE_ORDER: Record<ExportTable, readonly string[]> = {
   loans: ['created_at', 'id'],
   loan_payments: ['created_at', 'id'],
   merchant_rules: ['created_at', 'id'],
-  recurring_transactions: ['created_at', 'id'],
   email_ingest_log: ['id'],
   exchange_rates: ['day'],
 }

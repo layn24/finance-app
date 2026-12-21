@@ -97,7 +97,6 @@ select is(
     'loans:DELETE,INSERT,SELECT,UPDATE',
     'merchant_rules:DELETE,INSERT,SELECT,UPDATE',
     'profiles:DELETE,INSERT,SELECT,UPDATE',
-    'recurring_transactions:DELETE,INSERT,SELECT,UPDATE',
     'savings_goals:DELETE,INSERT,SELECT,UPDATE',
     'savings_movements:DELETE,INSERT,SELECT,UPDATE',
     'transactions:DELETE,INSERT,SELECT,UPDATE'
