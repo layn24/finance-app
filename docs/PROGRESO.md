@@ -3,15 +3,15 @@
 > Claude Code lee este archivo al iniciar cada sesión y lo actualiza al terminar tareas. Ver reglas en `CLAUDE.md` → "Continuidad entre sesiones".
 > No escribir aquí secretos, keys, contraseñas ni datos financieros reales.
 
-**Última actualización:** 2026-12-20
+**Última actualización:** 2026-12-28
 **Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (PRs #11 y #12 mergeados) + refresco de listas ✅ (PR #13) + recurrentes ✅ (PR #17, migración 0013 en la nube) + huella local ✅ (PR #18)
 **Estado:** 🟢 En verde (pgTAP 256, 227 unitarios, E2E en verde local y en CI)
 
 ## Siguiente paso
 
 1. Usuario: probar en el teléfono Ajustes → Seguridad → Activar huella y Ajustes → Recurrentes (crear uno y ver que aparezca en Por revisar o directo en movimientos).
-2. Usuario: cerrar sin mergear los PRs #14 (huella con MFA de Supabase) y #16 (revert innecesario: el #15 se había mergeado en la rama de la huella, no en `main`); borrar el token de Supabase que se expuso en el chat.
-3. Usuario: probar que descifra el backup nuevo con su clave privada. Más bancos en Gmail: después (hoy usa uno solo).
+2. Usuario: borrar el token de Supabase que se expuso en el chat.
+3. Más bancos en Gmail: después (hoy usa uno solo).
 
 ## Pendientes en curso (2026-12-20)
 
@@ -25,6 +25,7 @@
 - [x] Movimientos recurrentes: migración 0013 (`recurring_transactions` con RLS + aal2, frecuencia semanal/mensual/anual calculada desde la fecha de inicio sin arrastrar el día, `generate_recurring_transactions()` idempotente, pg_cron diario 00:15 CR, también al abrir la app y al guardar), pantalla Ajustes → Recurrentes, «Hacer recurrente» desde un movimiento, sección propia en Por revisar, exportación y «Eliminar todos mis datos» incluyen la tabla; pgTAP `10_recurring` + E2E `recurring.spec.ts` + axe
 - [x] Desbloqueo con huella **local** (WebAuthn del navegador, sin Supabase): Ajustes → Seguridad → Activar/Quitar huella; la pantalla de bloqueo ofrece huella o código; se exige verificación del usuario (bit UV) y la credencial guardada; se olvida al cerrar sesión. Unitarios + E2E `passkey.spec.ts` (autenticador virtual de Chrome, en `localhost`)
 - [x] Avisos ámbar → tokens `--warning-*` (9 archivos, sin `amber-` en `src`); colores medidos iguales a los anteriores en claro y oscuro; documentado en DESIGN.md
+- [x] Restauración de un backup reciente probada por el usuario en su equipo (2026-12-28): la clave `age` nueva descifra, `restore-local.sh` termina bien y reconoce sus movimientos en la base local
 
 ## Fase 0 — checklist
 
