@@ -81,14 +81,14 @@ GitHub Actions: CI · migraciones · backup cifrado semanal (pg_dump + age) · k
 ### Flujo de importación de comprobantes
 
 1. En Gmail creas un **filtro** (por remitente: tu banco, tiendas, SINPE, etc.) que aplica la etiqueta `finanzas/comprobantes`.
-2. Apps Script busca `label:finanzas/comprobantes -label:finanzas/procesado newer_than:7d`.
+2. Apps Script busca en `finanzas/comprobantes` los correos de los últimos 30 días que aún no ha enviado (lleva la cuenta por mensaje, no por conversación).
 3. Para cada correo elige un **parser por remitente** (regex/plantilla). Extrae: `monto`, `moneda`, `comercio`, `fecha`, `últimos 4 dígitos`, `tipo` (compra/retiro/transferencia).
 4. Envía `POST /functions/v1/ingest-receipt` con:
    - cuerpo JSON (solo campos extraídos + `message_id_hash = SHA-256(Message-ID)` + `sender_domain`),
    - headers `X-Timestamp` y `X-Signature = HMAC-SHA256(secret, timestamp + "." + body)`.
 5. La Edge Function: valida firma y ventana de tiempo (±5 min, anti-replay), valida con zod, aplica **idempotencia** (`unique(user_id, message_id_hash)`), aplica **reglas de comercio → categoría/cuenta**, y crea el movimiento con `status = 'pending_review'` (o `confirmed` si la regla es de confianza).
 6. Si el parser no reconoce el formato, el script envía solo `{message_id_hash, sender_domain, subject_hint}` y el ítem aparece en **"Por revisar"** para completarlo a mano. **Nunca se envía el cuerpo completo del correo.**
-7. Apps Script marca el hilo con `finanzas/procesado`.
+7. Apps Script recuerda el mensaje como enviado y marca el hilo con `finanzas/procesado` (solo informativo).
 
 ---
 
