@@ -5,7 +5,7 @@
 
 **Última actualización:** 2026-12-28
 **Fase actual:** Plan terminado (0–11 ✅) + rediseño ✅ + SEGURIDAD §8 ✅ + Etapa 3 ✅ (PRs #11 y #12 mergeados) + refresco de listas ✅ (PR #13) + recurrentes ✅ (PR #17, migración 0013 en la nube) + huella local ✅ (PR #18)
-**Estado:** 🟢 En verde (pgTAP 256, 227 unitarios, E2E en verde local y en CI)
+**Estado:** 🟢 En verde (pgTAP 256, 233 unitarios, E2E en verde local y en CI)
 
 ## Siguiente paso
 
@@ -26,6 +26,8 @@
 - [x] Desbloqueo con huella **local** (WebAuthn del navegador, sin Supabase): Ajustes → Seguridad → Activar/Quitar huella; la pantalla de bloqueo ofrece huella o código; se exige verificación del usuario (bit UV) y la credencial guardada; se olvida al cerrar sesión. Unitarios + E2E `passkey.spec.ts` (autenticador virtual de Chrome, en `localhost`)
 - [x] Avisos ámbar → tokens `--warning-*` (9 archivos, sin `amber-` en `src`); colores medidos iguales a los anteriores en claro y oscuro; documentado en DESIGN.md
 - [x] Restauración de un backup reciente probada por el usuario en su equipo (2026-12-28): la clave `age` nueva descifra, `restore-local.sh` termina bien y reconoce sus movimientos en la base local
+
+- [ ] Importador de Gmail: lleva la cuenta por **mensaje** (User Properties) y no por hilo; antes, un comprobante agrupado en una conversación ya procesada se perdía. No confirmado que los correos reales de BAC se agrupen. Falta: mergear el PR y que el usuario pegue el `Code.gs` nuevo en Apps Script (README → «Actualizar el script»)
 
 ## Fase 0 — checklist
 

@@ -374,3 +374,154 @@ Número de referencia
     expect(p).toMatchObject({ unparsed: true, sender_domain: 'notificacionesbaccredomatic.cr' })
   })
 })
+
+describe('run: processing is tracked per message, not per conversation', () => {
+  const DAY = 86_400_000
+  const globals = sandbox as unknown as Record<string, unknown> & { run: () => void }
+
+  interface Mail {
+    id: string
+    amount: string
+    ageDays?: number
+  }
+
+  /** In-memory Gmail + properties + an ingest endpoint that is idempotent like the real one. */
+  function setup(mails: Mail[], { labels = [] as string[], alreadyImported = [] as string[] } = {}) {
+    const threadLabels = new Set(['finanzas/comprobantes', ...labels])
+    const hash = (id: string) => createHash('sha256').update(`<${id}@banco.example.com>`).digest('hex')
+    const date = (m: Mail) => new Date(Date.now() - (m.ageDays ?? 0) * DAY)
+    const label = (name: string) => ({ getName: () => name, getThreads: () => [thread] })
+    const thread = {
+      getLabels: () => [...threadLabels].map(label),
+      addLabel: (l: { getName: () => string }) => threadLabels.add(l.getName()),
+      getLastMessageDate: () => new Date(Math.max(...mails.map((m) => date(m).getTime()))),
+      getMessages: () =>
+        mails.map((m) => ({
+          getId: () => m.id,
+          getHeader: () => `<${m.id}@banco.example.com>`,
+          getFrom: () => 'Banco Ejemplo <avisos@banco.example.com>',
+          getSubject: () => 'Notificación de transacción',
+          getPlainBody: () => `Comercio: TIENDA EJEMPLO\nMonto: ₡${m.amount}`,
+          getDate: () => date(m),
+        })),
+    }
+    const scriptProps: Record<string, string> = {
+      INGEST_URL: 'https://example.com/ingest',
+      INGEST_SECRET: 'test-secret',
+      DRY_RUN: 'false',
+    }
+    const userProps = new Map<string, string>()
+    const server = {
+      known: new Set(alreadyImported.map(hash)),
+      created: [] as number[],
+      codes: [] as number[],
+      failAmount: null as number | null,
+    }
+
+    globals.console = { log: () => {}, error: () => {} }
+    globals.GmailApp = { getUserLabelByName: label, getUserLabels: () => [], createLabel: label }
+    globals.PropertiesService = {
+      getScriptProperties: () => ({ getProperty: (k: string) => scriptProps[k] ?? null }),
+      getUserProperties: () => ({
+        getProperties: () => Object.fromEntries(userProps),
+        setProperty: (k: string, v: string) => userProps.set(k, v),
+        deleteProperty: (k: string) => userProps.delete(k),
+      }),
+    }
+    globals.UrlFetchApp = {
+      fetch: (_url: string, req: { payload: string }) => {
+        const p = JSON.parse(req.payload) as { message_id_hash: string; amount_minor: number }
+        let code = 201
+        if (p.amount_minor === server.failAmount) code = 500
+        else if (server.known.has(p.message_id_hash)) code = 409
+        else {
+          server.known.add(p.message_id_hash)
+          server.created.push(p.amount_minor)
+        }
+        server.codes.push(code)
+        return { getResponseCode: () => code }
+      },
+    }
+    return { mails, server, scriptProps, userProps, threadLabels }
+  }
+
+  afterEach(() => {
+    globals.console = console
+  })
+
+  it('imports two receipts of one conversation once each, the second arriving later', () => {
+    const { mails, server, threadLabels } = setup([{ id: 'a', amount: '1 000,00' }])
+    globals.run()
+    expect(server.created).toEqual([100000])
+    expect(threadLabels).toContain('finanzas/procesado')
+
+    mails.push({ id: 'b', amount: '2 000,00' })
+    globals.run()
+    globals.run()
+    expect(server.created).toEqual([100000, 200000])
+    expect(server.codes).toEqual([201, 201]) // nothing is even re-sent
+  })
+
+  it('imports two receipts that arrive together', () => {
+    const { server } = setup([
+      { id: 'a', amount: '1 000,00' },
+      { id: 'b', amount: '2 000,00' },
+    ])
+    globals.run()
+    globals.run()
+    expect(server.created).toEqual([100000, 200000])
+  })
+
+  it('conversation processed before this fix: recovers the skipped receipt, no duplicates', () => {
+    const { server } = setup(
+      [
+        { id: 'old', amount: '1 000,00', ageDays: 5 },
+        { id: 'skipped', amount: '2 000,00', ageDays: 2 },
+      ],
+      { labels: ['finanzas/procesado'], alreadyImported: ['old'] },
+    )
+    globals.run()
+    globals.run()
+    expect(server.created).toEqual([200000])
+    expect(server.codes).toEqual([409, 201])
+  })
+
+  it('retries only the message that failed', () => {
+    const { server, threadLabels } = setup([
+      { id: 'a', amount: '1 000,00' },
+      { id: 'b', amount: '2 000,00' },
+    ])
+    server.failAmount = 200000
+    globals.run()
+    expect(server.created).toEqual([100000])
+    expect(threadLabels).toContain('finanzas/error')
+
+    server.failAmount = null
+    globals.run()
+    expect(server.created).toEqual([100000, 200000])
+    expect(server.codes).toEqual([201, 500, 201])
+  })
+
+  it('ignores messages past the age limit in an active conversation and forgets their record', () => {
+    const { server, userProps } = setup([
+      { id: 'ancient', amount: '1 000,00', ageDays: 120 },
+      { id: 'new', amount: '2 000,00' },
+    ])
+    userProps.set('sent_ancient', String(Date.now() - 120 * DAY))
+    globals.run()
+    expect(server.created).toEqual([200000])
+    expect([...userProps.keys()]).toEqual(['sent_new'])
+  })
+
+  it('DRY_RUN sends nothing and marks nothing as sent', () => {
+    const { server, scriptProps, userProps } = setup([{ id: 'a', amount: '1 000,00' }])
+    scriptProps.DRY_RUN = 'true'
+    globals.run()
+    expect(server.codes).toEqual([])
+    expect(userProps.size).toBe(0)
+
+    scriptProps.DRY_RUN = 'false'
+    globals.run()
+    expect(server.created).toEqual([100000])
+  })
+})

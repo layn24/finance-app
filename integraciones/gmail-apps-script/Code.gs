@@ -22,6 +22,7 @@ const LABEL_ERR = 'finanzas/error';
 const MAX_THREADS = 30;
 const MAX_AGE_DAYS = 30; // la función acepta hasta 400 días; esto evita importar historial viejo
 const SUBJECT_HINT_MAX = 80;
+const SENT_PREFIX = 'sent_'; // sent_<id del mensaje> = fecha del mensaje (ms)
 
 // ---------------------------------------------------------------------------
 // Extracción (funciones puras: se prueban en Node)
@@ -397,20 +398,37 @@ function run() {
   const done = ensureLabel(LABEL_DONE);
   const err = ensureLabel(LABEL_ERR);
   const cutoff = Date.now() - MAX_AGE_DAYS * 86400000;
-  const threads = inbox.getThreads(0, MAX_THREADS).filter(function (t) {
-    const processed = t.getLabels().some(function (l) {
-      return l.getName() === LABEL_DONE;
+  // Se lleva la cuenta por MENSAJE, no por hilo: Gmail puede agrupar un comprobante nuevo en una
+  // conversación ya procesada. Las etiquetas del hilo son solo informativas.
+  const sentStore = PropertiesService.getUserProperties();
+  const sent = loadSent(sentStore, cutoff);
+  const pending = inbox
+    .getThreads(0, MAX_THREADS)
+    .filter(function (t) {
+      return t.getLastMessageDate().getTime() >= cutoff;
+    })
+    .map(function (t) {
+      // El límite de edad va también por mensaje: un hilo activo puede traer correos viejos que
+      // el servidor ya olvidó (su bitácora dura 90 días) y se importarían otra vez.
+      const messages = t.getMessages().filter(function (m) {
+        return !(SENT_PREFIX + m.getId() in sent) && m.getDate().getTime() >= cutoff;
+      });
+      return { thread: t, messages: messages };
+    })
+    .filter(function (p) {
+      return p.messages.length > 0;
     });
-    return !processed && t.getLastMessageDate().getTime() >= cutoff;
-  });
+  const total = pending.reduce(function (n, p) {
+    return n + p.messages.length;
+  }, 0);
   console.log(
-    'Hilos por procesar en "' + LABEL_IN + '" (últimos ' + MAX_AGE_DAYS + ' días): ' + threads.length +
+    'Correos por procesar en "' + LABEL_IN + '" (últimos ' + MAX_AGE_DAYS + ' días): ' + total +
       (dryRun ? ' — DRY_RUN activo: no se envía nada' : ''),
   );
 
-  threads.forEach(function (thread) {
+  pending.forEach(function (p) {
     let ok = true;
-    thread.getMessages().forEach(function (msg) {
+    p.messages.forEach(function (msg) {
       try {
         const payload = buildPayload(msg);
         if (dryRun) {
@@ -419,7 +437,9 @@ function run() {
         }
         const code = send(url, secret, payload);
         // 201 creado · 202 por revisar (no reconocido / otra moneda) · 409 ya importado → todo bien
-        if (!(code === 201 || code === 202 || code === 409)) {
+        if (code === 201 || code === 202 || code === 409) {
+          sentStore.setProperty(SENT_PREFIX + msg.getId(), String(msg.getDate().getTime()));
+        } else {
           ok = false;
           console.error('ingest-receipt respondió ' + code);
         }
@@ -428,8 +448,23 @@ function run() {
         console.error('Error procesando mensaje', e && e.message);
       }
     });
-    if (!dryRun) thread.addLabel(ok ? done : err);
+    if (!dryRun) p.thread.addLabel(ok ? done : err);
   });
+}
+
+/**
+ * Mensajes ya enviados. Viven en User Properties y no en Script Properties, que es donde se editan
+ * a mano INGEST_SECRET y DRY_RUN. Olvida los que ya pasaron el límite de edad.
+ */
+function loadSent(store, cutoff) {
+  const all = store.getProperties();
+  const sent = {};
+  Object.keys(all).forEach(function (key) {
+    if (key.indexOf(SENT_PREFIX) !== 0) return;
+    if (Number(all[key]) >= cutoff) sent[key] = true;
+    else store.deleteProperty(key);
+  });
+  return sent;
 }
 
 function ensureLabel(name) {

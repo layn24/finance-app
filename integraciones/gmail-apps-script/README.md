@@ -42,12 +42,28 @@ HMAC, no con sesión).
    «Google no verificó esta app», es tu propio script: **Configuración avanzada → Ir a…**).
    Crea las etiquetas y un disparador cada 30 minutos.
 4. En el mismo desplegable elige `run` → **Ejecutar** y mira **Registro de ejecución**. La
-   primera línea dice cuántos hilos encontró en `finanzas/comprobantes` (últimos 30 días); con
+   primera línea dice cuántos correos pendientes encontró en `finanzas/comprobantes` (últimos 30 días); con
    `DRY_RUN = true` luego muestra lo que enviaría (monto, comercio, fecha, últimos 4 dígitos —
    nunca el texto del correo). Si la etiqueta no existe con ese nombre exacto (en plural), el
    error lista las etiquetas parecidas que sí tienes.
 5. Si se ve bien, cambia `DRY_RUN` a `false`. Los comprobantes aparecen en la app en
    **Por revisar**.
+
+El script recuerda **cada correo** enviado, no la conversación: si Gmail agrupa un comprobante
+nuevo en una conversación con la etiqueta `finanzas/procesado`, igual se importa. Las etiquetas
+`finanzas/procesado` y `finanzas/error` son solo informativas.
+
+## Actualizar el script
+
+Cambiar `Code.gs` en el repositorio no actualiza tu cuenta de Google. Para actualizarlo:
+
+1. <https://script.google.com> → abre tu proyecto → abre `Code.gs`.
+2. Borra todo, pega el contenido nuevo de `Code.gs` y guarda (Ctrl + S). Las Script Properties y
+   el disparador se conservan; no hace falta ejecutar `install` otra vez.
+3. Opcional: elige `run` → **Ejecutar** para no esperar al disparador, y mira el registro.
+
+La primera ejecución vuelve a enviar los correos de los últimos 30 días. El servidor reconoce los
+que ya tenía y no los duplica; los que se habían saltado aparecen en **Por revisar**.
 
 Los permisos se pueden revisar o revocar en <https://myaccount.google.com/permissions>.
 
@@ -69,4 +85,4 @@ una nota; solo escribes el monto en ₡ o $ que te cobró el banco.
 
 App → Ajustes → Gmail → «Generar secreto nuevo»: repite el `supabase secrets set …` y cambia
 `INGEST_SECRET` en Script Properties. Mientras no coincidan, los envíos reciben 401 y los hilos
-quedan con la etiqueta `finanzas/error` (se reintentan al quitarla).
+quedan con la etiqueta `finanzas/error`; esos correos se reintentan solos en cada ejecución.
